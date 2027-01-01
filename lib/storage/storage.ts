@@ -62,9 +62,10 @@ export async function uploadImage(file: File, type: ImageType, scope: StorageSco
   const bucket = createAdminClient().storage.from(SUPABASE_STORAGE_BUCKET_NAME);
   const path = `${scopePrefix(scope)}${normalizeText(name) || "imagen"}-${Date.now()}.${type.extension}`;
 
-  const { data, error } = await bucket.upload(path, file, {
+  // supabase-js ignora `contentType` si recibe un File: publica el `type` del fichero, que declara el cliente.
+  const body = file.slice(0, file.size, type.contentType);
+  const { data, error } = await bucket.upload(path, body, {
     cacheControl: "3600",
-    contentType: type.contentType,
     upsert: false,
   });
   if (error) {

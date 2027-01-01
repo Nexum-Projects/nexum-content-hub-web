@@ -24,6 +24,7 @@ describe("SafeHtml", () => {
     `<svg/onload=alert(1)>`,
     `<p onclick="alert(1)">hola</p>`,
     `<a href="javascript:alert(1)">x</a>`,
+    `<a href="data:text/html,<script>alert(1)</script>">x</a>`,
     `<a href="java&#10;script:alert(1)">x</a>`,
     `<scr<script></script>ipt>alert(1)</script>`,
     `<iframe srcdoc="<script>alert(1)</script>"></iframe>`,
@@ -44,7 +45,10 @@ describe("SafeHtml", () => {
     const html =
       '<h1 style="text-align: center">Café</h1><p><strong>a</strong> <em>b</em> <u>c</u></p><ul><li><p>d</p></li></ul><blockquote><p>e</p></blockquote>';
     expect((await render(html)).browser).toBe(html);
-    expect((await render('<a target="_blank" href="https://nexum.test">web</a>')).browser).toContain('href="https://nexum.test" rel="noopener noreferrer"');
+    expect((await render('<ol start="3"><li>x</li></ol>')).browser).toBe('<ol start="3"><li>x</li></ol>');
+    expect((await render('<a target="_blank" href="https://nexum.test">web</a>')).browser).toBe(
+      '<a target="_blank" href="https://nexum.test" rel="noopener noreferrer">web</a>',
+    );
   });
 
   it("muestra el texto alternativo sin contenido", async () => {

@@ -13,6 +13,7 @@ Los cambios anteriores a este archivo están en el historial de git.
     borra si la API rechaza el guardado.
   - HTML del editor: un solo componente (`SafeHtml`) con lista blanca de DOMPurify. Sustituye a cuatro funciones, una de
     ellas eludible. El servidor ya no emite ese HTML.
+  - Ids: las llamadas a la API rechazan rutas con `../` o equivalentes, que permitían actuar sobre otro proyecto.
   - Las funciones que usan la service role de Supabase dejan de ser server actions.
 
 ### Removed

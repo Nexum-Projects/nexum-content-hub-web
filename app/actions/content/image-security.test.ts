@@ -18,7 +18,18 @@ vi.mock("@/utils/env", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/app/actions/auth/getSession", () => ({ default: async () => ({ platformRole: "SUPER_ADMIN" }) }));
 
-import { createBannerFromForm, createUser, updateBannerFromForm, updateProductFromForm, updateProject } from "./create";
+import {
+  createAwardFromForm,
+  createBannerFromForm,
+  createEventFromForm,
+  createProductFromForm,
+  createUser,
+  updateAwardFromForm,
+  updateBannerFromForm,
+  updateEventFromForm,
+  updateProductFromForm,
+  updateProject,
+} from "./create";
 import { deleteBanner } from "./delete-entities";
 import { createLocationFromForm, updateLocationFromForm } from "./locations";
 import { createMediaFromForm } from "./media";
@@ -36,11 +47,11 @@ function form(values: Record<string, string | File>) {
   return data;
 }
 
-function apiError(status?: number) {
+function apiError(status?: number, method = "put") {
   const response = status
     ? ({ status, data: { message: "fallo", statusCode: status }, statusText: "", headers: {}, config: { headers: new AxiosHeaders() } } as AxiosResponse)
     : undefined;
-  return new AxiosError("fallo", "ERR", undefined, undefined, response);
+  return new AxiosError("fallo", "ERR", { method, headers: new AxiosHeaders() }, undefined, response);
 }
 
 function grant(permissions: Record<string, string>) {
@@ -104,17 +115,26 @@ describe("borrado de la imagen anterior", () => {
 });
 
 describe("permiso antes de publicar", () => {
-  it("no sube nada sin WRITE en la sección", async () => {
-    grant({ BANNERS: "READ" });
-    const location = { title: "t", latitude: "1", longitude: "1", fullAddress: "x", imageFile: png() };
-    const results = [
-      await createBannerFromForm(MINE, form({ title: "t", imageFile: png() })),
-      await createMediaFromForm(MINE, form({ type: "IMAGE", imageFile: png() })),
-      await createLocationFromForm(MINE, form(location)),
-    ];
-    expect(results.map((r) => r.status)).toEqual(["error", "error", "error"]);
+  const content = () => form({ title: "t", name: "n", type: "IMAGE", latitude: "1", longitude: "1", fullAddress: "x", imageFile: png() });
+
+  it.each([
+    ["BANNERS", createBannerFromForm, updateBannerFromForm],
+    ["MENU_PRODUCTS", createProductFromForm, updateProductFromForm],
+    ["EVENTS", createEventFromForm, updateEventFromForm],
+    ["AWARDS", createAwardFromForm, updateAwardFromForm],
+    ["LOCATIONS", createLocationFromForm, updateLocationFromForm],
+    ["MEDIA", createMediaFromForm, undefined],
+  ])("no sube nada a %s con solo lectura, aunque el resto sea WRITE", async (section, create, update) => {
+    const all = ["BANNERS", "MENU_PRODUCTS", "EVENTS", "AWARDS", "LOCATIONS", "MEDIA"];
+    grant(Object.fromEntries(all.map((name) => [name, name === section ? "READ" : "WRITE"])));
+
+    expect((await create(MINE, content())).status).toBe("error");
+    if (update) {
+      expect((await update(MINE, "id", content())).status).toBe("error");
+    }
     expect(bucket.upload).not.toHaveBeenCalled();
     expect(api.post).not.toHaveBeenCalled();
+    expect(api.put).not.toHaveBeenCalled();
   });
 
   it("no sube el avatar si la API no reconoce al SUPER_ADMIN, aunque la cookie lo diga", async () => {
@@ -138,16 +158,16 @@ describe("contenido del fichero", () => {
 
   it("el tipo y la extensión salen del contenido, no de lo que declara el cliente", async () => {
     await createBannerFromForm(MINE, form({ title: "Mi café", imageFile: png("x.html", "text/html") }));
-    const [path, , options] = bucket.upload.mock.calls[0];
+    const [path, body] = bucket.upload.mock.calls[0];
     expect(path).toMatch(new RegExp(`^nexum-content-hub/banners/${MINE}/mi-cafe-\\d+\\.png$`));
-    expect(options).toMatchObject({ contentType: "image/png" });
+    expect(body.type).toBe("image/png");
   });
 
   it("el icono de proyecto solo admite SVG", async () => {
     await expect(updateProject(MINE, form({ name: "n", iconFile: png("x.svg", "image/svg+xml") }))).rejects.toThrow("SVG");
     await updateProject(MINE, form({ name: "n", iconFile: new File(['<?xml version="1.0"?><!-- a --><svg></svg>'], "x.svg") }));
     expect(bucket.upload).toHaveBeenCalledOnce();
-    expect(bucket.upload.mock.calls[0][2]).toMatchObject({ contentType: "image/svg+xml" });
+    expect(bucket.upload.mock.calls[0][1].type).toBe("image/svg+xml");
   });
 });
 
@@ -165,5 +185,17 @@ describe("si la API no guarda el contenido", () => {
     api.put.mockRejectedValue(apiError(status));
     expect((await update()).status).toBe("error");
     expect(bucket.remove).not.toHaveBeenCalled();
+  });
+
+  it("borra lo subido si falla una consulta previa al guardado", async () => {
+    api.get.mockImplementation(async (url: string) => {
+      if (!url.endsWith("/me/permissions")) {
+        throw apiError(503, "get");
+      }
+      return { data: { data: { BANNERS: "WRITE" } } };
+    });
+    expect((await createBannerFromForm(MINE, form({ title: "t", imageFile: png() }))).status).toBe("error");
+    expect(api.post).not.toHaveBeenCalled();
+    expect(bucket.remove).toHaveBeenCalledExactlyOnceWith([bucket.upload.mock.calls[0][0]]);
   });
 });

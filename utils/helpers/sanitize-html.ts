@@ -25,9 +25,8 @@ export function sanitizeHtml(html: string): string {
 
   return DOMPurify.sanitize(html, {
     ALLOWED_TAGS,
-    ALLOWED_ATTR: ["href", "target", "rel", "style"],
+    ALLOWED_ATTR: ["href", "target", "rel", "start", "style"],
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
-    ALLOWED_URI_REGEXP: /^(https?:|mailto:|tel:|\/|#)/i,
   });
 }

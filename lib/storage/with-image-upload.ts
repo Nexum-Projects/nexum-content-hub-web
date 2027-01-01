@@ -46,9 +46,9 @@ export async function removeImageQuietly(url: string | null | undefined, folder:
   }
 }
 
-/** Sin respuesta o con un 5xx no se sabe si la API guardó la URL: se conserva el fichero. */
+/** Si la escritura falla sin respuesta o con un 5xx, no se sabe si la API guardó la URL: se conserva el fichero. */
 function mayHaveBeenSaved(error: unknown) {
-  return isAxiosError(error) && (!error.response || error.response.status >= 500);
+  return isAxiosError(error) && error.config?.method !== "get" && (!error.response || error.response.status >= 500);
 }
 
 type ImageUpload = {
