@@ -50,8 +50,8 @@ export default async function CategoriesPage({
     <div className="mx-auto max-w-7xl space-y-6">
       <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6 shadow-sm sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Categorias</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Catalogo de menu y mercancia para {project.name}.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Categorías</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Catálogo de menú y mercancía para {project.name}.</p>
           <p className="mt-3 text-sm font-medium text-primary">{meta.totalObjects} resultados</p>
         </div>
         <WriteOnly>
@@ -59,13 +59,13 @@ export default async function CategoriesPage({
             <Button asChild className="h-10 shrink-0 rounded-lg shadow-sm" variant="outline">
               <Link href={orderHref}>
                 <GripVertical className="h-4 w-4" />
-                Ordenar categorias
+                Ordenar categorías
               </Link>
             </Button>
             <Button asChild className="h-10 shrink-0 rounded-lg shadow-sm">
               <Link href={createHref}>
                 <Plus className="h-4 w-4" />
-                Nueva categoria
+                Nueva categoría
               </Link>
             </Button>
           </div>
@@ -75,7 +75,7 @@ export default async function CategoriesPage({
       <Card className="rounded-xl border border-border shadow-sm">
         <CardHeader className="space-y-1">
           <CardTitle className="text-lg">Listado</CardTitle>
-          <CardDescription className="text-sm">Busqueda, filtros, orden y paginacion.</CardDescription>
+          <CardDescription className="text-sm">Búsqueda, filtros, orden y paginación.</CardDescription>
         </CardHeader>
         <CardContent>
           <Suspense fallback={<ProjectListPanelSkeleton />}>

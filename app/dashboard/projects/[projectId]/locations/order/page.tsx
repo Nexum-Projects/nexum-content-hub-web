@@ -28,7 +28,7 @@ export default async function LocationsOrderPage({ params }: { params: Promise<{
           <p className="text-sm text-muted-foreground">{projectName}</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">Ordenar ubicaciones</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Arrastra las ubicaciones para definir el orden en que apareceran en la landing page.
+            Arrastra las ubicaciones para definir el orden en que aparecerán en la landing page.
           </p>
         </CardContent>
       </Card>

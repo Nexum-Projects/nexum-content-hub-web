@@ -1,9 +1,10 @@
-import { ArrowRight, Calendar, Clock, ExternalLink, ImagePlus, Trophy, Utensils } from "lucide-react";
+import { Calendar, Clock, ExternalLink, ImagePlus, Trophy, Utensils } from "lucide-react";
 
 import { getProjectContent, getProjectDashboardSummary } from "@/app/actions/content";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { fallbackAwards, fallbackBanners, fallbackEvents, fallbackProducts, fallbackProjects } from "../fallback-data";
+import { ListDateTimeGT } from "@/components/resource-lists/list-datetime-gt";
+import { recentActivity, siteUrl } from "@/lib/project-overview";
 
 function StatCard({ icon: Icon, label, value, tone }: { icon: typeof ImagePlus; label: string; value: number; tone: string }) {
   return (
@@ -33,27 +34,25 @@ export default async function ProjectOverviewPage({
     getProjectDashboardSummary(projectId),
   ]);
   const data = result.status === "success" ? result.data : null;
-  const project = data?.selectedProject ?? fallbackProjects[0];
-  const banners = data?.banners.length ? data.banners : fallbackBanners;
-  const products = data?.products.length ? data.products : fallbackProducts;
-  const events = data?.events.length ? data.events : fallbackEvents;
-  const awards = data?.awards.length ? data.awards : fallbackAwards;
+  const project = data?.selectedProject ?? null;
   const summary =
     summaryResult.status === "success"
       ? summaryResult.data
       : {
-          banners: banners.filter((item) => item.isPublished).length,
-          products: products.filter((item) => item.isPublished).length,
-          events: events.length,
-          awards: awards.filter((item) => item.isPublished).length,
+          banners: data?.banners.filter((item) => item.isPublished).length ?? 0,
+          products: data?.products.filter((item) => item.isPublished).length ?? 0,
+          events: data?.events.filter((item) => item.isPublished).length ?? 0,
+          awards: data?.awards.filter((item) => item.isPublished).length ?? 0,
         };
+  const activity = recentActivity(data);
+  const publicUrl = siteUrl(project?.domain);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       {result.status === "error" && (
         <Card className="border-warning/40 bg-warning/10">
           <CardContent className="p-4 text-sm text-warning">
-            {result.errors[0]?.title}: {result.errors[0]?.message}. Se muestra una vista previa local.
+            {result.errors[0]?.title}: {result.errors[0]?.message}
           </CardContent>
         </Card>
       )}
@@ -66,8 +65,8 @@ export default async function ProjectOverviewPage({
       )}
 
       <section>
-        <h1 className="text-2xl font-semibold leading-7">{project.name}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Dashboard del proyecto y accesos rapidos.</p>
+        <h1 className="text-2xl font-semibold leading-7">{project?.name ?? "Proyecto"}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Dashboard del proyecto y accesos rápidos.</p>
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -81,19 +80,17 @@ export default async function ProjectOverviewPage({
         <Card>
           <CardHeader>
             <CardTitle>Actividad reciente</CardTitle>
-            <CardDescription>Ultimos cambios del proyecto.</CardDescription>
+            <CardDescription>Últimos cambios del proyecto.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {[
-              `Nuevo producto agregado: ${products[0]?.name ?? "Latte Vainilla"}`,
-              `Nuevo evento creado: ${events[0]?.title ?? "Noche de Jazz"}`,
-              `Banner actualizado: ${banners[0]?.title ?? "Banner principal"}`,
-              `Logro publicado: ${awards[0]?.title ?? "Mejor experiencia"}`,
-            ].map((item, index) => (
-              <div className="flex items-center gap-3 rounded-lg border p-3 text-sm" key={item}>
-                <Clock className="h-4 w-4 text-primary" />
-                <span className="min-w-0 flex-1 truncate">{item}</span>
-                <span className="text-xs text-muted-foreground">Hace {index + 2} h</span>
+            {data && activity.length === 0 && (
+              <p className="text-sm text-muted-foreground">Todavía no hay cambios que mostrar.</p>
+            )}
+            {activity.map((item) => (
+              <div className="flex items-center gap-3 rounded-lg border p-3 text-sm" key={item.id}>
+                <Clock className="h-4 w-4 shrink-0 text-primary" />
+                <span className="min-w-0 flex-1 truncate">{item.text}</span>
+                <ListDateTimeGT value={item.at} />
               </div>
             ))}
           </CardContent>
@@ -102,20 +99,25 @@ export default async function ProjectOverviewPage({
         <Card>
           <CardHeader>
             <CardTitle>Vista previa del sitio</CardTitle>
-            <CardDescription>{project.domain ?? project.slug}</CardDescription>
+            <CardDescription>{project?.domain || project?.slug}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="rounded-xl border bg-[linear-gradient(135deg,#0f172a,#2563eb)] p-5 text-white">
               <div className="mb-20 flex items-center justify-between">
-                <span className="font-semibold">{project.name}</span>
-                <ExternalLink className="h-4 w-4" />
+                <span className="font-semibold">{project?.name ?? "Proyecto"}</span>
               </div>
               <p className="text-2xl font-semibold">Contenido listo para publicar</p>
-              <p className="mt-2 text-sm text-white/80">Banners, menu, eventos y logros conectados al proyecto.</p>
-              <Button className="mt-5 bg-white text-slate-950 hover:bg-white/90">
-                Ver sitio web
-                <ArrowRight className="h-4 w-4" />
-              </Button>
+              <p className="mt-2 text-sm text-white/80">Banners, menú, eventos y logros conectados al proyecto.</p>
+              {publicUrl ? (
+                <Button asChild className="mt-5 bg-white text-slate-950 hover:bg-white/90">
+                  <a href={publicUrl} rel="noopener noreferrer" target="_blank">
+                    Ver sitio web
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                </Button>
+              ) : (
+                project && <p className="mt-5 text-sm text-white/80">Este proyecto no tiene un dominio válido configurado.</p>
+              )}
             </div>
           </CardContent>
         </Card>

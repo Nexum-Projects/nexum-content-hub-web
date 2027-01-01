@@ -48,7 +48,7 @@ export async function createMediaFromForm(projectId: string, formData: FormData)
   try {
     const type = asString(formData, "type") as MediaType | undefined;
     if (type !== "IMAGE" && type !== "VIDEO") {
-      throw new Error("Selecciona un tipo de medio valido.");
+      throw new Error("Selecciona un tipo de medio válido.");
     }
 
     const file = type === "IMAGE" ? formFile(formData, "imageFile") : undefined;

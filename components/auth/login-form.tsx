@@ -25,7 +25,7 @@ export function LoginForm() {
     event.preventDefault();
     if (!email.trim() || !password.trim()) {
       toast.error("Datos incompletos", {
-        description: "Introduce correo y contrasena.",
+        description: "Introduce correo y contraseña.",
       });
       return;
     }
@@ -38,14 +38,14 @@ export function LoginForm() {
 
     if (result.status === "error") {
       const error = result.errors[0];
-      toast.error(error?.title ?? "No se pudo iniciar sesion", {
+      toast.error(error?.title ?? "No se pudo iniciar sesión", {
         description: error?.message,
       });
-      setError(error?.message ?? "No se pudo iniciar sesion");
+      setError(error?.message ?? "No se pudo iniciar sesión");
       return;
     }
 
-    toast.success("Sesion iniciada", {
+    toast.success("Sesión iniciada", {
       description: "Bienvenido a Nexum Content Hub.",
     });
     router.push("/dashboard");
@@ -59,7 +59,7 @@ export function LoginForm() {
           <NexumLogo className="mb-3 max-h-[180px]" variant="login" />
         </div>
         <CardTitle className="mt-0 text-xl leading-tight">Bienvenido de vuelta</CardTitle>
-        <CardDescription className="mt-1.5">Inicia sesion para continuar a Nexum Content Hub</CardDescription>
+        <CardDescription className="mt-1.5">Inicia sesión para continuar a Nexum Content Hub</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="space-y-4">
@@ -70,7 +70,7 @@ export function LoginForm() {
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="email">Correo electronico</Label>
+            <Label htmlFor="email">Correo electrónico</Label>
             <Input
               id="email"
               autoComplete="email"
@@ -82,7 +82,7 @@ export function LoginForm() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Contrasena</Label>
+            <Label htmlFor="password">Contraseña</Label>
             <div className="relative">
               <Input
                 id="password"
@@ -95,7 +95,7 @@ export function LoginForm() {
                 value={password}
               />
               <button
-                aria-label={showPassword ? "Ocultar contrasena" : "Mostrar contrasena"}
+                aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
                 disabled={isLoading}
                 onClick={() => setShowPassword((value) => !value)}
@@ -116,7 +116,7 @@ export function LoginForm() {
               Recordarme
             </label>
           </div>
-          <FormSaveActions fullWidthSubmit isSubmitting={isLoading} submitLabel="Iniciar sesion" />
+          <FormSaveActions fullWidthSubmit isSubmitting={isLoading} submitLabel="Iniciar sesión" />
 
           <p className="text-center text-xs text-muted-foreground">
             ¿No tienes una cuenta?{" "}

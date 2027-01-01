@@ -40,7 +40,7 @@ export default async function BannersOrderPage({ params }: { params: Promise<{ p
       <Card>
         <CardHeader>
           <CardTitle>Lista ordenable</CardTitle>
-          <CardDescription>Arrastra las tarjetas y guarda cuando el orden este listo.</CardDescription>
+          <CardDescription>Arrastra las tarjetas y guarda cuando el orden esté listo.</CardDescription>
         </CardHeader>
         <CardContent>
           {error ? (

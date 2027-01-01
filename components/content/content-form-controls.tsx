@@ -369,12 +369,12 @@ export function ContentImageUpload({
                     {file ? (
                       maxBytes && file.size > maxBytes * 0.85 ? (
                         <span className="text-amber-600 dark:text-amber-400">
-                          {fileSize(file.size)} · limite {maxBytesLabel ?? formatBytes(maxBytes)}
+                          {fileSize(file.size)} · límite {maxBytesLabel ?? formatBytes(maxBytes)}
                         </span>
                       ) : (
                         <>
                           {fileSize(file.size)}
-                          {maxBytes ? ` · limite ${maxBytesLabel ?? formatBytes(maxBytes)}` : null}
+                          {maxBytes ? ` · límite ${maxBytesLabel ?? formatBytes(maxBytes)}` : null}
                         </>
                       )
                     ) : (

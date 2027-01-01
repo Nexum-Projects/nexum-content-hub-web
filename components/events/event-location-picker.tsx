@@ -306,7 +306,7 @@ export function EventLocationPicker({ disabled, onChange, value }: Props) {
       setIsSearching(false);
 
       if (!response) {
-        const message = "No se pudo buscar la ubicacion. Revisa la configuracion de Google Maps e intenta de nuevo.";
+        const message = "No se pudo buscar la ubicación. Revisa la configuración de Google Maps e intenta de nuevo.";
         setFeedback(message);
         if (options.showToast) {
           toast.error("No se pudo buscar", { description: message });
@@ -315,7 +315,7 @@ export function EventLocationPicker({ disabled, onChange, value }: Props) {
       }
 
       if (response.status === "error") {
-        const message = response.errors[0]?.message ?? "No se pudo buscar la ubicacion.";
+        const message = response.errors[0]?.message ?? "No se pudo buscar la ubicación.";
         setFeedback(message);
         if (options.showToast) {
           toast.error(response.errors[0]?.title ?? "No se pudo buscar", {
@@ -337,9 +337,9 @@ export function EventLocationPicker({ disabled, onChange, value }: Props) {
         return;
       }
 
-      setFeedback("No encontramos resultados para esa direccion. Intenta con otro texto o ajusta el mapa manualmente.");
+      setFeedback("No encontramos resultados para esa dirección. Intenta con otro texto o ajusta el mapa manualmente.");
       if (options.showToast) {
-        toast.info("No encontramos resultados para esa direccion.");
+        toast.info("No encontramos resultados para esa dirección.");
       }
     },
     [moveMap, query],
@@ -368,7 +368,7 @@ export function EventLocationPicker({ disabled, onChange, value }: Props) {
 
   async function useCurrentLocation() {
     if (!navigator.geolocation) {
-      toast.error("Tu navegador no permite geolocalizacion.");
+      toast.error("Tu navegador no permite geolocalización.");
       return;
     }
 
@@ -386,9 +386,9 @@ export function EventLocationPicker({ disabled, onChange, value }: Props) {
         setIsSearching(false);
 
         if (response.status === "error") {
-          const message = response.errors[0]?.message ?? "No se pudo resolver tu ubicacion actual.";
+          const message = response.errors[0]?.message ?? "No se pudo resolver tu ubicación actual.";
           setFeedback(message);
-          toast.error(response.errors[0]?.title ?? "No se pudo resolver la ubicacion", {
+          toast.error(response.errors[0]?.title ?? "No se pudo resolver la ubicación", {
             description: message,
           });
           return;
@@ -396,7 +396,7 @@ export function EventLocationPicker({ disabled, onChange, value }: Props) {
 
         const location = firstAddress(response.data.results ?? []);
         if (!location) {
-          setFeedback("Movimos el mapa a tu ubicacion, pero Google no devolvio una direccion para ese punto.");
+          setFeedback("Movimos el mapa a tu ubicación, pero Google no devolvió una dirección para ese punto.");
           return;
         }
 
@@ -404,7 +404,7 @@ export function EventLocationPicker({ disabled, onChange, value }: Props) {
         setResults([toPlaceResult(location)]);
         setSelectedLocation(location);
       },
-      () => toast.error("No se pudo obtener tu ubicacion."),
+      () => toast.error("No se pudo obtener tu ubicación."),
     );
   }
 
@@ -430,17 +430,17 @@ export function EventLocationPicker({ disabled, onChange, value }: Props) {
     setIsSearching(false);
 
     if (response.status === "error") {
-      toast.error(response.errors[0]?.title ?? "No se pudo resolver la ubicacion", {
+      toast.error(response.errors[0]?.title ?? "No se pudo resolver la ubicación", {
         description: response.errors[0]?.message,
       });
-      setFeedback(response.errors[0]?.message ?? "No se pudo resolver la ubicacion seleccionada.");
+      setFeedback(response.errors[0]?.message ?? "No se pudo resolver la ubicación seleccionada.");
       return;
     }
 
     const location = firstAddress(response.data.results ?? []);
     if (!location) {
-      toast.error("No se encontro una direccion para esa ubicacion.");
-      setFeedback("No se encontro una direccion para esa ubicacion. Mueve un poco el mapa e intenta de nuevo.");
+      toast.error("No se encontró una dirección para esa ubicación.");
+      setFeedback("No se encontró una dirección para esa ubicación. Mueve un poco el mapa e intenta de nuevo.");
       return;
     }
 
@@ -457,7 +457,7 @@ export function EventLocationPicker({ disabled, onChange, value }: Props) {
             <div className="min-w-0 space-y-1">
               <p className="flex items-center gap-2 text-sm font-medium">
                 <MapPin className="h-4 w-4 text-primary" />
-                Ubicacion seleccionada
+                Ubicación seleccionada
               </p>
               <p className="text-sm text-muted-foreground">{value.fullAddress}</p>
               <p className="text-xs tabular-nums text-muted-foreground">
@@ -466,25 +466,25 @@ export function EventLocationPicker({ disabled, onChange, value }: Props) {
             </div>
             <Button disabled={disabled} onClick={() => onChange(null)} size="icon" type="button" variant="ghost">
               <X className="h-4 w-4" />
-              <span className="sr-only">Quitar ubicacion</span>
+              <span className="sr-only">Quitar ubicación</span>
             </Button>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Selecciona una direccion.</p>
+          <p className="text-sm text-muted-foreground">Selecciona una dirección.</p>
         )}
       </div>
 
       <Button disabled={disabled} onClick={() => setOpen(true)} type="button" variant="outline">
         <MapPin className="h-4 w-4" />
-        {value ? "Cambiar ubicacion" : "Buscar ubicacion"}
+        {value ? "Cambiar ubicación" : "Buscar ubicación"}
       </Button>
 
       <Dialog onOpenChange={setOpen} open={open}>
         <DialogContent className="overflow-hidden p-0 sm:max-w-3xl">
           <DialogHeader className="bg-background px-6 pb-4 pt-6">
-            <DialogTitle>Selecciona tu ubicacion</DialogTitle>
+            <DialogTitle>Selecciona tu ubicación</DialogTitle>
             <DialogDescription>
-              Busca una direccion, ajusta el mapa y confirma el punto central.
+              Busca una dirección, ajusta el mapa y confirma el punto central.
             </DialogDescription>
           </DialogHeader>
 
@@ -566,7 +566,7 @@ export function EventLocationPicker({ disabled, onChange, value }: Props) {
               type="button"
             >
               {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
-              Confirmar ubicacion
+              Confirmar ubicación
             </Button>
 
             <Button
@@ -578,7 +578,7 @@ export function EventLocationPicker({ disabled, onChange, value }: Props) {
               variant="secondary"
             >
               <LocateFixed className="h-4 w-4" />
-              <span className="sr-only">Usar mi ubicacion actual</span>
+              <span className="sr-only">Usar mi ubicación actual</span>
             </Button>
 
             <div className="absolute bottom-6 left-6 z-20 rounded-full bg-background/90 px-3 py-2 text-xs tabular-nums text-muted-foreground shadow backdrop-blur">

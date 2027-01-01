@@ -184,10 +184,10 @@ export function LocationsListClient({
   function validateForm() {
     const nextErrors: FormErrors = {};
     if (!form.title.trim()) {
-      nextErrors.title = "Ingresa un titulo.";
+      nextErrors.title = "Ingresa un título.";
     }
     if (!form.place) {
-      nextErrors.place = "Selecciona la ubicacion en el mapa.";
+      nextErrors.place = "Selecciona la ubicación en el mapa.";
     }
     if (form.imageFile) {
       const imageError = validateImageFile(form.imageFile, {
@@ -206,7 +206,7 @@ export function LocationsListClient({
   function handleImageValidation(message: string | undefined) {
     setErrors((current) => ({ ...current, imageFile: message }));
     if (message) {
-      toast.error("Imagen no valida", { description: message });
+      toast.error("Imagen no válida", { description: message });
     }
   }
 
@@ -247,7 +247,7 @@ export function LocationsListClient({
     } catch (error) {
       console.error("[locations-client]", context, error);
       toast.warning("Guardado correctamente", {
-        description: "No se pudo refrescar la lista automaticamente. Recarga la pagina si no ves el cambio.",
+        description: "No se pudo refrescar la lista automáticamente. Recarga la página si no ves el cambio.",
       });
     }
   }
@@ -271,17 +271,17 @@ export function LocationsListClient({
             error: firstError,
           });
           toast.error(firstError?.title ?? "No se pudo guardar", {
-            description: firstError?.message ?? "La accion no devolvio una respuesta valida.",
+            description: firstError?.message ?? "La acción no devolvió una respuesta válida.",
           });
           return;
         }
 
-        toast.success(editing ? "Ubicacion actualizada" : "Ubicacion creada");
+        toast.success(editing ? "Ubicación actualizada" : "Ubicación creada");
         setDialogOpen(false);
         refreshListSafely("refresh-after-save");
       } catch (error) {
         console.error("[locations-client] unexpected save error", { projectId, editingId: editing?.id ?? null, error });
-        toast.error("No se pudo guardar la ubicacion", {
+        toast.error("No se pudo guardar la ubicación", {
           description: describeServerActionClientError(error),
         });
       }
@@ -304,7 +304,7 @@ export function LocationsListClient({
         refreshListSafely("refresh-after-action");
       } catch (error) {
         console.error("[locations-client] unexpected action error", error);
-        toast.error("No se pudo completar la accion", {
+        toast.error("No se pudo completar la acción", {
           description: describeServerActionClientError(error),
         });
       }
@@ -333,7 +333,7 @@ export function LocationsListClient({
                 caretRef.current = event.currentTarget.selectionStart;
                 setSearchDraft(event.target.value);
               }}
-              placeholder="Buscar por titulo, descripcion o direccion..."
+              placeholder="Buscar por título, descripción o dirección..."
               ref={searchInputRef}
               value={searchDraft}
             />
@@ -342,7 +342,7 @@ export function LocationsListClient({
             <ResourceFiltersSheet activeFiltersCount={activeFiltersCount} onClear={() => pushParams({ query: null, pub: null, page: "1" })}>
               <div className="space-y-4">
                 <div className="space-y-1">
-                  <p className="text-xs font-medium text-muted-foreground">Publicacion</p>
+                  <p className="text-xs font-medium text-muted-foreground">Publicación</p>
                   <Select disabled={isPending} onValueChange={(value) => pushParams({ pub: value === "all" ? null : value, page: "1" })} value={pub}>
                     <SelectTrigger className="h-9 rounded-lg text-sm"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -357,7 +357,7 @@ export function LocationsListClient({
             <WriteOnly>
               <Button onClick={openCreate} type="button">
                 <MapPin className="h-4 w-4" />
-                Nueva ubicacion
+                Nueva ubicación
               </Button>
             </WriteOnly>
           </div>
@@ -369,10 +369,10 @@ export function LocationsListClient({
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="w-[96px]">Imagen</TableHead>
-              <TableHead><SortHeaderButton currentOrder={currentOrder} currentOrderBy={safeOrderBy} field="title" label="Titulo" onSort={handleSort} /></TableHead>
-              <TableHead><SortHeaderButton currentOrder={currentOrder} currentOrderBy={safeOrderBy} field="fullAddress" label="Direccion" onSort={handleSort} /></TableHead>
+              <TableHead><SortHeaderButton currentOrder={currentOrder} currentOrderBy={safeOrderBy} field="title" label="Título" onSort={handleSort} /></TableHead>
+              <TableHead><SortHeaderButton currentOrder={currentOrder} currentOrderBy={safeOrderBy} field="fullAddress" label="Dirección" onSort={handleSort} /></TableHead>
               <TableHead>Publicado</TableHead>
-              <TableHead><SortHeaderButton currentOrder={currentOrder} currentOrderBy={safeOrderBy} field="createdAt" label="Creacion" onSort={handleSort} /></TableHead>
+              <TableHead><SortHeaderButton currentOrder={currentOrder} currentOrderBy={safeOrderBy} field="createdAt" label="Creación" onSort={handleSort} /></TableHead>
               <TableHead className="w-[120px] text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>
@@ -408,11 +408,11 @@ export function LocationsListClient({
                           <Edit className="mr-2 h-4 w-4" />Editar
                         </DataTableRowActions.Item>
                         {item.isPublished ? (
-                          <DataTableRowActions.Item disabled={saving} onClick={() => runAction(() => unpublishLocation(projectId, item.id), "Ubicacion despublicada")} type="button">
+                          <DataTableRowActions.Item disabled={saving} onClick={() => runAction(() => unpublishLocation(projectId, item.id), "Ubicación despublicada")} type="button">
                             <Power className="mr-2 h-4 w-4" />Despublicar
                           </DataTableRowActions.Item>
                         ) : (
-                          <DataTableRowActions.Item disabled={saving} onClick={() => runAction(() => publishLocation(projectId, item.id), "Ubicacion publicada")} type="button">
+                          <DataTableRowActions.Item disabled={saving} onClick={() => runAction(() => publishLocation(projectId, item.id), "Ubicación publicada")} type="button">
                             <Power className="mr-2 h-4 w-4" />Publicar
                           </DataTableRowActions.Item>
                         )}
@@ -440,9 +440,9 @@ export function LocationsListClient({
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-4xl">
           <DialogHeader>
-            <DialogTitle>{editing ? "Editar ubicacion" : "Nueva ubicacion"}</DialogTitle>
+            <DialogTitle>{editing ? "Editar ubicación" : "Nueva ubicación"}</DialogTitle>
             <DialogDescription>
-              Configura la direccion del proyecto, una imagen opcional y su visibilidad en la landing page.
+              Configura la dirección del proyecto, una imagen opcional y su visibilidad en la landing page.
             </DialogDescription>
           </DialogHeader>
 
@@ -450,7 +450,7 @@ export function LocationsListClient({
             <div className="space-y-5">
               <div className="grid gap-4 rounded-xl border p-4">
                 <div className="space-y-2">
-                  <Label htmlFor="location-title">Titulo</Label>
+                  <Label htmlFor="location-title">Título</Label>
                   <Input
                     id="location-title"
                     maxLength={180}
@@ -462,11 +462,11 @@ export function LocationsListClient({
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Descripcion</Label>
+                  <Label>Descripción</Label>
                   <RichTextEditor
                     key={`location-description-${editing?.id ?? "create"}`}
                     onChange={(value) => setForm((current) => ({ ...current, description: value }))}
-                    placeholder="Describe brevemente esta ubicacion..."
+                    placeholder="Describe brevemente esta ubicación..."
                     value={form.description}
                   />
                 </div>
@@ -476,15 +476,15 @@ export function LocationsListClient({
                 <div>
                   <p className="text-sm font-medium">Imagen opcional</p>
                   <p className="text-sm text-muted-foreground">
-                    Sube una imagen de referencia. En produccion el limite es {MAX_SERVER_ACTION_IMAGE_LABEL} para evitar
+                    Sube una imagen de referencia. En producción el límite es {MAX_SERVER_ACTION_IMAGE_LABEL} para evitar
                     errores al guardar.
                   </p>
                 </div>
                 <ContentImageUpload
-                  emptyLabel="Puedes crear la ubicacion sin imagen"
+                  emptyLabel="Puedes crear la ubicación sin imagen"
                   error={errors.imageFile}
                   file={form.imageFile}
-                  formatDescription={`JPG, PNG o WEBP · Maximo ${MAX_SERVER_ACTION_IMAGE_LABEL}`}
+                  formatDescription={`JPG, PNG o WEBP · Máximo ${MAX_SERVER_ACTION_IMAGE_LABEL}`}
                   key={`${editing?.id ?? "create"}-${form.removeImage ? "removed" : "image"}`}
                   maxBytes={MAX_SERVER_ACTION_IMAGE_BYTES}
                   maxBytesLabel={MAX_SERVER_ACTION_IMAGE_LABEL}
@@ -508,8 +508,8 @@ export function LocationsListClient({
 
               <div className="grid gap-4 rounded-xl border p-4">
                 <div>
-                  <p className="text-sm font-medium">Direccion y coordenadas</p>
-                  <p className="text-sm text-muted-foreground">Usa el mapa para guardar direccion completa, latitud y longitud.</p>
+                  <p className="text-sm font-medium">Dirección y coordenadas</p>
+                  <p className="text-sm text-muted-foreground">Usa el mapa para guardar dirección completa, latitud y longitud.</p>
                 </div>
                 <EventLocationPicker
                   disabled={saving}
@@ -536,7 +536,7 @@ export function LocationsListClient({
 
               <Alert>
                 <Navigation className="h-4 w-4" />
-                <AlertTitle>Orden automatico</AlertTitle>
+                <AlertTitle>Orden automático</AlertTitle>
                 <AlertDescription>Las nuevas ubicaciones se agregan al final de la lista. Puedes reordenarlas desde la pantalla de ordenamiento.</AlertDescription>
               </Alert>
 
@@ -548,9 +548,9 @@ export function LocationsListClient({
                   src={form.imagePreviewUrl ?? remotePreviewUrl}
                 />
                 <div className="space-y-2 p-4">
-                  <p className="text-sm font-semibold">{form.title.trim() || "Titulo de la ubicacion"}</p>
+                  <p className="text-sm font-semibold">{form.title.trim() || "Título de la ubicación"}</p>
                   <p className="line-clamp-3 text-xs text-muted-foreground">
-                    {form.place?.fullAddress || "Direccion completa seleccionada en el mapa."}
+                    {form.place?.fullAddress || "Dirección completa seleccionada en el mapa."}
                   </p>
                   {form.place ? (
                     <p className="text-xs tabular-nums text-muted-foreground">
@@ -564,7 +564,7 @@ export function LocationsListClient({
 
           <DialogFooter>
             <Button disabled={saving} onClick={() => setDialogOpen(false)} type="button" variant="outline">Cancelar</Button>
-            <Button disabled={saving} onClick={submitForm} type="button">{saving ? "Guardando..." : editing ? "Guardar cambios" : "Crear ubicacion"}</Button>
+            <Button disabled={saving} onClick={submitForm} type="button">{saving ? "Guardando..." : editing ? "Guardar cambios" : "Crear ubicación"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -572,8 +572,8 @@ export function LocationsListClient({
       <AlertDialog open={Boolean(confirmDeactivate)} onOpenChange={(open) => !open && setConfirmDeactivate(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Desactivar esta ubicacion?</AlertDialogTitle>
-            <AlertDialogDescription>La ubicacion dejara de estar disponible para este proyecto.</AlertDialogDescription>
+            <AlertDialogTitle>¿Desactivar esta ubicación?</AlertDialogTitle>
+            <AlertDialogDescription>La ubicación dejará de estar disponible para este proyecto.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
@@ -583,7 +583,7 @@ export function LocationsListClient({
               onClick={() => {
                 const item = confirmDeactivate;
                 if (item) {
-                  runAction(() => deactivateLocation(projectId, item.id), "Ubicacion desactivada");
+                  runAction(() => deactivateLocation(projectId, item.id), "Ubicación desactivada");
                 }
                 setConfirmDeactivate(null);
               }}

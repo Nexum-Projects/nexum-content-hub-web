@@ -70,7 +70,7 @@ export default async function MediaPage({
       <Card className="rounded-xl border border-border shadow-sm">
         <CardHeader className="space-y-1">
           <CardTitle className="text-lg">Biblioteca</CardTitle>
-          <CardDescription className="text-sm">Subida, filtros, vista previa, orden y paginacion.</CardDescription>
+          <CardDescription className="text-sm">Subida, filtros, vista previa, orden y paginación.</CardDescription>
         </CardHeader>
         <CardContent>
           <Suspense fallback={<ProjectListPanelSkeleton />}>

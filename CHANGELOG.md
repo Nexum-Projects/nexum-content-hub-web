@@ -3,6 +3,19 @@
 Una entrada por tarea, con sus componentes anidados. El detalle de cada tarea va en [`docs/bitacora/`](docs/bitacora/).
 Los cambios anteriores a este archivo están en el historial de git.
 
+## [Unreleased]
+
+### Fixed
+
+- **Confianza y usabilidad del panel**:
+  - Dashboard del proyecto: «Actividad reciente» muestra los últimos registros modificados con su fecha real, sin horarios
+    ni contenido de ejemplo.
+  - Dashboard del proyecto: «Ver sitio web» abre el dominio configurado; si no es válido, se indica.
+  - Pantallas de orden: los elementos se pueden arrastrar con el dedo.
+  - Menú lateral: «Dashboard» solo se marca en su propia página.
+  - Horario de atención: los días se ordenan de lunes a domingo.
+  - Textos: tildes y eñes corregidas en la interfaz.
+
 ## [1.13.1] - 2027-01-01
 
 ### Fixed

@@ -17,7 +17,7 @@ export type StorageScope = { folder: StorageFolder; owner: string };
 
 function scopePrefix({ folder, owner }: StorageScope) {
   if (owner !== PENDING_OWNER && !UUID.test(owner)) {
-    throw new Error("Identificador no valido.");
+    throw new Error("Identificador no válido.");
   }
   return `${STORAGE_ROOT_FOLDER}/${folder.toLowerCase()}/${owner.toLowerCase()}/`;
 }

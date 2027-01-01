@@ -120,10 +120,10 @@ function buildPayload(formData: FormData, imageUrl: string | null | undefined) {
   const fullAddress = asString(formData, "fullAddress");
 
   if (!title) {
-    throw new Error("Ingresa el titulo de la ubicacion.");
+    throw new Error("Ingresa el título de la ubicación.");
   }
   if (latitude === undefined || longitude === undefined || !fullAddress) {
-    throw new Error("Selecciona una ubicacion valida en el mapa.");
+    throw new Error("Selecciona una ubicación válida en el mapa.");
   }
 
   return {
@@ -175,8 +175,8 @@ export async function createLocationFromForm(projectId: string, formData: FormDa
         status: "error",
         errors: [
           {
-            title: "Respuesta invalida del API",
-            message: "El servidor no devolvio la ubicacion creada. Revisa los logs del backend.",
+            title: "Respuesta inválida del API",
+            message: "El servidor no devolvió la ubicación creada. Revisa los logs del backend.",
             statusCode: response.status,
           },
         ],
@@ -221,8 +221,8 @@ export async function updateLocationFromForm(
         status: "error",
         errors: [
           {
-            title: "Respuesta invalida del API",
-            message: "El servidor no devolvio la ubicacion actualizada.",
+            title: "Respuesta inválida del API",
+            message: "El servidor no devolvió la ubicación actualizada.",
             statusCode: response.status,
           },
         ],

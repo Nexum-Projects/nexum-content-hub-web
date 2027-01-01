@@ -86,10 +86,10 @@ export function CategoriesListClient({
     return (
       <ListEmptyState
         actionHref={createHref}
-        actionLabel="Crear primera categoria"
-        description="Organiza el menu y la mercancia con categorias por catalogo."
+        actionLabel="Crear primera categoría"
+        description="Organiza el menú y la mercancía con categorías por catálogo."
         icon={Tags}
-        title="Aun no hay categorias"
+        title="Aún no hay categorías"
       />
     );
   }
@@ -130,7 +130,7 @@ export function CategoriesListClient({
                 </Select>
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">Catalogo</p>
+                <p className="text-xs font-medium text-muted-foreground">Catálogo</p>
                 <Select disabled={isPending} onValueChange={(v) => pushParams({ ptype: v === "all" ? null : v })} value={ptype}>
                   <SelectTrigger className="h-9 rounded-lg text-sm">
                     <SelectValue placeholder="Todos" />
@@ -163,7 +163,7 @@ export function CategoriesListClient({
                   onSort={handleSort}
                 />
               </TableHead>
-              <TableHead>Catalogo</TableHead>
+              <TableHead>Catálogo</TableHead>
               <TableHead>Estado</TableHead>
               <TableHead>
                 <SortHeaderButton
@@ -207,7 +207,7 @@ export function CategoriesListClient({
                     </TableCell>
                     <TableCell className="text-right">
                       <ResourceRowActions
-                        deleteConfirmMessage="La categoria se desactiva. Los productos no se borran."
+                        deleteConfirmMessage="La categoría se desactiva. Los productos no se borran."
                         editHref={editHref}
                         onDelete={async () => {
                           const result = await deleteProductCategory(projectId, item.id);
@@ -228,7 +228,7 @@ export function CategoriesListClient({
       </div>
 
       <ListPaginationFooter
-        entityLabel="categorias"
+        entityLabel="categorías"
         isPending={isPending}
         meta={meta}
         onLimitChange={(n) => pushParams({ limit: String(n), page: "1" })}

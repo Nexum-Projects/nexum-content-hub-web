@@ -498,6 +498,8 @@ export async function fetchActionButtonsPage(
   }
 }
 
+const WEEK_DAYS: OpeningHour["day"][] = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
+
 export async function fetchOpeningHoursPage(
   projectId: string,
   rawSearchParams: RawSearchParams,
@@ -506,6 +508,19 @@ export async function fetchOpeningHoursPage(
   const url = `/admin/projects/${projectId}/opening-hours`;
 
   try {
+    // El API ordena `day` como texto (viernes, lunes, sábado…): el orden de la semana se aplica aquí.
+    if (parsed.orderBy === "day") {
+      const all = await getAllSorted<OpeningHour>(url, { orderBy: "startTime", order: "ASC" });
+      const filtered = all.filter(
+        (hour) =>
+          (parsed.day === "all" || hour.day === parsed.day) &&
+          (parsed.publish === "all" || (hour.isPublished === true) === (parsed.publish === "published")),
+      );
+      const direction = parsed.order === "ASC" ? 1 : -1;
+      filtered.sort((a, b) => direction * (WEEK_DAYS.indexOf(a.day) - WEEK_DAYS.indexOf(b.day)));
+      return { status: "success", data: paginateInMemory(filtered, parsed.page, parsed.limit) };
+    }
+
     const params = {
       ...toListRequestParams({ ...parsed, query: undefined }),
       ...(parsed.day !== "all" ? { day: parsed.day } : {}),

@@ -7,13 +7,13 @@ const optionalNonEmptyString = z.preprocess(
 
 const optionalUrl = z.preprocess(
   (value) => (value === "" ? undefined : value),
-  z.url("Debe ser una URL valida").optional(),
+  z.url("Debe ser una URL válida").optional(),
 );
 
 const EnvSchema = z.object({
   NEXT_PUBLIC_API_URL: z.string().min(1, "NEXT_PUBLIC_API_URL es requerido"),
   NEXT_PUBLIC_SITE_NAME: z.string().min(1, "NEXT_PUBLIC_SITE_NAME es requerido"),
-  NEXT_PUBLIC_SITE_URL: z.url("NEXT_PUBLIC_SITE_URL debe ser una URL valida"),
+  NEXT_PUBLIC_SITE_URL: z.url("NEXT_PUBLIC_SITE_URL debe ser una URL válida"),
   NEXT_PUBLIC_SUPABASE_URL: optionalUrl,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: optionalNonEmptyString,
   SUPABASE_SERVICE_ROLE_KEY: optionalNonEmptyString,

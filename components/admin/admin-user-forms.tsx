@@ -76,8 +76,8 @@ function uniqueProjectMemberships<T extends { projectMemberships?: Array<{ proje
 const createUserFormSchema = z
   .object({
     name: usernameSchema,
-    email: z.string().email("Correo no valido"),
-    password: z.string().min(6, "Minimo 6 caracteres"),
+    email: z.string().email("Correo no válido"),
+    password: z.string().min(6, "Mínimo 6 caracteres"),
     platformRole: z.enum(["USER", "SUPER_ADMIN"]),
     avatarFile: optionalAvatarFileSchema,
     projectMemberships: z.array(projectMembershipSchema).optional(),
@@ -99,16 +99,16 @@ const PROJECT_MEMBER_ROLES: ProjectMemberRole[] = ["OWNER", "ADMIN", "MARKETING"
 
 const ROLE_META: Record<ProjectMemberRole, { description: string; permissions: string[] }> = {
   OWNER: {
-    description: "Puede gestionar todo el contenido, configuracion y miembros del proyecto.",
-    permissions: ["Contenido", "Publicacion", "Configuracion", "Miembros"],
+    description: "Puede gestionar todo el contenido, configuración y miembros del proyecto.",
+    permissions: ["Contenido", "Publicación", "Configuración", "Miembros"],
   },
   ADMIN: {
-    description: "Puede gestionar contenido, publicar cambios y administrar la configuracion operativa.",
-    permissions: ["Contenido", "Publicacion", "Configuracion"],
+    description: "Puede gestionar contenido, publicar cambios y administrar la configuración operativa.",
+    permissions: ["Contenido", "Publicación", "Configuración"],
   },
   MARKETING: {
-    description: "Puede gestionar banners, menu, eventos, logros, paginas y medios.",
-    permissions: ["Banners", "Menu", "Eventos", "Medios"],
+    description: "Puede gestionar banners, menú, eventos, logros, páginas y medios.",
+    permissions: ["Banners", "Menú", "Eventos", "Medios"],
   },
 };
 
@@ -267,19 +267,19 @@ function ProjectMembershipsSection({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Asignacion de proyectos</CardTitle>
-        <CardDescription>Define a que proyectos tendra acceso este usuario y que rol tendra dentro de cada uno.</CardDescription>
+        <CardTitle>Asignación de proyectos</CardTitle>
+        <CardDescription>Define a qué proyectos tendrá acceso este usuario y qué rol tendrá dentro de cada uno.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <Alert className="border-primary/20 bg-primary/5">
           <ShieldCheck className="mr-2 inline h-4 w-4 text-primary" />
-          <AlertDescription className="inline">Los roles aqui aplican solo dentro de cada proyecto.</AlertDescription>
+          <AlertDescription className="inline">Los roles aquí aplican solo dentro de cada proyecto.</AlertDescription>
         </Alert>
 
         {fields.length === 0 ? (
           <div className="rounded-xl border border-dashed bg-muted/20 p-6 text-center">
-            <p className="text-sm font-medium">Este usuario aun no tiene acceso a ningun proyecto.</p>
-            <p className="mt-1 text-sm text-muted-foreground">Agrega una membresia cuando quieras darle acceso puntual.</p>
+            <p className="text-sm font-medium">Este usuario aún no tiene acceso a ningún proyecto.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Agrega una membresía cuando quieras darle acceso puntual.</p>
             <Button className="mt-4" onClick={() => append({ projectId: "", role: "MARKETING" })} type="button">
               <Plus className="h-4 w-4" />
               Agregar proyecto
@@ -518,8 +518,8 @@ export function AdminUserCreateForm({
 
 const editUserFormSchema = z.object({
   name: usernameSchema,
-  email: z.string().email("Correo no valido"),
-  password: z.string().refine((val) => !val || val.length >= 6, "Minimo 6 caracteres si cambias la contraseña"),
+  email: z.string().email("Correo no válido"),
+  password: z.string().refine((val) => !val || val.length >= 6, "Mínimo 6 caracteres si cambias la contraseña"),
   platformRole: z.enum(["USER", "SUPER_ADMIN"]),
   avatarFile: optionalAvatarFileSchema,
   isActive: z.boolean(),

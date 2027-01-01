@@ -19,7 +19,7 @@ const baseAxios = axios.create({
 function assertLiteralPath(url = "") {
   const path = url.split(/[?#]/)[0];
   if (path.includes("%") || new URL(path, "http://localhost").pathname !== path) {
-    throw new Error("Identificador no valido.");
+    throw new Error("Identificador no válido.");
   }
 }
 

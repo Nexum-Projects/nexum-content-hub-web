@@ -97,7 +97,7 @@ export async function findLocationByQuery(query: string): ActionResponse<GoogleM
   if (!normalizedQuery) {
     return {
       status: "error",
-      errors: [{ title: "Busqueda requerida", message: "Ingresa una direccion para buscar." }],
+      errors: [{ title: "Búsqueda requerida", message: "Ingresa una dirección para buscar." }],
     };
   }
   if (!env.GOOGLE_MAPS_KEY || !env.GOOGLE_MAPS_API_URL) {
@@ -133,7 +133,7 @@ export async function findLocationByQuery(query: string): ActionResponse<GoogleM
     const message =
       isAxiosError(error) && error.response?.data?.error_message
         ? error.response.data.error_message
-        : "No se pudo buscar la ubicacion.";
+        : "No se pudo buscar la ubicación.";
 
     return {
       status: "error",

@@ -31,14 +31,14 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           <div className="flex justify-center">
             <NexumLogo className="mb-3 max-h-[180px]" variant="login" />
           </div>
-          <CardTitle className="mt-0 text-xl leading-tight">Enlace invalido</CardTitle>
+          <CardTitle className="mt-0 text-xl leading-tight">Enlace inválido</CardTitle>
           <CardDescription className="mt-1.5">
-            Falta el token en la URL o el enlace esta incompleto. Solicita un nuevo correo de recuperacion.
+            Falta el token en la URL o el enlace está incompleto. Solicita un nuevo correo de recuperación.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <Button asChild className="w-full">
-            <Link href="/login">Ir al inicio de sesion</Link>
+            <Link href="/login">Ir al inicio de sesión</Link>
           </Button>
         </CardContent>
       </Card>
@@ -56,13 +56,13 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
     if (!password.trim()) {
       toast.error("Datos incompletos", {
-        description: "Introduce tu nueva contrasena.",
+        description: "Introduce tu nueva contraseña.",
       });
       return;
     }
 
     if (password.length < 6) {
-      toast.error("Contrasena muy corta", {
+      toast.error("Contraseña muy corta", {
         description: "Usa al menos 6 caracteres.",
       });
       return;
@@ -70,7 +70,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
     if (password !== confirmPassword) {
       toast.error("No coinciden", {
-        description: "La confirmacion debe ser igual a la nueva contrasena.",
+        description: "La confirmación debe ser igual a la nueva contraseña.",
       });
       return;
     }
@@ -84,12 +84,12 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       toast.error(first?.title ?? "No se pudo actualizar", {
         description: first?.message,
       });
-      setError(first?.message ?? "No se pudo actualizar la contrasena");
+      setError(first?.message ?? "No se pudo actualizar la contraseña");
       return;
     }
 
-    toast.success("Contrasena actualizada", {
-      description: result.data.message || "Ya puedes iniciar sesion con tu nueva contrasena.",
+    toast.success("Contraseña actualizada", {
+      description: result.data.message || "Ya puedes iniciar sesión con tu nueva contraseña.",
     });
     window.location.assign("/login");
   }
@@ -100,8 +100,8 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         <div className="flex justify-center">
           <NexumLogo className="mb-3 max-h-[180px]" variant="login" />
         </div>
-        <CardTitle className="mt-0 text-xl leading-tight">Nueva contrasena</CardTitle>
-        <CardDescription className="mt-1.5">Define una contrasena nueva para tu cuenta</CardDescription>
+        <CardTitle className="mt-0 text-xl leading-tight">Nueva contraseña</CardTitle>
+        <CardDescription className="mt-1.5">Define una contraseña nueva para tu cuenta</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="space-y-4">
@@ -112,7 +112,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="new-password">Nueva contrasena</Label>
+            <Label htmlFor="new-password">Nueva contraseña</Label>
             <div className="relative">
               <Input
                 id="new-password"
@@ -125,7 +125,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
                 value={password}
               />
               <button
-                aria-label={showPassword ? "Ocultar contrasena" : "Mostrar contrasena"}
+                aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
                 disabled={isLoading}
                 onClick={() => setShowPassword((value) => !value)}
@@ -137,7 +137,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="confirm-password">Confirmar contrasena</Label>
+            <Label htmlFor="confirm-password">Confirmar contraseña</Label>
             <Input
               id="confirm-password"
               autoComplete="new-password"
@@ -149,11 +149,11 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
             />
           </div>
 
-          <FormSaveActions fullWidthSubmit isSubmitting={isLoading} submitLabel="Guardar contrasena" />
+          <FormSaveActions fullWidthSubmit isSubmitting={isLoading} submitLabel="Guardar contraseña" />
 
           <p className="text-center text-xs text-muted-foreground">
             <Link className="font-medium text-primary underline-offset-4 hover:underline" href="/login">
-              Volver al inicio de sesion
+              Volver al inicio de sesión
             </Link>
           </p>
         </form>

@@ -149,9 +149,9 @@ export function MediaListClient({
             <ImageIcon className="h-6 w-6" />
           </span>
           <div className="space-y-1">
-            <p className="text-base font-semibold text-foreground">Aun no hay medios</p>
+            <p className="text-base font-semibold text-foreground">Aún no hay medios</p>
             <p className="text-sm text-muted-foreground">
-              Sube imagenes o registra videos para reutilizarlos en el contenido de tu landing.
+              Sube imágenes o registra videos para reutilizarlos en el contenido de tu landing.
             </p>
           </div>
         </div>
@@ -195,13 +195,13 @@ export function MediaListClient({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos</SelectItem>
-                  <SelectItem value="IMAGE">Imagenes</SelectItem>
+                  <SelectItem value="IMAGE">Imágenes</SelectItem>
                   <SelectItem value="VIDEO">Videos</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Publicacion</p>
+              <p className="text-xs font-medium text-muted-foreground">Publicación</p>
               <Select disabled={isPending} onValueChange={(value) => pushParams({ pub: value === "all" ? null : value, page: "1" })} value={pub}>
                 <SelectTrigger className="h-9 rounded-lg text-sm">
                   <SelectValue placeholder="Todos" />
@@ -221,7 +221,7 @@ export function MediaListClient({
         <TabsList className="h-9 rounded-lg bg-muted/80 p-1">
           <TabsTrigger className="gap-1.5 rounded-md text-sm" value="grid">
             <LayoutGrid className="h-3.5 w-3.5" />
-            Galeria
+            Galería
           </TabsTrigger>
           <TabsTrigger className="gap-1.5 rounded-md text-sm" value="table">
             <PanelLeft className="h-3.5 w-3.5" />
@@ -261,7 +261,7 @@ export function MediaListClient({
                       currentOrder={currentOrder}
                       currentOrderBy={safeOrderBy}
                       field="createdAt"
-                      label="Creacion"
+                      label="Creación"
                       onSort={handleSort}
                     />
                   </TableHead>
@@ -374,7 +374,7 @@ function MediaActions({ item, onOpen, projectId }: { item: MediaItem; onOpen: ()
     startTransition(async () => {
       const result = await action();
       if (result.status === "error") {
-        toast.error(result.errors[0]?.title ?? "No se pudo completar la accion", {
+        toast.error(result.errors[0]?.title ?? "No se pudo completar la acción", {
           description: result.errors[0]?.message,
         });
         return;
@@ -436,7 +436,7 @@ function MediaActions({ item, onOpen, projectId }: { item: MediaItem; onOpen: ()
           <AlertDialogHeader>
             <AlertDialogTitle>¿Desactivar este medio?</AlertDialogTitle>
             <AlertDialogDescription>
-              El medio dejara de estar disponible en la biblioteca activa. Si es una imagen del storage de Supabase, tambien se eliminara el archivo.
+              El medio dejará de estar disponible en la biblioteca activa. Si es una imagen del storage de Supabase, también se eliminará el archivo.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

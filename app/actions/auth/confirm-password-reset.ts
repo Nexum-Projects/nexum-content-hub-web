@@ -8,8 +8,8 @@ import type { ActionResponse } from "../types";
 import { parseApiError } from "@/utils/helpers/parse-api-error";
 
 const ConfirmPasswordResetSchema = z.object({
-  token: z.string().trim().min(1, "El enlace de recuperacion no es valido"),
-  newPassword: z.string().min(6, "Minimo 6 caracteres"),
+  token: z.string().trim().min(1, "El enlace de recuperación no es válido"),
+  newPassword: z.string().min(6, "Mínimo 6 caracteres"),
 });
 
 type ConfirmPasswordResetInput = z.infer<typeof ConfirmPasswordResetSchema>;

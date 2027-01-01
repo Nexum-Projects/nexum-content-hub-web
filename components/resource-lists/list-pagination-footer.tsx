@@ -65,7 +65,7 @@ export function ListPaginationFooter({
             Anterior
           </Button>
           <span className="min-w-[5.5rem] text-center text-sm tabular-nums text-muted-foreground">
-            Pagina {page} / {totalPages}
+            Página {page} / {totalPages}
           </span>
           <Button
             className="rounded-lg"

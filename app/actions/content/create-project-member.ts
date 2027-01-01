@@ -11,8 +11,8 @@ import type { ProjectMember, ProjectMemberRole } from "./types";
 import { parseApiError } from "@/utils/helpers/parse-api-error";
 
 const CreateProjectMemberSchema = z.object({
-  projectId: z.string().uuid("Identificador de proyecto invalido"),
-  userId: z.string().uuid("Identificador de usuario invalido"),
+  projectId: z.string().uuid("Identificador de proyecto inválido"),
+  userId: z.string().uuid("Identificador de usuario inválido"),
   role: z.enum(["OWNER", "ADMIN", "MARKETING"]),
 });
 
@@ -25,7 +25,7 @@ export async function createProjectMember(input: {
   if (session?.platformRole !== "SUPER_ADMIN") {
     return {
       status: "error",
-      errors: [{ title: "No autorizado", message: "Solo un super administrador puede asignar miembros desde aqui." }],
+      errors: [{ title: "No autorizado", message: "Solo un super administrador puede asignar miembros desde aquí." }],
     };
   }
 
@@ -41,7 +41,7 @@ export async function createProjectMember(input: {
     if (!member?.id) {
       return {
         status: "error",
-        errors: [{ title: "Respuesta invalida", message: "El servidor no devolvio el miembro creado." }],
+        errors: [{ title: "Respuesta inválida", message: "El servidor no devolvió el miembro creado." }],
       };
     }
 
@@ -52,7 +52,7 @@ export async function createProjectMember(input: {
       const first = error.issues[0];
       return {
         status: "error",
-        errors: [{ title: "Datos invalidos", message: first?.message ?? "Revisa los datos enviados." }],
+        errors: [{ title: "Datos inválidos", message: first?.message ?? "Revisa los datos enviados." }],
       };
     }
 

@@ -62,7 +62,7 @@ const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const optionalImageFile = z
   .custom<File | undefined>(
     (file) => file === undefined || (typeof File !== "undefined" && file instanceof File),
-    "Selecciona una imagen valida.",
+    "Selecciona una imagen válida.",
   )
   .optional()
   .superRefine((file, ctx) => {
@@ -80,7 +80,7 @@ const optionalImageFile = z
   });
 
 const buttonSchema = z.object({
-  label: z.string().trim().min(1, "El texto del boton es requerido.").max(80, "Maximo 80 caracteres."),
+  label: z.string().trim().min(1, "El texto del botón es requerido.").max(80, "Máximo 80 caracteres."),
   url: z.string().trim().min(1, "La URL es requerida."),
   variant: z.enum(["PRIMARY", "SECONDARY"]),
   target: z.enum(["_self", "_blank"]),
@@ -89,7 +89,7 @@ const buttonSchema = z.object({
 const bannerEditSchema = (hasExistingImage: boolean) =>
   z
     .object({
-      title: z.string().trim().min(1, "El titulo es requerido.").max(180, "Maximo 180 caracteres."),
+      title: z.string().trim().min(1, "El título es requerido.").max(180, "Máximo 180 caracteres."),
       description: z.string().optional(),
       imageFile: optionalImageFile,
       isPublished: z.boolean(),
@@ -102,7 +102,7 @@ const bannerEditSchema = (hasExistingImage: boolean) =>
     });
 
 const productEditSchema = z.object({
-  name: z.string().trim().min(1, "El nombre es requerido.").max(160, "Maximo 160 caracteres."),
+  name: z.string().trim().min(1, "El nombre es requerido.").max(160, "Máximo 160 caracteres."),
   description: z.string().optional(),
   imageFile: optionalImageFile,
   type: z.enum(MENU_PRODUCT_TYPES),
@@ -112,14 +112,14 @@ const productEditSchema = z.object({
     .string()
     .trim()
     .optional()
-    .refine((value) => !value || /^\d+(\.\d{1,2})?$/.test(value), "Usa una cantidad valida, por ejemplo 340."),
+    .refine((value) => !value || /^\d+(\.\d{1,2})?$/.test(value), "Usa una cantidad válida, por ejemplo 340."),
   measurementUnit: z.enum(PRODUCT_MEASUREMENT_UNITS).optional(),
   hasPrice: z.boolean(),
   price: z
     .string()
     .trim()
     .optional()
-    .refine((value) => !value || /^\d+(\.\d{1,2})?$/.test(value), "Usa un precio valido, por ejemplo 35.00."),
+    .refine((value) => !value || /^\d+(\.\d{1,2})?$/.test(value), "Usa un precio válido, por ejemplo 35.00."),
   isPublished: z.boolean(),
   isFeatured: z.boolean(),
   removeImage: z.boolean(),
@@ -127,14 +127,14 @@ const productEditSchema = z.object({
   if (value.hasPrice && !value.price?.trim()) {
     ctx.addIssue({
       code: "custom",
-      message: "Ingresa el precio o desactiva la opcion.",
+      message: "Ingresa el precio o desactiva la opción.",
       path: ["price"],
     });
   }
   if (typeNeedsCategory(value.type) && !value.categoryId) {
     ctx.addIssue({
       code: "custom",
-      message: "Selecciona la categoria.",
+      message: "Selecciona la categoría.",
       path: ["categoryId"],
     });
   }
@@ -142,7 +142,7 @@ const productEditSchema = z.object({
     if (!value.measurementValue?.trim()) {
       ctx.addIssue({
         code: "custom",
-        message: "Ingresa la cantidad o desactiva la opcion.",
+        message: "Ingresa la cantidad o desactiva la opción.",
         path: ["measurementValue"],
       });
     }
@@ -160,14 +160,14 @@ const locationSchema = z
   .object({
     latitude: z.number(),
     longitude: z.number(),
-    fullAddress: z.string().trim().min(1, "La direccion es requerida."),
+    fullAddress: z.string().trim().min(1, "La dirección es requerida."),
   })
   .nullable()
   .optional();
 
 const eventEditSchema = z
   .object({
-    title: z.string().trim().min(1, "El titulo es requerido.").max(180, "Maximo 180 caracteres."),
+    title: z.string().trim().min(1, "El título es requerido.").max(180, "Máximo 180 caracteres."),
     description: z.string().optional(),
     imageFile: optionalImageFile,
     startDate: z.string().trim().min(1, "La fecha de inicio es requerida."),
@@ -179,13 +179,13 @@ const eventEditSchema = z
       .string()
       .trim()
       .optional()
-      .refine((value) => !value || /^\d+$/.test(value), "La capacidad debe ser un numero entero."),
+      .refine((value) => !value || /^\d+$/.test(value), "La capacidad debe ser un número entero."),
     hasPrice: z.boolean(),
     price: z
       .string()
       .trim()
       .optional()
-      .refine((value) => !value || /^\d+(\.\d{1,2})?$/.test(value), "Usa un precio valido, por ejemplo 125.00."),
+      .refine((value) => !value || /^\d+(\.\d{1,2})?$/.test(value), "Usa un precio válido, por ejemplo 125.00."),
     status: z.enum(["ACTIVE", "CANCELLED", "FINISHED"]),
     isPublished: z.boolean(),
     isFeatured: z.boolean(),
@@ -201,31 +201,31 @@ const eventEditSchema = z
     if (value.hasCapacity && !value.capacity?.trim()) {
       ctx.addIssue({
         code: "custom",
-        message: "Ingresa el cupo maximo o desactiva la opcion.",
+        message: "Ingresa el cupo máximo o desactiva la opción.",
         path: ["capacity"],
       });
     }
     if (value.hasPrice && !value.price?.trim()) {
       ctx.addIssue({
         code: "custom",
-        message: "Ingresa el precio o desactiva la opcion.",
+        message: "Ingresa el precio o desactiva la opción.",
         path: ["price"],
       });
     }
     if (value.hasLocation && !value.location) {
       ctx.addIssue({
         code: "custom",
-        message: "Selecciona una ubicacion o desactiva la opcion.",
+        message: "Selecciona una ubicación o desactiva la opción.",
         path: ["location"],
       });
     }
   });
 
 const awardEditSchema = z.object({
-  title: z.string().trim().min(1, "El titulo es requerido.").max(180, "Maximo 180 caracteres."),
+  title: z.string().trim().min(1, "El título es requerido.").max(180, "Máximo 180 caracteres."),
   description: z.string().optional(),
   imageFile: optionalImageFile,
-  sourceName: z.string().trim().max(180, "Maximo 180 caracteres.").optional(),
+  sourceName: z.string().trim().max(180, "Máximo 180 caracteres.").optional(),
   sourceUrl: z.string().trim().optional(),
   awardedAt: z.string().trim().optional(),
   isPublished: z.boolean(),
@@ -343,7 +343,7 @@ function HeaderActions({ backHref, title }: { backHref: string; title: string })
         <p className="text-sm text-muted-foreground">{title}</p>
         <h1 className="text-2xl font-semibold leading-7">Editar contenido</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Actualiza la informacion del registro. El orden se administra desde su pantalla dedicada.
+          Actualiza la información del registro. El orden se administra desde su pantalla dedicada.
         </p>
       </div>
     </header>
@@ -366,7 +366,7 @@ function CurrentImage({ imageUrl, title }: { imageUrl?: string | null; title: st
     <div className="overflow-hidden rounded-xl border bg-card">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img alt={title} className="h-56 w-full object-cover" src={imageUrl} />
-      <div className="p-3 text-xs text-muted-foreground">Imagen actual. Al subir una nueva se reemplazara al guardar.</div>
+      <div className="p-3 text-xs text-muted-foreground">Imagen actual. Al subir una nueva se reemplazará al guardar.</div>
     </div>
   );
 }
@@ -436,7 +436,7 @@ function PreviewCard({
         <div className="flex items-center justify-between gap-3">
           <div>
             <CardTitle>Vista previa</CardTitle>
-            <CardDescription>Asi se vera el contenido publicado.</CardDescription>
+            <CardDescription>Así se verá el contenido publicado.</CardDescription>
           </div>
           <Badge variant={published ? "success" : "warning"}>{published ? "Publicado" : "Borrador"}</Badge>
         </div>
@@ -454,8 +454,8 @@ function PreviewCard({
           <div className="absolute inset-0 bg-linear-to-r from-black/75 via-black/35 to-transparent" />
           <div className="relative flex min-h-72 max-w-lg flex-col justify-center p-6 text-white">
             <Badge className="w-fit bg-primary text-primary-foreground">{badge}</Badge>
-            <h2 className="mt-4 text-2xl font-semibold">{title || "Titulo del contenido"}</h2>
-            <SafeHtml className="mt-3 text-sm leading-6 text-white/85" fallback="Descripcion del contenido aqui." html={description} />
+            <h2 className="mt-4 text-2xl font-semibold">{title || "Título del contenido"}</h2>
+            <SafeHtml className="mt-3 text-sm leading-6 text-white/85" fallback="Descripción del contenido aquí." html={description} />
             {buttons?.length ? (
               <div className="mt-5 flex flex-wrap gap-2">
                 {buttons.map((button, index) => (
@@ -467,7 +467,7 @@ function PreviewCard({
                     }
                     key={`${button.label}-${index}`}
                   >
-                    {button.label || "Texto del boton"}
+                    {button.label || "Texto del botón"}
                   </span>
                 ))}
               </div>
@@ -542,19 +542,19 @@ export function BannerEditForm({ banner, projectId }: { banner: Banner; projectI
         <div className="space-y-4">
           <Card className="rounded-xl border shadow-sm">
             <CardHeader>
-              <CardTitle>Informacion principal</CardTitle>
-              <CardDescription>Actualiza el mensaje principal que aparecera en la landing page.</CardDescription>
+              <CardTitle>Información principal</CardTitle>
+              <CardDescription>Actualiza el mensaje principal que aparecerá en la landing page.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
               <div className="space-y-2">
                 <label className="text-sm font-medium" htmlFor="title">
-                  Titulo
+                  Título
                 </label>
-                <Input id="title" placeholder="Ej. Nueva temporada de cafes" {...form.register("title")} />
+                <Input id="title" placeholder="Ej. Nueva temporada de cafés" {...form.register("title")} />
                 <FieldError message={form.formState.errors.title?.message} />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Descripcion</label>
+                <label className="text-sm font-medium">Descripción</label>
                 <Controller
                   control={form.control}
                   name="description"
@@ -568,7 +568,7 @@ export function BannerEditForm({ banner, projectId }: { banner: Banner; projectI
             <CardHeader>
               <CardTitle>Imagen del banner</CardTitle>
               <CardDescription>
-                JPG, PNG o WEBP. Maximo 5MB. Recomendado 1920 x 800 px o mayor, proporción aproximada 2.4:1.
+                JPG, PNG o WEBP. Máximo 5MB. Recomendado 1920 x 800 px o mayor, proporción aproximada 2.4:1.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -586,7 +586,7 @@ export function BannerEditForm({ banner, projectId }: { banner: Banner; projectI
 
           <Card className="rounded-xl border shadow-sm">
             <CardHeader>
-              <CardTitle>Publicacion</CardTitle>
+              <CardTitle>Publicación</CardTitle>
               <CardDescription>El orden del banner se administra desde la pantalla de ordenamiento.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -599,19 +599,19 @@ export function BannerEditForm({ banner, projectId }: { banner: Banner; projectI
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <CardTitle>Botones del banner</CardTitle>
-                  <CardDescription>Agrega llamadas a la accion opcionales.</CardDescription>
+                  <CardDescription>Agrega llamadas a la acción opcionales.</CardDescription>
                 </div>
                 <Button onClick={() => append({ label: "", url: "", variant: "PRIMARY", target: "_self" })} type="button" variant="outline">
                   <Plus className="h-4 w-4" />
-                  Agregar boton
+                  Agregar botón
                 </Button>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
               {fields.length > 2 ? (
                 <Alert className="border-warning/30 bg-warning/10">
-                  <AlertTitle>Recomendacion</AlertTitle>
-                  <AlertDescription>Para mantener el banner limpio, usa como maximo 2 botones.</AlertDescription>
+                  <AlertTitle>Recomendación</AlertTitle>
+                  <AlertDescription>Para mantener el banner limpio, usa como máximo 2 botones.</AlertDescription>
                 </Alert>
               ) : null}
               {fields.length === 0 ? <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">No hay botones configurados.</p> : null}
@@ -620,7 +620,7 @@ export function BannerEditForm({ banner, projectId }: { banner: Banner; projectI
                   <CardHeader className="flex-row items-start justify-between gap-3 space-y-0 p-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <CardTitle className="truncate text-base">{values.buttons?.[index]?.label || "Boton sin titulo"}</CardTitle>
+                        <CardTitle className="truncate text-base">{values.buttons?.[index]?.label || "Botón sin título"}</CardTitle>
                         <Badge variant="outline">{humanizeBannerButtonVariant(values.buttons?.[index]?.variant)}</Badge>
                       </div>
                       <CardDescription className="truncate">{values.buttons?.[index]?.url || "Sin URL"}</CardDescription>
@@ -633,7 +633,7 @@ export function BannerEditForm({ banner, projectId }: { banner: Banner; projectI
                   <CardContent className="grid gap-4 p-4 md:grid-cols-2">
                     <div className="space-y-2">
                       <label className="text-sm font-medium">Texto</label>
-                      <Input placeholder="Ej. Ver menu" {...form.register(`buttons.${index}.label`)} />
+                      <Input placeholder="Ej. Ver menú" {...form.register(`buttons.${index}.label`)} />
                       <FieldError message={form.formState.errors.buttons?.[index]?.label?.message} />
                     </div>
                     <div className="space-y-2">
@@ -651,8 +651,8 @@ export function BannerEditForm({ banner, projectId }: { banner: Banner; projectI
                     <div className="space-y-2">
                       <label className="text-sm font-medium">Abrir en</label>
                       <Select {...form.register(`buttons.${index}.target`)}>
-                        <option value="_self">Misma pestana</option>
-                        <option value="_blank">Nueva pestana</option>
+                        <option value="_self">Misma pestaña</option>
+                        <option value="_blank">Nueva pestaña</option>
                       </Select>
                     </div>
                   </CardContent>
@@ -669,7 +669,7 @@ export function BannerEditForm({ banner, projectId }: { banner: Banner; projectI
           description={values.description}
           imageUrl={previewUrl}
           published={values.isPublished}
-          title={values.title || "Titulo del banner"}
+          title={values.title || "Título del banner"}
         />
       </form>
     </div>
@@ -787,7 +787,7 @@ export function ProductEditForm({
       saveLabel="Guardar producto"
       title={values.name || "Nombre del producto"}
       titlePath="name"
-      titleText="Menu / Productos / Editar producto"
+      titleText="Menú / Productos / Editar producto"
     >
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
@@ -803,7 +803,7 @@ export function ProductEditForm({
         {showCategoryField ? (
           <div className="space-y-2">
             <label className="text-sm font-medium">
-              Categoria
+              Categoría
               {typeNeedsCategory(values.type) ? (
                 <>
                   {" "}
@@ -813,7 +813,7 @@ export function ProductEditForm({
             </label>
             {typeNeedsCategory(values.type) && categoryOptions.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No hay categorias de este catalogo.{" "}
+                No hay categorías de este catálogo.{" "}
                 <Link className="font-medium text-primary hover:underline" href={`/dashboard/projects/${projectId}/categories/new`}>
                   Crear una
                 </Link>
@@ -822,7 +822,7 @@ export function ProductEditForm({
             ) : (
               <Select {...form.register("categoryId")}>
                 <option value="">
-                  {typeNeedsCategory(values.type) ? "Selecciona una categoria" : "Sin categoria"}
+                  {typeNeedsCategory(values.type) ? "Selecciona una categoría" : "Sin categoría"}
                 </option>
                 {categoryOptions.map((category) => (
                   <option key={category.id} value={category.id}>
@@ -843,7 +843,7 @@ export function ProductEditForm({
                 <div>
                   <p className="text-sm font-medium">Definir medida o cantidad</p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Usalo para bolsas de cafe, unidades o presentaciones con medida.
+                    Úsalo para bolsas de café, unidades o presentaciones con medida.
                   </p>
                 </div>
                 <Switch checked={field.value} disabled={form.formState.isSubmitting} onClick={() => field.onChange(!field.value)} type="button" />
@@ -871,7 +871,7 @@ export function ProductEditForm({
             </div>
           ) : (
             <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-              Se guardara sin medida o presentacion definida.
+              Se guardará sin medida o presentación definida.
             </p>
           )}
         </div>
@@ -884,7 +884,7 @@ export function ProductEditForm({
                 <div>
                   <p className="text-sm font-medium">Definir precio</p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Desactivalo para guardar el producto sin precio.
+                    Desactívalo para guardar el producto sin precio.
                   </p>
                 </div>
                 <Switch checked={field.value} disabled={form.formState.isSubmitting} onClick={() => field.onChange(!field.value)} type="button" />
@@ -899,7 +899,7 @@ export function ProductEditForm({
             </div>
           ) : (
             <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-              Se guardara como sin precio.
+              Se guardará como sin precio.
             </p>
           )}
         </div>
@@ -1004,7 +1004,7 @@ export function EventEditForm({ event, projectId }: { event: EventItem; projectI
       previewImageUrl={previewUrl}
       published={values.isPublished}
       saveLabel="Guardar evento"
-      title={values.title || "Titulo del evento"}
+      title={values.title || "Título del evento"}
       titlePath="title"
       titleText="Eventos / Editar evento"
     >
@@ -1031,7 +1031,7 @@ export function EventEditForm({ event, projectId }: { event: EventItem; projectI
             name="endDate"
             render={({ field }) => (
               <EventDateTimePicker
-                hint="Opcional. Borra la seleccion si el evento no tiene hora de fin."
+                hint="Opcional. Borra la selección si el evento no tiene hora de fin."
                 id="endDate"
                 label="Fecha fin"
                 onChange={field.onChange}
@@ -1048,9 +1048,9 @@ export function EventEditForm({ event, projectId }: { event: EventItem; projectI
             render={({ field }) => (
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-sm font-medium">Definir ubicacion</p>
+                  <p className="text-sm font-medium">Definir ubicación</p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Desactivalo para remover la ubicacion del evento.
+                    Desactívalo para remover la ubicación del evento.
                   </p>
                 </div>
                 <Switch checked={field.value} disabled={form.formState.isSubmitting} onClick={() => field.onChange(!field.value)} type="button" />
@@ -1071,7 +1071,7 @@ export function EventEditForm({ event, projectId }: { event: EventItem; projectI
             />
           ) : (
             <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-              Al guardar se quitara la ubicacion de este evento.
+              Al guardar se quitará la ubicación de este evento.
             </p>
           )}
           <FieldError message={form.formState.errors.location?.message} />
@@ -1091,9 +1091,9 @@ export function EventEditForm({ event, projectId }: { event: EventItem; projectI
             render={({ field }) => (
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-sm font-medium">Definir cupo maximo</p>
+                  <p className="text-sm font-medium">Definir cupo máximo</p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Desactivalo para guardar el evento sin capacidad definida.
+                    Desactívalo para guardar el evento sin capacidad definida.
                   </p>
                 </div>
                 <Switch checked={field.value} disabled={form.formState.isSubmitting} onClick={() => field.onChange(!field.value)} type="button" />
@@ -1108,7 +1108,7 @@ export function EventEditForm({ event, projectId }: { event: EventItem; projectI
             </div>
           ) : (
             <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-              Se guardara sin capacidad definida.
+              Se guardará sin capacidad definida.
             </p>
           )}
         </div>
@@ -1121,7 +1121,7 @@ export function EventEditForm({ event, projectId }: { event: EventItem; projectI
                 <div>
                   <p className="text-sm font-medium">Definir precio de entrada</p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Desactivalo para guardar el evento sin precio.
+                    Desactívalo para guardar el evento sin precio.
                   </p>
                 </div>
                 <Switch checked={field.value} disabled={form.formState.isSubmitting} onClick={() => field.onChange(!field.value)} type="button" />
@@ -1136,7 +1136,7 @@ export function EventEditForm({ event, projectId }: { event: EventItem; projectI
             </div>
           ) : (
             <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-              Se guardara como sin precio.
+              Se guardará como sin precio.
             </p>
           )}
         </div>
@@ -1205,7 +1205,7 @@ export function AwardEditForm({ award, projectId }: { award: Award; projectId: s
       previewImageUrl={previewUrl}
       published={values.isPublished}
       saveLabel="Guardar logro"
-      title={values.title || "Titulo del logro"}
+      title={values.title || "Título del logro"}
       titlePath="title"
       titleText="Logros / Editar logro"
     >
@@ -1312,17 +1312,17 @@ function ContentEntityForm<T extends CommonEditValues>({
         <div className="space-y-4">
           <Card className="rounded-xl border shadow-sm">
             <CardHeader>
-              <CardTitle>Informacion principal</CardTitle>
-              <CardDescription>Usa textos claros y breves para que el contenido sea facil de leer.</CardDescription>
+              <CardTitle>Información principal</CardTitle>
+              <CardDescription>Usa textos claros y breves para que el contenido sea fácil de leer.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
               <div className="space-y-2">
-                <label className="text-sm font-medium">{titlePath === "name" ? "Nombre" : "Titulo"}</label>
+                <label className="text-sm font-medium">{titlePath === "name" ? "Nombre" : "Título"}</label>
                 <Input placeholder={titlePath === "name" ? "Ej. Latte de vainilla" : "Ej. Noche de jazz"} {...form.register(titlePath)} />
                 <FieldError message={getFormError(form.formState.errors, titlePath)} />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Descripcion</label>
+                <label className="text-sm font-medium">Descripción</label>
                 <Controller
                   control={form.control}
                   name={"description" as Path<T>}
@@ -1344,8 +1344,8 @@ function ContentEntityForm<T extends CommonEditValues>({
               <CardTitle>Imagen</CardTitle>
               <CardDescription>
                 {allowRemoveImage
-                  ? "JPG, PNG o WEBP. Maximo 5MB. Puedes eliminar la imagen actual o reemplazarla con una nueva."
-                  : "JPG, PNG o WEBP. Maximo 5MB. Se reemplazara solo si eliges una nueva imagen."}
+                  ? "JPG, PNG o WEBP. Máximo 5MB. Puedes eliminar la imagen actual o reemplazarla con una nueva."
+                  : "JPG, PNG o WEBP. Máximo 5MB. Se reemplazará solo si eliges una nueva imagen."}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -1373,8 +1373,8 @@ function ContentEntityForm<T extends CommonEditValues>({
 
           <Card className="rounded-xl border shadow-sm">
             <CardHeader>
-              <CardTitle>Configuracion</CardTitle>
-              <CardDescription>Los nuevos elementos se agregan automaticamente al final de la lista. El orden se cambia desde ordenar.</CardDescription>
+              <CardTitle>Configuración</CardTitle>
+              <CardDescription>Los nuevos elementos se agregan automáticamente al final de la lista. El orden se cambia desde ordenar.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">{children}</CardContent>
             <SaveFooter cancelHref={listHref} isSubmitting={form.formState.isSubmitting} label={saveLabel} />

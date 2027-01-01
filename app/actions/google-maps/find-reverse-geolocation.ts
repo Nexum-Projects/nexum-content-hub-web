@@ -39,7 +39,7 @@ export async function findReverseGeolocation(params: {
     const message =
       isAxiosError(error) && error.response?.data?.error_message
         ? error.response.data.error_message
-        : "No se pudo resolver la ubicacion seleccionada.";
+        : "No se pudo resolver la ubicación seleccionada.";
 
     return {
       status: "error",

@@ -30,27 +30,27 @@ export function RegisterForm() {
     const username = normalizeUsername(name);
     if (!username || !email.trim() || !password.trim()) {
       toast.error("Datos incompletos", {
-        description: "Completa usuario, correo y contrasena.",
+        description: "Completa usuario, correo y contraseña.",
       });
       return;
     }
 
     if (!USERNAME_PATTERN.test(username)) {
-      toast.error("Nombre de usuario invalido", {
+      toast.error("Nombre de usuario inválido", {
         description: USERNAME_ERROR,
       });
       return;
     }
 
     if (password.length < 6) {
-      toast.error("Contrasena corta", {
-        description: "La contrasena debe tener al menos 6 caracteres.",
+      toast.error("Contraseña corta", {
+        description: "La contraseña debe tener al menos 6 caracteres.",
       });
       return;
     }
 
     if (password !== confirmPassword) {
-      toast.error("Las contrasenas no coinciden");
+      toast.error("Las contraseñas no coinciden");
       return;
     }
 
@@ -70,7 +70,7 @@ export function RegisterForm() {
     }
 
     toast.success("Cuenta creada", {
-      description: "Revisa tu correo para verificar la cuenta e inicia sesion cuando este listo.",
+      description: "Revisa tu correo para verificar la cuenta e inicia sesión cuando esté listo.",
     });
     router.push("/login");
   }
@@ -109,7 +109,7 @@ export function RegisterForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email">Correo electronico</Label>
+            <Label htmlFor="email">Correo electrónico</Label>
             <Input
               id="email"
               autoComplete="email"
@@ -122,7 +122,7 @@ export function RegisterForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">Contrasena</Label>
+            <Label htmlFor="password">Contraseña</Label>
             <div className="relative">
               <Input
                 id="password"
@@ -130,12 +130,12 @@ export function RegisterForm() {
                 className="pr-10"
                 disabled={isLoading}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="Minimo 6 caracteres"
+                placeholder="Mínimo 6 caracteres"
                 type={showPassword ? "text" : "password"}
                 value={password}
               />
               <button
-                aria-label={showPassword ? "Ocultar contrasena" : "Mostrar contrasena"}
+                aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
                 disabled={isLoading}
                 onClick={() => setShowPassword((value) => !value)}
@@ -147,13 +147,13 @@ export function RegisterForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirmar contrasena</Label>
+            <Label htmlFor="confirmPassword">Confirmar contraseña</Label>
             <Input
               id="confirmPassword"
               autoComplete="new-password"
               disabled={isLoading}
               onChange={(event) => setConfirmPassword(event.target.value)}
-              placeholder="Repite la contrasena"
+              placeholder="Repite la contraseña"
               type={showPassword ? "text" : "password"}
               value={confirmPassword}
             />
@@ -164,7 +164,7 @@ export function RegisterForm() {
           <p className="text-center text-xs text-muted-foreground">
             ¿Ya tienes cuenta?{" "}
             <Link className="font-medium text-primary underline-offset-4 hover:underline" href="/login">
-              Iniciar sesion
+              Iniciar sesión
             </Link>
           </p>
         </form>

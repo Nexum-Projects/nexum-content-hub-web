@@ -35,7 +35,7 @@ export default async function LocationsPage({
           <div>
             <p className="text-sm text-muted-foreground">{projectName}</p>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight">Ubicaciones</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Administra direcciones, coordenadas e imagenes de tus sucursales.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Administra direcciones, coordenadas e imágenes de tus sucursales.</p>
             <p className="mt-3 text-sm font-medium text-primary">{meta.totalObjects} resultados</p>
           </div>
           <WriteOnly>
@@ -54,7 +54,7 @@ export default async function LocationsPage({
           <MapPin className="h-5 w-5 text-primary" />
           <div>
             <h2 className="text-lg font-semibold">Listado</h2>
-            <p className="text-sm text-muted-foreground">Filtros, paginacion y acciones por registro.</p>
+            <p className="text-sm text-muted-foreground">Filtros, paginación y acciones por registro.</p>
           </div>
         </div>
         <LocationsListClient

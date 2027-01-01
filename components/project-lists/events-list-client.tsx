@@ -112,9 +112,9 @@ export function EventsListClient({
       <ListEmptyState
         actionHref={createHref}
         actionLabel="Crear primer evento"
-        description="Programa eventos y muestralos en tu sitio."
+        description="Programa eventos y muéstralos en tu sitio."
         icon={CalendarRange}
-        title="Aun no hay registros"
+        title="Aún no hay registros"
       />
     );
   }
@@ -137,7 +137,7 @@ export function EventsListClient({
                 caretRef.current = e.currentTarget.selectionStart;
                 setSearchDraft(e.target.value);
               }}
-              placeholder="Buscar por titulo, ubicacion, slug…"
+              placeholder="Buscar por título, ubicación, slug…"
               ref={searchInputRef}
               value={searchDraft}
             />
@@ -165,7 +165,7 @@ export function EventsListClient({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos</SelectItem>
-                    <SelectItem value="upcoming">Proximos</SelectItem>
+                    <SelectItem value="upcoming">Próximos</SelectItem>
                     <SelectItem value="past">Pasados</SelectItem>
                     <SelectItem value="cancelled">Cancelados</SelectItem>
                   </SelectContent>
@@ -199,7 +199,7 @@ export function EventsListClient({
                       currentOrder={currentOrder}
                       currentOrderBy={safeOrderBy}
                       field="title"
-                      label="Titulo"
+                      label="Título"
                       onSort={handleSort}
                     />
                   </TableHead>

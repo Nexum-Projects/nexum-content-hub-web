@@ -55,7 +55,7 @@ export default async function ProductDetailPage({
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-sm">
             <Link className="font-medium text-primary hover:underline" href={`/dashboard/projects/${projectId}/products`}>
-              Menu / Productos
+              Menú / Productos
             </Link>
             <span className="text-muted-foreground">/</span>
             <span className="text-muted-foreground">Detalle</span>
@@ -63,7 +63,7 @@ export default async function ProductDetailPage({
           <div>
             <h1 className="text-2xl font-semibold leading-7">{p.name}</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Misma estructura que el formulario de alta: informacion principal, imagen y publicacion.
+              Misma estructura que el formulario de alta: información principal, imagen y publicación.
             </p>
           </div>
         </div>
@@ -73,8 +73,8 @@ export default async function ProductDetailPage({
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Informacion principal</CardTitle>
-              <CardDescription>Nombre, tipo y descripcion del articulo del menu.</CardDescription>
+              <CardTitle>Información principal</CardTitle>
+              <CardDescription>Nombre, tipo y descripción del artículo del menú.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
@@ -110,8 +110,8 @@ export default async function ProductDetailPage({
                 </div>
               ) : null}
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Descripcion</p>
-                <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Sin descripcion." html={p.description} />
+                <p className="text-sm font-medium text-muted-foreground">Descripción</p>
+                <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Sin descripción." html={p.description} />
               </div>
             </CardContent>
           </Card>
@@ -119,7 +119,7 @@ export default async function ProductDetailPage({
           <Card>
             <CardHeader>
               <CardTitle>Imagen del producto</CardTitle>
-              <CardDescription>Foto mostrada en el menu.</CardDescription>
+              <CardDescription>Foto mostrada en el menú.</CardDescription>
             </CardHeader>
             <CardContent>
               {p.imageUrl ? (
@@ -137,7 +137,7 @@ export default async function ProductDetailPage({
 
           <Card>
             <CardHeader>
-              <CardTitle>Publicacion y orden</CardTitle>
+              <CardTitle>Publicación y orden</CardTitle>
               <CardDescription>Control de visibilidad y orden en listados.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
@@ -150,11 +150,11 @@ export default async function ProductDetailPage({
                 <p className="mt-1 text-sm">{p.isAvailable === false ? "No" : "Si"}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Fecha de creacion</p>
+                <p className="text-sm font-medium text-muted-foreground">Fecha de creación</p>
                 <p className="mt-1 tabular-nums text-sm">{formatDateTimeGuatemala(p.createdAt)}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Ultima actualizacion</p>
+                <p className="text-sm font-medium text-muted-foreground">Última actualización</p>
                 <p className="mt-1 tabular-nums text-sm">{formatDateTimeGuatemala(p.updatedAt)}</p>
               </div>
             </CardContent>
@@ -165,7 +165,7 @@ export default async function ProductDetailPage({
           <Card>
             <CardHeader>
               <CardTitle>Vista previa</CardTitle>
-              <CardDescription>Asi se vera el producto dentro del menu.</CardDescription>
+              <CardDescription>Así se verá el producto dentro del menú.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="overflow-hidden rounded-xl border bg-card">
@@ -196,7 +196,7 @@ export default async function ProductDetailPage({
                   </div>
                   <div>
                     <h2 className="text-xl font-semibold">{p.name}</h2>
-                    <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Descripcion breve del producto." html={p.description} />
+                    <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Descripción breve del producto." html={p.description} />
                   </div>
                   <p
                     className={
