@@ -12,7 +12,20 @@ const baseAxios = axios.create({
   },
 });
 
+/**
+ * Los ids de la ruta llegan del cliente. Con `../` la API autorizaría un proyecto distinto del que usa el CMS
+ * para Storage, así que se rechaza toda ruta codificada o que cambie al normalizarla.
+ */
+function assertLiteralPath(url = "") {
+  const path = url.split(/[?#]/)[0];
+  if (path.includes("%") || new URL(path, "http://localhost").pathname !== path) {
+    throw new Error("Identificador no valido.");
+  }
+}
+
 baseAxios.interceptors.request.use(async (config) => {
+  assertLiteralPath(config.url);
+
   const cookieStore = await cookies();
   const session = cookieStore.get("session")?.value;
 

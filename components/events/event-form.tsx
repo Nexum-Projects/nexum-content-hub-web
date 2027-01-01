@@ -12,7 +12,7 @@ import { z } from "zod";
 
 import { createEventFromForm } from "@/app/actions/content";
 import { FormSaveActions } from "@/components/forms/form-save-actions";
-import { ContentImageUpload, FieldError, RichTextEditor, sanitizeHtml } from "@/components/content/content-form-controls";
+import { ContentImageUpload, FieldError, RichTextEditor } from "@/components/content/content-form-controls";
 import { EventDateTimePicker } from "@/components/events/event-datetime-picker";
 import { EventLocationPicker, type EventLocationValue } from "@/components/events/event-location-picker";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { guatemalaLocalInputToUtcMs } from "@/lib/datetime-guatemala";
 import { humanizeEventStatus } from "@/utils/helpers/humanize-enum";
+import { SafeHtml } from "@/components/content/safe-html";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -207,7 +208,6 @@ export function EventForm({ projectId }: { projectId: string }) {
   }, [values.hasLocation, setValue]);
 
   const previewTitle = values.title?.trim() || "Titulo del evento";
-  const previewDescription = sanitizeHtml(values.description) || "<p>Descripcion breve del evento.</p>";
 
   useEffect(() => {
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -567,7 +567,7 @@ export function EventForm({ projectId }: { projectId: string }) {
                   </div>
                   <div>
                     <h2 className="text-xl font-semibold">{previewTitle}</h2>
-                    <div className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: previewDescription }} />
+                    <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Descripcion breve del evento." html={values.description} />
                   </div>
                   <div className="grid gap-2 text-sm text-muted-foreground">
                     <p className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-primary" />{formatDate(values.startDate)}</p>

@@ -40,7 +40,7 @@ import {
   type ProductCategory,
 } from "@/app/actions/content";
 import { BannerImageRecommendation } from "@/components/banners/banner-image-recommendation";
-import { FieldError, ContentImageUpload, RichTextEditor, sanitizeHtml } from "@/components/content/content-form-controls";
+import { FieldError, ContentImageUpload, RichTextEditor } from "@/components/content/content-form-controls";
 import { FormSaveActions } from "@/components/forms/form-save-actions";
 import { EventDateTimePicker } from "@/components/events/event-datetime-picker";
 import { EventLocationPicker, type EventLocationValue } from "@/components/events/event-location-picker";
@@ -54,6 +54,7 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { utcIsoToGuatemalaLocalForm } from "@/lib/datetime-guatemala";
 import { humanizeBannerButtonVariant } from "@/utils/helpers/humanize-enum";
+import { SafeHtml } from "@/components/content/safe-html";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -428,7 +429,6 @@ function PreviewCard({
   published?: boolean;
   title: string;
 }) {
-  const html = sanitizeHtml(description);
 
   return (
     <Card className="sticky top-24 h-fit self-start rounded-xl border shadow-sm">
@@ -455,11 +455,7 @@ function PreviewCard({
           <div className="relative flex min-h-72 max-w-lg flex-col justify-center p-6 text-white">
             <Badge className="w-fit bg-primary text-primary-foreground">{badge}</Badge>
             <h2 className="mt-4 text-2xl font-semibold">{title || "Titulo del contenido"}</h2>
-            {html ? (
-              <div className="mt-3 text-sm leading-6 text-white/85" dangerouslySetInnerHTML={{ __html: html }} />
-            ) : (
-              <p className="mt-3 text-sm leading-6 text-white/85">Descripcion del contenido aqui.</p>
-            )}
+            <SafeHtml className="mt-3 text-sm leading-6 text-white/85" fallback="Descripcion del contenido aqui." html={description} />
             {buttons?.length ? (
               <div className="mt-5 flex flex-wrap gap-2">
                 {buttons.map((button, index) => (
