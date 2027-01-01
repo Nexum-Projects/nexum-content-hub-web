@@ -81,6 +81,22 @@ const knownMessages: Record<string, HumanizedError> = {
     title: "No permitido",
     description: "Los permisos de un propietario no se editan: tiene acceso total.",
   },
+  "User cannot manage this project": {
+    title: "Sin permiso",
+    description: "Solo el propietario del proyecto o un super administrador pueden hacer este cambio.",
+  },
+  "User does not have access to this project": {
+    title: "Sin acceso al proyecto",
+    description: "Ya no eres miembro de este proyecto. Pide acceso al propietario.",
+  },
+  "Module is not included in the project plan": {
+    title: "Módulo fuera del plan",
+    description: "El plan del proyecto ya no incluye este módulo. Recarga la página.",
+  },
+  "Module is not available yet": {
+    title: "Módulo no disponible",
+    description: "Este módulo todavía está en desarrollo y no se puede encender.",
+  },
   "User not found": {
     title: "Usuario no encontrado",
     description: "No existe ningún usuario con ese identificador en la plataforma.",

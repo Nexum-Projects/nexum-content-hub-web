@@ -5,6 +5,13 @@ Los cambios anteriores a este archivo están en el historial de git.
 
 ## [Unreleased]
 
+### Added
+
+- **Módulos del proyecto**:
+  - Pantalla «Módulos»: el propietario enciende o apaga reservas y tienda. Las dos nacen apagadas.
+  - Planes y permisos de miembros: recursos «Reservas» y «Tienda».
+  - Errores: los avisos de falta de permiso sobre el proyecto se muestran en español.
+
 ### Fixed
 
 - **Confianza y usabilidad del panel**:
