@@ -14,11 +14,11 @@ const baseAxios = axios.create({
 
 /**
  * Los ids de la ruta llegan del cliente. Con `../` la API autorizaría un proyecto distinto del que usa el CMS
- * para Storage, así que se rechaza toda ruta que cambie al normalizarla (`..`, `%2e%2e`, `\\`, tabuladores).
+ * para Storage, así que se rechaza toda ruta codificada o que cambie al normalizarla.
  */
 function assertLiteralPath(url = "") {
   const path = url.split(/[?#]/)[0];
-  if (new URL(path, "http://localhost").pathname !== path) {
+  if (path.includes("%") || new URL(path, "http://localhost").pathname !== path) {
     throw new Error("Identificador no valido.");
   }
 }

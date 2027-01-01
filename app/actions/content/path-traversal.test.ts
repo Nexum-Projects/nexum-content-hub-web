@@ -36,7 +36,7 @@ beforeEach(() => {
 });
 
 describe("ids con rutas relativas", () => {
-  it.each(["../../", "%2e%2e/%2E%2E/", "..\\..\\", ".\t./.\t./"])("rechaza %j antes de llamar a la API", async (up) => {
+  it.each(["../../", "..%2f..%2f", "%2e%2e/%2E%2E/", "..\\..\\", ".\t./.\t./"])("rechaza %j antes de llamar a la API", async (up) => {
     const product = new FormData();
     product.append("name", "n");
     product.append("removeImage", "on");

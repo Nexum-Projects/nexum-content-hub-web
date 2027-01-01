@@ -15,6 +15,7 @@ vi.mock("@/utils/env", () => ({
   env: {},
   getSupabaseEnv: () => ({ NEXT_PUBLIC_SUPABASE_URL: ORIGIN, SUPABASE_STORAGE_BUCKET_NAME: "content" }),
 }));
+vi.mock("next/navigation", () => ({ redirect: vi.fn(), unstable_rethrow: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/app/actions/auth/getSession", () => ({ default: async () => ({ platformRole: "SUPER_ADMIN" }) }));
 
@@ -23,16 +24,18 @@ import {
   createBannerFromForm,
   createEventFromForm,
   createProductFromForm,
+  createProject,
   createUser,
   updateAwardFromForm,
   updateBannerFromForm,
   updateEventFromForm,
   updateProductFromForm,
   updateProject,
+  updateUser,
 } from "./create";
-import { deleteBanner } from "./delete-entities";
-import { createLocationFromForm, updateLocationFromForm } from "./locations";
-import { createMediaFromForm } from "./media";
+import { deleteAward, deleteBanner, deleteEvent, deleteMenuProduct, deleteProductCategory, deleteUser } from "./delete-entities";
+import { createLocationFromForm, deactivateLocation, updateLocationFromForm } from "./locations";
+import { createMediaFromForm, deactivateMedia } from "./media";
 
 const MINE = "11111111-1111-4111-8111-111111111111";
 const OTHER = "22222222-2222-4222-8222-222222222222";
@@ -114,6 +117,85 @@ describe("borrado de la imagen anterior", () => {
   });
 });
 
+describe("flujos completos", () => {
+  const content = (extra = {}) =>
+    form({ title: "t", name: "n", type: "IMAGE", latitude: "1", longitude: "1", fullAddress: "x", imageFile: png(), ...extra });
+
+  beforeEach(() => grant({ BANNERS: "WRITE", MENU_PRODUCTS: "WRITE", EVENTS: "WRITE", AWARDS: "WRITE", LOCATIONS: "WRITE", MEDIA: "WRITE" }));
+
+  it.each([
+    ["banners", createBannerFromForm, updateBannerFromForm],
+    ["products", createProductFromForm, updateProductFromForm],
+    ["events", createEventFromForm, updateEventFromForm],
+    ["awards", createAwardFromForm, updateAwardFromForm],
+    ["locations", createLocationFromForm, updateLocationFromForm],
+  ])("%s: crea con la imagen subida y, al reemplazarla, borra la anterior", async (folder, create, update) => {
+    const uploaded = expect.stringContaining(`/nexum-content-hub/${folder}/${MINE}/`);
+    expect((await create(MINE, content())).status).toBe("success");
+    expect(api.post.mock.calls[0][1]).toMatchObject({ imageUrl: uploaded });
+    expect(bucket.remove).not.toHaveBeenCalled();
+
+    expect((await update(MINE, "id", content({ previousImageUrl: imageUrl(folder, MINE) }))).status).toBe("success");
+    expect(api.put.mock.calls[0][1]).toMatchObject({ imageUrl: uploaded });
+    expect(bucket.remove).toHaveBeenCalledExactlyOnceWith([`nexum-content-hub/${folder}/${MINE}/foto.png`]);
+  });
+
+  it("medios: guarda la imagen subida o la URL del video, y exige una de las dos", async () => {
+    await createMediaFromForm(MINE, content());
+    expect(api.post.mock.calls[0][1]).toMatchObject({ value: expect.stringContaining(`/media/${MINE}/`) });
+    await createMediaFromForm(MINE, form({ type: "VIDEO", value: "https://video.test/1" }));
+    expect(api.post.mock.calls[1][1]).toMatchObject({ value: "https://video.test/1" });
+    expect((await createMediaFromForm(MINE, form({ type: "IMAGE" }))).status).toBe("error");
+    expect((await createMediaFromForm(MINE, form({ type: "VIDEO" }))).status).toBe("error");
+    expect(api.post).toHaveBeenCalledTimes(2);
+  });
+
+  it("proyectos y usuarios: suben a pending al crear y a su carpeta al editar", async () => {
+    await createProject(form({ name: "n", logoFile: png() }));
+    await createUser(form({ name: "n", avatarFile: png() }));
+    await updateUser(MINE, form({ name: "n", avatarFile: png(), existingAvatarUrl: imageUrl("users", "pending") }));
+    expect(bucket.upload.mock.calls.map(([path]) => path.split("/").slice(1, 3).join("/"))).toEqual([
+      "projects/pending",
+      "users/pending",
+      `users/${MINE}`,
+    ]);
+    expect(bucket.remove).toHaveBeenCalledExactlyOnceWith(["nexum-content-hub/users/pending/foto.png"]);
+  });
+
+  it.each([
+    ["banners", deleteBanner],
+    ["products", deleteMenuProduct],
+    ["events", deleteEvent],
+    ["awards", deleteAward],
+    ["locations", deactivateLocation],
+    ["media", deactivateMedia],
+    ["users", (owner: string) => deleteUser(owner)],
+  ])("%s: al eliminar borra su imagen", async (folder, remove) => {
+    const url = imageUrl(folder, MINE);
+    api.delete.mockResolvedValue({ data: { data: { imageUrl: url, avatarUrl: url, value: url, type: "IMAGE" } } });
+    expect((await remove(MINE, "id")).status).toBe("success");
+    expect(bucket.remove).toHaveBeenCalledExactlyOnceWith([`nexum-content-hub/${folder}/${MINE}/foto.png`]);
+  });
+
+  it("eliminar una categoría no borra la imagen de un producto", async () => {
+    api.delete.mockResolvedValue({ data: { data: { imageUrl: imageUrl("products", MINE) } } });
+    expect((await deleteProductCategory(MINE, "c1")).status).toBe("success");
+    expect(bucket.remove).not.toHaveBeenCalled();
+  });
+
+  it("un fallo al borrar la imagen anterior no rompe el guardado", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    bucket.remove.mockResolvedValue({ error: { message: "fallo" } });
+    expect((await updateBannerFromForm(MINE, "b1", content({ previousImageUrl: imageUrl("banners", MINE) }))).status).toBe("success");
+  });
+
+  it("si falla la subida no guarda el contenido", async () => {
+    bucket.upload.mockResolvedValue({ data: null, error: { message: "fallo" } });
+    expect((await createBannerFromForm(MINE, content())).status).toBe("error");
+    expect(api.post).not.toHaveBeenCalled();
+  });
+});
+
 describe("permiso antes de publicar", () => {
   const content = () => form({ title: "t", name: "n", type: "IMAGE", latitude: "1", longitude: "1", fullAddress: "x", imageFile: png() });
 
@@ -161,6 +243,15 @@ describe("contenido del fichero", () => {
     const [path, body] = bucket.upload.mock.calls[0];
     expect(path).toMatch(new RegExp(`^nexum-content-hub/banners/${MINE}/mi-cafe-\\d+\\.png$`));
     expect(body.type).toBe("image/png");
+  });
+
+  it.each([
+    ["jpg", "image/jpeg", [0xff, 0xd8, 0xff, 0xe0]],
+    ["webp", "image/webp", [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]],
+  ])("acepta %s", async (extension, type, bytes) => {
+    await createBannerFromForm(MINE, form({ title: "t", imageFile: new File([new Uint8Array(bytes)], "x") }));
+    expect(bucket.upload.mock.calls[0][0]).toMatch(new RegExp(`\\.${extension}$`));
+    expect(bucket.upload.mock.calls[0][1].type).toBe(type);
   });
 
   it("el icono de proyecto solo admite SVG", async () => {

@@ -27,10 +27,7 @@ export async function deleteBanner(projectId: string, bannerId: string): ActionR
 
 export async function deleteProductCategory(projectId: string, categoryId: string): ActionResponse<null> {
   try {
-    const response = await baseAxios.delete<{ data?: StorageBackedResource }>(
-      `/admin/projects/${projectId}/product-categories/${categoryId}`,
-    );
-    await removeImageQuietly(response.data.data?.imageUrl, "PRODUCTS", projectId);
+    await baseAxios.delete(`/admin/projects/${projectId}/product-categories/${categoryId}`);
     revalidatePath(`/dashboard/projects/${projectId}/categories`);
     revalidatePath(`/dashboard/projects/${projectId}/products`);
     return { status: "success", data: null };

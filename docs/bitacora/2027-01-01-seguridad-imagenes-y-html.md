@@ -16,7 +16,7 @@
   firma de la cookie de sesión.
 - Si la API responde 5xx o no responde, lo subido no se borra: pudo haberse guardado. Queda un fichero huérfano como
   máximo.
-- `baseAxios` rechaza toda ruta que cambie al normalizarla. Sin eso, un id como `../../<otro>/banners/<id>` hacía que la
+- `baseAxios` rechaza toda ruta codificada o que cambie al normalizarla. Sin eso, un id como `../../<otro>/banners/<id>` hacía que la
   API autorizara un proyecto y el CMS borrara en otro.
 - Se sube `file.slice(..., tipo)` porque supabase-js ignora `contentType` cuando recibe un `File`.
 - Proyectos y usuarios pueden borrar también en `pending/`, donde se guarda lo que se sube antes de tener id. Solo un
@@ -27,7 +27,7 @@
 
 ## Validación
 
-- Tests: PASS (30). Con el código anterior fallan 12 de los 19 de imágenes.
+- Tests: PASS. Las pruebas de seguridad fallan con el código anterior.
 - Lint, tipos y build: PASS.
 - Sonar: ver la descripción de la PR.
 - Prueba en navegador contra la API: NOT RUN.
