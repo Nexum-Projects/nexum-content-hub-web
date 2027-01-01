@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { isAxiosError } from "axios";
 
 import baseAxios from "../baseAxios";
@@ -30,7 +31,7 @@ export type StoreProduct = {
 
 export type VariantDetails = { name: string; sku?: string; priceCents: number };
 
-/** Sin respuesta del API, o con un 5xx, el texto puede venir de un proxy: no se muestra. */
+/** Sin respuesta del API, con un 5xx o con un cuerpo que no es JSON, el texto puede venir de un proxy: no se muestra. */
 const UNAVAILABLE = { title: "El servicio no responde", description: "Intenta nuevamente en unos segundos." };
 
 async function request<T>(call: () => Promise<{ data: { data: T } }>): ActionResponse<T> {
@@ -38,12 +39,13 @@ async function request<T>(call: () => Promise<{ data: { data: T } }>): ActionRes
     const response = await call();
     return { status: "success", data: response.data.data };
   } catch (error) {
-    const hasResponse = isAxiosError(error) && error.response;
-    const parsed = parseApiError(hasResponse ? hasResponse.data : error);
-    const { title, description } = hasResponse && hasResponse.status < 500 ? parsed : UNAVAILABLE;
+    unstable_rethrow(error);
+    const response = isAxiosError(error) ? error.response : undefined;
+    const fromApi = response && response.status < 500 && typeof response.data === "object";
+    const { title, description } = fromApi ? parseApiError(response.data) : UNAVAILABLE;
     return {
       status: "error",
-      errors: [{ title, message: description, ...(hasResponse ? { statusCode: hasResponse.status } : {}) }],
+      errors: [{ title, message: description, ...(response ? { statusCode: response.status } : {}) }],
     };
   }
 }

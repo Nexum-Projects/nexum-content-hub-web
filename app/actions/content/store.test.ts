@@ -1,4 +1,5 @@
 import { AxiosError, AxiosHeaders, type AxiosResponse } from "axios";
+import { redirect } from "next/navigation";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const { api, revalidatePath } = vi.hoisted(() => ({
@@ -13,10 +14,10 @@ import { adjustVariantStock, createVariant, deactivateVariant, fetchStoreProduct
 const variant: ProductVariant = { id: "v1", productId: "p1", name: "M", priceCents: 15000, stock: 3, sortOrder: 0 };
 const details = { name: "M", priceCents: 15000 };
 
-function failure(status?: number, message = "fallo") {
+function failure(status?: number, body: unknown = { message: "fallo" }) {
   const config = { headers: new AxiosHeaders() };
   const response = status
-    ? ({ status, data: { message, statusCode: status }, statusText: "", headers: {}, config } as AxiosResponse)
+    ? ({ status, data: body, statusText: "", headers: {}, config } as AxiosResponse)
     : undefined;
   return new AxiosError("Network Error", "ERR", config, undefined, response);
 }
@@ -57,7 +58,13 @@ it.each([
   expect(revalidatePath).toHaveBeenCalledTimes(times);
 });
 
-it.each([undefined, 502])("con un fallo %s no muestra el texto del proxy", async (status) => {
+it("deja pasar la redirección de una sesión caducada", async () => {
+  api.post.mockImplementation(async () => redirect("/logout"));
+
+  await expect(adjustVariantStock("pr", variant, 1)).rejects.toThrow("NEXT_REDIRECT");
+});
+
+it.each([undefined, 404, 502])("con un fallo %s no muestra el texto del proxy", async (status) => {
   api.post.mockRejectedValue(failure(status, "<!DOCTYPE html>Bad Gateway"));
 
   const result = await adjustVariantStock("pr", variant, 1);
@@ -74,7 +81,7 @@ it.each([
   [404, "Product not found", "El producto ya no existe"],
   [409, "Unique constraint violation on a field", "Dato en uso"],
 ])("traduce el error %i «%s»", async (status, message, title) => {
-  api.post.mockRejectedValue(failure(status, message));
+  api.post.mockRejectedValue(failure(status, { message }));
 
   const result = await createVariant("pr", "p1", { ...details, stock: 1 });
 

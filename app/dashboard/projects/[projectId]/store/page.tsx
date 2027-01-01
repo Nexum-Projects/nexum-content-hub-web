@@ -24,7 +24,7 @@ export default async function StorePage({ params }: Readonly<{ params: Promise<{
         <StoreProductsClient products={productsResult.data} projectId={projectId} />
       ) : (
         <p className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive" role="alert">
-          {productsResult.errors[0]?.message ?? "No se pudieron cargar los productos."}
+          No se pudieron cargar los productos. {productsResult.errors[0]?.title}. {productsResult.errors[0]?.message}
         </p>
       )}
     </div>
