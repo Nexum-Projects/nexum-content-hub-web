@@ -7,7 +7,7 @@ export const DEFAULT_LIST_LIMIT = 10;
 export const LIST_LIMITS = [10, 20, 50] as const;
 
 export function coerceListLimit(value: string | undefined): number {
-  const n = parseInt(value ?? "", 10);
+  const n = Number.parseInt(value ?? "", 10);
   return (LIST_LIMITS as readonly number[]).includes(n) ? n : DEFAULT_LIST_LIMIT;
 }
 
@@ -32,7 +32,6 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 /** Productos: `ptype` all | MenuProductType */
 export type ProductTypeFilter = "all" | MenuProductType;
-export type ProductCategoryFilter = "all" | string;
 
 export function parseProductTypeFilter(raw: RawSearchParams): ProductTypeFilter {
   const v = spFirst(raw, "ptype")?.toUpperCase();
@@ -42,7 +41,8 @@ export function parseProductTypeFilter(raw: RawSearchParams): ProductTypeFilter 
   return "all";
 }
 
-export function parseProductCategoryFilter(raw: RawSearchParams): ProductCategoryFilter {
+/** "all" o el UUID de la categoría. */
+export function parseProductCategoryFilter(raw: RawSearchParams): string {
   const v = spFirst(raw, "pcat");
   if (v && UUID_RE.test(v)) {
     return v;
@@ -81,7 +81,7 @@ export function spFirst(raw: RawSearchParams, key: string): string | undefined {
 }
 
 function parsePositiveInt(value: string | undefined, fallback: number, max?: number): number {
-  const n = parseInt(value ?? "", 10);
+  const n = Number.parseInt(value ?? "", 10);
   if (!Number.isFinite(n) || n < 1) {
     return fallback;
   }

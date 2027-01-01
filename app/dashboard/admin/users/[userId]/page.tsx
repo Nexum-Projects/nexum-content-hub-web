@@ -16,9 +16,9 @@ import { isAdminRole } from "../../../projects/project-components";
 
 export default async function UserDetailPage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ userId: string }>;
-}) {
+}>) {
   const session = await getSession();
   if (!isAdminRole(session?.platformRole)) {
     redirect("/dashboard");

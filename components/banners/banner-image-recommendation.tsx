@@ -31,13 +31,26 @@ function formatRatio(width: number, height: number) {
   return `${(width / height).toFixed(2)}:1`;
 }
 
+function isRecommendedSize({ width, height }: ImageDimensions) {
+  return (
+    width >= MIN_WIDTH && height >= MIN_HEIGHT && Math.abs(width / height - IDEAL_RATIO) <= RATIO_TOLERANCE
+  );
+}
+
+function SizeBadge({ dimensions, isRecommended }: Readonly<{ dimensions: ImageDimensions | null; isRecommended: boolean }>) {
+  if (!dimensions) {
+    return <Badge variant="secondary">Leyendo imagen</Badge>;
+  }
+  return isRecommended ? <Badge variant="success">Recomendada</Badge> : <Badge variant="warning">Revisar tamaño</Badge>;
+}
+
 export function BannerImageRecommendation({
   className,
   imageUrl,
-}: {
+}: Readonly<{
   className?: string;
   imageUrl?: string | null;
-}) {
+}>) {
   const [imageState, setImageState] = useState<ImageState>({
     dimensions: null,
     failed: false,
@@ -75,10 +88,7 @@ export function BannerImageRecommendation({
 
   const dimensions = imageState.src === imageUrl ? imageState.dimensions : null;
   const failed = imageState.src === imageUrl ? imageState.failed : false;
-  const ratio = dimensions ? dimensions.width / dimensions.height : 0;
-  const hasRecommendedSize = dimensions ? dimensions.width >= MIN_WIDTH && dimensions.height >= MIN_HEIGHT : false;
-  const hasRecommendedRatio = dimensions ? Math.abs(ratio - IDEAL_RATIO) <= RATIO_TOLERANCE : false;
-  const isRecommended = hasRecommendedSize && hasRecommendedRatio;
+  const isRecommended = dimensions !== null && isRecommendedSize(dimensions);
 
   if (!imageUrl) {
     return (
@@ -109,13 +119,7 @@ export function BannerImageRecommendation({
       {isRecommended ? <CheckCircle2 className="h-4 w-4 text-success" /> : <TriangleAlert className="h-4 w-4 text-warning" />}
       <AlertTitle className="flex flex-wrap items-center gap-2">
         Imagen para hero ancho
-        {dimensions ? (
-          <Badge variant={isRecommended ? "success" : "warning"}>
-            {isRecommended ? "Recomendada" : "Revisar tamaño"}
-          </Badge>
-        ) : (
-          <Badge variant="secondary">Leyendo imagen</Badge>
-        )}
+        <SizeBadge dimensions={dimensions} isRecommended={isRecommended} />
       </AlertTitle>
       <AlertDescription>
         <div className="mt-2 grid gap-2 text-sm sm:grid-cols-3">

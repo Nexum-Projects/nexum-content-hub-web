@@ -5,9 +5,9 @@ import { resolveAvatarUrl } from "@/lib/utils";
 
 export default async function DashboardLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   const session = await getSession();
 
   /** El JWT no suele traer `avatarUrl`; cargamos la foto desde GET /admin/users/:id para el bloque inferior del sidebar. */

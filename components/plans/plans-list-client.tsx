@@ -24,7 +24,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { CMS_RESOURCE_LABELS } from "@/lib/cms-resources";
 import { cn } from "@/lib/utils";
 
-export function PlansListClient({ plans }: { plans: Plan[] }) {
+export function PlansListClient({ plans }: Readonly<{ plans: Plan[] }>) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [toDelete, setToDelete] = useState<Plan | null>(null);

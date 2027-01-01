@@ -30,7 +30,7 @@ export function NumberInput({
   isDisabled,
   className,
   formatOptions,
-}: NumberInputProps) {
+}: Readonly<NumberInputProps>) {
   const formatter = formatOptions ? new Intl.NumberFormat(undefined, formatOptions) : null;
   const displayValue = typeof value === "number" && formatter ? formatter.format(value) : value;
 

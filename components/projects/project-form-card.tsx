@@ -39,6 +39,29 @@ function isNextRedirectError(err: unknown) {
   );
 }
 
+function logoFileError(logo?: File) {
+  if (!(logo instanceof File) || logo.size === 0) {
+    return null;
+  }
+  if (logo.size > MAX_RASTER_BYTES) {
+    return "El logo no debe superar 5MB";
+  }
+  const isRaster = RASTER_MIMES.has(logo.type) || (logo.type === "" && /\.(jpe?g|png|webp)$/i.test(logo.name));
+  return isRaster ? null : "El logo debe ser JPG, PNG o WEBP";
+}
+
+function iconFileError(icon?: File) {
+  if (!(icon instanceof File) || icon.size === 0) {
+    return null;
+  }
+  if (icon.size > MAX_SVG_BYTES) {
+    return "El icono no debe superar 2MB";
+  }
+  const isSvg =
+    icon.name.toLowerCase().endsWith(".svg") && ["", "image/svg+xml", "application/octet-stream"].includes(icon.type);
+  return isSvg ? null : "El icono solo puede ser un archivo SVG";
+}
+
 const projectFormSchema = z
   .object({
     name: z.string().min(1, "El nombre es obligatorio"),
@@ -48,33 +71,49 @@ const projectFormSchema = z
     iconFile: z.custom<File | undefined>().optional(),
   })
   .superRefine((data, ctx) => {
-    const logo = data.logoFile;
-    if (logo instanceof File && logo.size > 0) {
-      if (logo.size > MAX_RASTER_BYTES) {
-        ctx.addIssue({ code: "custom", message: "El logo no debe superar 5MB", path: ["logoFile"] });
-      } else if (!RASTER_MIMES.has(logo.type) && !(logo.type === "" && /\.(jpe?g|png|webp)$/i.test(logo.name))) {
-        ctx.addIssue({ code: "custom", message: "El logo debe ser JPG, PNG o WEBP", path: ["logoFile"] });
-      }
+    const logoError = logoFileError(data.logoFile);
+    if (logoError) {
+      ctx.addIssue({ code: "custom", message: logoError, path: ["logoFile"] });
     }
-
-    const icon = data.iconFile;
-    if (icon instanceof File && icon.size > 0) {
-      if (icon.size > MAX_SVG_BYTES) {
-        ctx.addIssue({ code: "custom", message: "El icono no debe superar 2MB", path: ["iconFile"] });
-      } else {
-        const ext = icon.name.split(".").pop()?.toLowerCase();
-        const mimeOk =
-          !icon.type ||
-          icon.type === "image/svg+xml" ||
-          (icon.type === "application/octet-stream" && ext === "svg");
-        if (ext !== "svg" || !mimeOk) {
-          ctx.addIssue({ code: "custom", message: "El icono solo puede ser un archivo SVG", path: ["iconFile"] });
-        }
-      }
+    const iconError = iconFileError(data.iconFile);
+    if (iconError) {
+      ctx.addIssue({ code: "custom", message: iconError, path: ["iconFile"] });
     }
   });
 
 type ProjectFormValues = z.infer<typeof projectFormSchema>;
+
+function onInvalidSubmit() {
+  toast.error("Revisa los campos marcados antes de guardar.");
+}
+
+function projectDefaultValues(project?: Project | null): ProjectFormValues {
+  return {
+    name: project?.name ?? "",
+    domain: project?.domain ?? "",
+    planId: project?.planId ?? "",
+    logoFile: undefined,
+    iconFile: undefined,
+  };
+}
+
+function buildFormData(values: ProjectFormValues, isEdit: boolean, project?: Project | null) {
+  const fd = new FormData();
+  fd.append("name", values.name);
+  fd.append("domain", values.domain?.trim() ?? "");
+  fd.append("planId", values.planId);
+  if (values.logoFile) {
+    fd.append("logoFile", values.logoFile);
+  }
+  if (values.iconFile) {
+    fd.append("iconFile", values.iconFile);
+  }
+  if (isEdit) {
+    fd.append("existingLogoUrl", project?.logoUrl?.trim() ?? "");
+    fd.append("existingAvatarUrl", projectAvatarDefault(project).trim());
+  }
+  return fd;
+}
 
 export function ProjectFormPage({
   mode,
@@ -91,7 +130,7 @@ export function ProjectFormPage({
   project,
   projectId,
   plans,
-}: {
+}: Readonly<{
   mode: "create" | "edit";
   cancelHref: string;
   backHref: string;
@@ -107,7 +146,7 @@ export function ProjectFormPage({
   projectId?: string;
   /** Planes activos; el plan es obligatorio al crear y define las secciones habilitadas del proyecto. */
   plans: Plan[];
-}) {
+}>) {
   const isEdit = mode === "edit";
   const p = project;
   const existingIconUrl = projectAvatarDefault(p);
@@ -115,13 +154,7 @@ export function ProjectFormPage({
 
   const form = useForm<ProjectFormValues>({
     resolver: zodResolver(projectFormSchema),
-    defaultValues: {
-      name: p?.name ?? "",
-      domain: p?.domain ?? "",
-      planId: p?.planId ?? "",
-      logoFile: undefined,
-      iconFile: undefined,
-    },
+    defaultValues: projectDefaultValues(p),
   });
 
   const {
@@ -131,26 +164,8 @@ export function ProjectFormPage({
     formState: { errors },
   } = form;
 
-  function buildFormData(values: ProjectFormValues) {
-    const fd = new FormData();
-    fd.append("name", values.name);
-    fd.append("domain", values.domain?.trim() ?? "");
-    fd.append("planId", values.planId);
-    if (values.logoFile) {
-      fd.append("logoFile", values.logoFile);
-    }
-    if (values.iconFile) {
-      fd.append("iconFile", values.iconFile);
-    }
-    if (isEdit) {
-      fd.append("existingLogoUrl", p?.logoUrl?.trim() ?? "");
-      fd.append("existingAvatarUrl", projectAvatarDefault(p).trim());
-    }
-    return fd;
-  }
-
   const onValid = async (values: ProjectFormValues) => {
-    const fd = buildFormData(values);
+    const fd = buildFormData(values, isEdit, p);
     setIsSubmitting(true);
     try {
       if (mode === "create") {
@@ -171,10 +186,6 @@ export function ProjectFormPage({
       setIsSubmitting(false);
     }
   };
-
-  function onInvalidSubmit() {
-    toast.error("Revisa los campos marcados antes de guardar.");
-  }
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -283,7 +294,7 @@ export function ProjectFormPage({
                   onChange={field.onChange}
                   onPreviewUrlChange={() => {}}
                   previewObjectFit="contain"
-                  remotePreviewUrl={existingIconUrl ? existingIconUrl : null}
+                  remotePreviewUrl={existingIconUrl || null}
                 />
               )}
             />

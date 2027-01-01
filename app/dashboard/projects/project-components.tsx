@@ -32,7 +32,7 @@ export function CreateProjectCard() {
         <span className="grid h-12 w-12 place-items-center rounded-full bg-accent text-primary">
           <Plus className="h-6 w-6" />
         </span>
-        Crear nuevo proyecto
+        <span>Crear nuevo proyecto</span>
       </Link>
     </Card>
   );

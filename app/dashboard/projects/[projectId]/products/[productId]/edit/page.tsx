@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { fetchProductCategories, getMenuProductDetail } from "@/app/actions/content";
 import { ProductEditForm } from "@/components/content/content-edit-forms";
 
-export default async function ProductEditPage({ params }: { params: Promise<{ projectId: string; productId: string }> }) {
+export default async function ProductEditPage({ params }: Readonly<{ params: Promise<{ projectId: string; productId: string }> }>) {
   const { projectId, productId } = await params;
   const [result, categoriesRes] = await Promise.all([
     getMenuProductDetail(projectId, productId),

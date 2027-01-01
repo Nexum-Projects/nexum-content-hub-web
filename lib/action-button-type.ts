@@ -35,7 +35,7 @@ export function isActionButtonType(value: string | undefined | null): value is A
   return ACTION_BUTTON_TYPES.includes(value as ActionButtonType);
 }
 
-export function humanizeActionButtonType(type: ActionButtonType | string | null | undefined): string {
+export function humanizeActionButtonType(type: string | null | undefined): string {
   if (type && isActionButtonType(type)) {
     return ACTION_BUTTON_TYPE_LABELS[type];
   }

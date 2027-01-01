@@ -32,7 +32,7 @@ function resetsPageToOne(updates: Record<string, string | undefined | null>) {
     "ustatus",
     "mrole",
     "mstatus",
-  ].some((k) => Object.prototype.hasOwnProperty.call(updates, k));
+  ].some((k) => Object.hasOwn(updates, k));
 }
 
 export function useProjectListNavigation(basePath: string) {

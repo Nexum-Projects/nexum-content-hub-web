@@ -7,10 +7,10 @@ import { FormSaveActions } from "@/components/forms/form-save-actions";
 export function ProjectMemberFormFooter({
   cancelHref,
   submitDisabled,
-}: {
+}: Readonly<{
   cancelHref: string;
   submitDisabled: boolean;
-}) {
+}>) {
   const { pending } = useFormStatus();
   return (
     <FormSaveActions

@@ -16,10 +16,10 @@ const PLACEHOLDER_GRADIENTS = [
 function gradientIndex(seed: string) {
   let h = 0;
   for (let i = 0; i < seed.length; i++) {
-    h = (h << 5) - h + seed.charCodeAt(i);
-    h |= 0;
+    h = Math.imul(h, 31) + (seed.codePointAt(i) ?? 0);
   }
-  return Math.abs(h) % PLACEHOLDER_GRADIENTS.length;
+  // Math.imul(h, 1) devuelve h a 32 bits: sin eso cambiaría el color que ya tiene cada registro.
+  return Math.abs(Math.imul(h, 1)) % PLACEHOLDER_GRADIENTS.length;
 }
 
 /** Gradiente estable por `seed` (p. ej. id) para portadas sin imagen. */
@@ -32,13 +32,13 @@ export function ListThumbnail({
   alt,
   className,
   seed,
-}: {
+}: Readonly<{
   src?: string | null;
   alt: string;
   className?: string;
   /** Para color estable del placeholder cuando no hay imagen (p. ej. id del registro). */
   seed?: string;
-}) {
+}>) {
   const key = seed ?? alt;
   const grad = PLACEHOLDER_GRADIENTS[gradientIndex(key)];
 
