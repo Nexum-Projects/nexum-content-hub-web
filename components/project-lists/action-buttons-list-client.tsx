@@ -149,7 +149,7 @@ export function ActionButtonsListClient({
 
   function submitForm() {
     if (!form.value.trim()) {
-      toast.error("Ingresa el valor del boton.");
+      toast.error("Ingresa el valor del botón.");
       return;
     }
 
@@ -170,7 +170,7 @@ export function ActionButtonsListClient({
         return;
       }
 
-      toast.success(editing ? "Boton actualizado" : "Boton creado");
+      toast.success(editing ? "Botón actualizado" : "Botón creado");
       setDialogOpen(false);
       router.refresh();
     });
@@ -223,7 +223,7 @@ export function ActionButtonsListClient({
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-xs font-medium text-muted-foreground">Publicacion</p>
+                  <p className="text-xs font-medium text-muted-foreground">Publicación</p>
                   <Select disabled={isPending} onValueChange={(value) => pushParams({ pub: value === "all" ? null : value, page: "1" })} value={pub}>
                     <SelectTrigger className="h-9 rounded-lg text-sm"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -238,7 +238,7 @@ export function ActionButtonsListClient({
             <WriteOnly>
               <Button onClick={openCreate} type="button">
                 <MousePointerClick className="h-4 w-4" />
-                Nuevo boton
+                Nuevo botón
               </Button>
             </WriteOnly>
           </div>
@@ -252,7 +252,7 @@ export function ActionButtonsListClient({
               <TableHead><SortHeaderButton currentOrder={currentOrder} currentOrderBy={safeOrderBy} field="type" label="Tipo" onSort={handleSort} /></TableHead>
               <TableHead><SortHeaderButton currentOrder={currentOrder} currentOrderBy={safeOrderBy} field="value" label="Valor" onSort={handleSort} /></TableHead>
               <TableHead>Publicado</TableHead>
-              <TableHead><SortHeaderButton currentOrder={currentOrder} currentOrderBy={safeOrderBy} field="createdAt" label="Creacion" onSort={handleSort} /></TableHead>
+              <TableHead><SortHeaderButton currentOrder={currentOrder} currentOrderBy={safeOrderBy} field="createdAt" label="Creación" onSort={handleSort} /></TableHead>
               <TableHead className="w-[120px] text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>
@@ -280,11 +280,11 @@ export function ActionButtonsListClient({
                           <Edit className="mr-2 h-4 w-4" />Editar
                         </DataTableRowActions.Item>
                         {item.isPublished ? (
-                          <DataTableRowActions.Item disabled={saving} onClick={() => runAction(() => unpublishActionButton(projectId, item.id), "Boton despublicado")} type="button">
+                          <DataTableRowActions.Item disabled={saving} onClick={() => runAction(() => unpublishActionButton(projectId, item.id), "Botón despublicado")} type="button">
                             <Power className="mr-2 h-4 w-4" />Despublicar
                           </DataTableRowActions.Item>
                         ) : (
-                          <DataTableRowActions.Item disabled={saving} onClick={() => runAction(() => publishActionButton(projectId, item.id), "Boton publicado")} type="button">
+                          <DataTableRowActions.Item disabled={saving} onClick={() => runAction(() => publishActionButton(projectId, item.id), "Botón publicado")} type="button">
                             <Power className="mr-2 h-4 w-4" />Publicar
                           </DataTableRowActions.Item>
                         )}
@@ -312,8 +312,8 @@ export function ActionButtonsListClient({
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing ? "Editar boton de accion" : "Nuevo boton de accion"}</DialogTitle>
-            <DialogDescription>Configura accesos rapidos a redes sociales, WhatsApp o correo.</DialogDescription>
+            <DialogTitle>{editing ? "Editar botón de acción" : "Nuevo botón de acción"}</DialogTitle>
+            <DialogDescription>Configura accesos rápidos a redes sociales, WhatsApp o correo.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -347,8 +347,8 @@ export function ActionButtonsListClient({
       <AlertDialog open={Boolean(confirmDeactivate)} onOpenChange={(open) => !open && setConfirmDeactivate(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Desactivar este boton?</AlertDialogTitle>
-            <AlertDialogDescription>El boton dejara de estar disponible en la biblioteca activa.</AlertDialogDescription>
+            <AlertDialogTitle>¿Desactivar este botón?</AlertDialogTitle>
+            <AlertDialogDescription>El botón dejará de estar disponible en la biblioteca activa.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
@@ -358,7 +358,7 @@ export function ActionButtonsListClient({
               onClick={() => {
                 const item = confirmDeactivate;
                 if (item) {
-                  runAction(() => deactivateActionButton(projectId, item.id), "Boton desactivado");
+                  runAction(() => deactivateActionButton(projectId, item.id), "Botón desactivado");
                 }
                 setConfirmDeactivate(null);
               }}

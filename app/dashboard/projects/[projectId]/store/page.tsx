@@ -3,7 +3,7 @@ import { fetchStoreProducts } from "@/app/actions/content/store";
 import { StoreProductsClient } from "@/components/store/store-products-client";
 import { Card, CardContent } from "@/components/ui/card";
 
-export default async function StorePage({ params }: { params: Promise<{ projectId: string }> }) {
+export default async function StorePage({ params }: Readonly<{ params: Promise<{ projectId: string }> }>) {
   const { projectId } = await params;
   const [projectResult, productsResult] = await Promise.all([getProjectSummary(projectId), fetchStoreProducts(projectId)]);
 

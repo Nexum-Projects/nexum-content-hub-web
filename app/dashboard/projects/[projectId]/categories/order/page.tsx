@@ -25,14 +25,14 @@ export default async function CategoriesOrderPage({ params }: { params: Promise<
         <Button asChild className="rounded-lg" variant="outline">
           <Link href={`/dashboard/projects/${projectId}/categories`}>
             <ArrowLeft className="h-4 w-4" />
-            Volver a categorias
+            Volver a categorías
           </Link>
         </Button>
         <div>
-          <p className="text-sm text-muted-foreground">Categorias</p>
-          <h1 className="mt-2 text-2xl font-semibold leading-7">Ordenar categorias</h1>
+          <p className="text-sm text-muted-foreground">Categorías</p>
+          <h1 className="mt-2 text-2xl font-semibold leading-7">Ordenar categorías</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Reordena las categorias de {project.name}. El primer elemento aparece antes en la landing.
+            Reordena las categorías de {project.name}. El primer elemento aparece antes en la landing.
           </p>
         </div>
       </header>
@@ -40,7 +40,7 @@ export default async function CategoriesOrderPage({ params }: { params: Promise<
       <Card>
         <CardHeader>
           <CardTitle>Lista ordenable</CardTitle>
-          <CardDescription>Arrastra las tarjetas y guarda cuando el orden este listo.</CardDescription>
+          <CardDescription>Arrastra las tarjetas y guarda cuando el orden esté listo.</CardDescription>
         </CardHeader>
         <CardContent>
           {error ? (

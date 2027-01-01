@@ -85,7 +85,7 @@ function UserCombobox({
         </div>
         <div className="max-h-64 overflow-y-auto p-1">
           {filteredUsers.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">Sin coincidencias con la busqueda.</p>
+            <p className="px-3 py-6 text-center text-sm text-muted-foreground">Sin coincidencias con la búsqueda.</p>
           ) : (
             filteredUsers.map((user) => {
               const isSelected = user.id === value;
@@ -176,7 +176,7 @@ export function AssignProjectMemberDialog({ projectId, candidates, usersLoaded }
           <DialogHeader>
             <DialogTitle>Asignar miembro al proyecto</DialogTitle>
             <DialogDescription>
-              Busca por nombre o correo entre los usuarios de la plataforma. Solo aparecen personas activas que aun no estan en
+              Busca por nombre o correo entre los usuarios de la plataforma. Solo aparecen personas activas que aún no están en
               este proyecto.
             </DialogDescription>
           </DialogHeader>
@@ -186,7 +186,7 @@ export function AssignProjectMemberDialog({ projectId, candidates, usersLoaded }
               No se pudieron cargar los usuarios de la plataforma. Solo un super administrador puede listar usuarios.
             </p>
           ) : candidates.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No hay usuarios disponibles para asignar (todos ya son miembros o estan inactivos).</p>
+            <p className="text-sm text-muted-foreground">No hay usuarios disponibles para asignar (todos ya son miembros o están inactivos).</p>
           ) : (
             <>
               <div className="space-y-3">

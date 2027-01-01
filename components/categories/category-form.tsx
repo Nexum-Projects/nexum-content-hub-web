@@ -29,7 +29,7 @@ import {
 
 const categorySchema = z
   .object({
-    name: z.string().min(1, "El nombre es requerido").max(160, "Maximo 160 caracteres"),
+    name: z.string().min(1, "El nombre es requerido").max(160, "Máximo 160 caracteres"),
     catalogKind: z.enum(MENU_PRODUCT_TYPES),
     menuSection: z.enum(MENU_SECTIONS).nullable(),
     description: z.string().optional(),
@@ -117,13 +117,13 @@ export function CategoryForm({
     setIsSubmitting(false);
 
     if (result.status === "error") {
-      toast.error(result.errors[0]?.title ?? "No se pudo guardar la categoria", {
+      toast.error(result.errors[0]?.title ?? "No se pudo guardar la categoría", {
         description: result.errors[0]?.message,
       });
       return;
     }
 
-    toast.success(isEdit ? "Categoria actualizada" : "Categoria creada");
+    toast.success(isEdit ? "Categoría actualizada" : "Categoría creada");
     reset(data);
     router.push(listHref);
     router.refresh();
@@ -135,22 +135,22 @@ export function CategoryForm({
         <Button asChild className="rounded-lg" variant="outline">
           <Link href={listHref}>
             <ArrowLeft className="h-4 w-4" />
-            Volver a categorias
+            Volver a categorías
           </Link>
         </Button>
         <div>
           <div className="flex items-center gap-2 text-sm">
             <Link className="font-medium text-primary hover:underline" href={listHref}>
-              Categorias
+              Categorías
             </Link>
             <span className="text-muted-foreground">/</span>
-            <span className="text-muted-foreground">{isEdit ? "Editar" : "Nueva categoria"}</span>
+            <span className="text-muted-foreground">{isEdit ? "Editar" : "Nueva categoría"}</span>
           </div>
           <h1 className="mt-2 text-2xl font-semibold leading-7">
-            {isEdit ? "Editar categoria" : "Nueva categoria"}
+            {isEdit ? "Editar categoría" : "Nueva categoría"}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Las categorias se agrupan por catalogo (menu, mercancia, cafe empacado).
+            Las categorías se agrupan por catálogo (menú, mercancía, café empacado).
           </p>
         </div>
       </header>
@@ -158,8 +158,8 @@ export function CategoryForm({
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
         <Card>
           <CardHeader>
-            <CardTitle>Informacion</CardTitle>
-            <CardDescription>Nombre visible y catalogo al que pertenece.</CardDescription>
+            <CardTitle>Información</CardTitle>
+            <CardDescription>Nombre visible y catálogo al que pertenece.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="space-y-2">
@@ -171,7 +171,7 @@ export function CategoryForm({
             </div>
             <div className="max-w-xs space-y-2">
               <label className="text-sm font-medium" htmlFor="catalogKind">
-                Catalogo
+                Catálogo
               </label>
               <select
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
@@ -186,13 +186,13 @@ export function CategoryForm({
                 ))}
               </select>
               {isEdit ? (
-                <p className="text-xs text-muted-foreground">El catalogo no se puede cambiar despues de crearla.</p>
+                <p className="text-xs text-muted-foreground">El catálogo no se puede cambiar después de crearla.</p>
               ) : null}
             </div>
             {values.catalogKind === "MENU_ITEM" ? (
               <div className="max-w-xs space-y-2">
                 <label className="text-sm font-medium" htmlFor="menuSection">
-                  Seccion del menu <span className="text-destructive">*</span>
+                  Sección del menú <span className="text-destructive">*</span>
                 </label>
                 <select
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
@@ -210,7 +210,7 @@ export function CategoryForm({
             ) : null}
             <div className="space-y-2">
               <label className="text-sm font-medium" htmlFor="description">
-                Descripcion
+                Descripción
               </label>
               <Textarea id="description" placeholder="Opcional" rows={3} {...register("description")} />
             </div>
@@ -221,7 +221,7 @@ export function CategoryForm({
                 <div className="flex items-start justify-between gap-4 rounded-xl border p-4">
                   <div>
                     <p className="text-sm font-medium">Publicada</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Visible en el listado publico.</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Visible en el listado público.</p>
                   </div>
                   <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
                 </div>
@@ -232,7 +232,7 @@ export function CategoryForm({
             <FormSaveActions
               isSubmitting={isSubmitting}
               onCancel={() => router.push(listHref)}
-              submitLabel={isEdit ? "Guardar categoria" : "Crear categoria"}
+              submitLabel={isEdit ? "Guardar categoría" : "Crear categoría"}
             />
           </CardFooter>
         </Card>

@@ -62,11 +62,11 @@ export function ProductsReorderClient({ items, projectId }: { items: MenuProduct
               <p className="truncate text-sm font-medium">{item.name}</p>
               <Badge variant={item.isPublished ? "success" : "warning"}>{item.isPublished ? "Publicado" : "Borrador"}</Badge>
               <Badge variant="secondary">{humanizeMenuProductType(item.type)}</Badge>
-              {productCategoryLabel(item) !== "Sin categoria" ? (
+              {productCategoryLabel(item) !== "Sin categoría" ? (
                 <Badge variant="outline">{productCategoryLabel(item)}</Badge>
               ) : null}
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">Posicion actual: {position}</p>
+            <p className="mt-1 text-xs text-muted-foreground">Posición actual: {position}</p>
           </div>
         </div>
       )}

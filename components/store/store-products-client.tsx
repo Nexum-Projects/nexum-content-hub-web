@@ -3,6 +3,7 @@
 import { type FormEvent, useState, useTransition } from "react";
 import { Edit, PackagePlus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { unstable_rethrow } from "next/navigation";
 
 import {
   adjustVariantStock,
@@ -50,6 +51,11 @@ const SUBMIT: Record<OpenDialog["kind"], string> = {
   delete: "Quitar",
 };
 
+function text(form: FormData, name: string) {
+  const value = form.get(name);
+  return typeof value === "string" ? value : "";
+}
+
 function save(projectId: string, dialog: OpenDialog, form: FormData) {
   if (dialog.kind === "delete") {
     return deactivateVariant(projectId, dialog.variant);
@@ -58,8 +64,8 @@ function save(projectId: string, dialog: OpenDialog, form: FormData) {
     return adjustVariantStock(projectId, dialog.variant, Number(form.get("delta")));
   }
   const details = {
-    name: String(form.get("name")),
-    sku: String(form.get("sku")),
+    name: text(form, "name"),
+    sku: text(form, "sku"),
     priceCents: Math.round(Number(form.get("price")) * 100),
   };
   return dialog.kind === "edit"
@@ -67,9 +73,21 @@ function save(projectId: string, dialog: OpenDialog, form: FormData) {
     : createVariant(projectId, dialog.product.id, { ...details, stock: Number(form.get("stock")) });
 }
 
-export function StoreProductsClient({ products, projectId }: { products: StoreProduct[]; projectId: string }) {
+export function StoreProductsClient({ products, projectId }: Readonly<{ products: StoreProduct[]; projectId: string }>) {
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  const [error, setError] = useState<{ title: string; message: string } | null>(null);
   const [saving, startTransition] = useTransition();
+
+  function open(next: OpenDialog) {
+    setError(null);
+    setDialog(next);
+  }
+
+  function restoreFocus(event: Event, closed: OpenDialog) {
+    event.preventDefault();
+    const row = "variant" in closed && closed.kind !== "delete" ? document.getElementById(`variant-${closed.variant.id}`) : null;
+    (row ?? document.getElementById(`product-${closed.product.id}`))?.querySelector("button")?.focus();
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -77,14 +95,24 @@ export function StoreProductsClient({ products, projectId }: { products: StorePr
       return;
     }
     const form = new FormData(event.currentTarget);
+    if (dialog.kind === "stock" && Number(form.get("delta")) === 0) {
+      setError({ title: "Ajuste vacío", message: "Escribe un número distinto de 0." });
+      return;
+    }
+    setError(null);
     startTransition(async () => {
-      const result = await save(projectId, dialog, form);
-      if (result.status === "error") {
-        toast.error(result.errors[0]?.title ?? "No se pudo guardar", { description: result.errors[0]?.message });
-        return;
+      try {
+        const result = await save(projectId, dialog, form);
+        if (result.status === "error") {
+          setError(result.errors[0] ?? { title: "No se pudo guardar", message: "Intenta nuevamente en unos segundos." });
+          return;
+        }
+        toast.success(DONE[dialog.kind]);
+        setDialog(null);
+      } catch (error_) {
+        unstable_rethrow(error_);
+        setError({ title: "No se pudo guardar", message: "Revisa tu conexión e intenta nuevamente." });
       }
-      toast.success(DONE[dialog.kind]);
-      setDialog(null);
     });
   }
 
@@ -103,7 +131,7 @@ export function StoreProductsClient({ products, projectId }: { products: StorePr
   return (
     <div className="space-y-4">
       {products.map((product) => (
-        <Card className="rounded-xl border bg-card p-4 shadow-sm sm:p-6" key={product.id}>
+        <Card className="rounded-xl border bg-card p-4 shadow-sm sm:p-6" id={`product-${product.id}`} key={product.id}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-semibold">{product.name}</h2>
@@ -111,7 +139,7 @@ export function StoreProductsClient({ products, projectId }: { products: StorePr
               {publishBadge(product.isPublished)}
             </div>
             <WriteOnly>
-              <Button onClick={() => setDialog({ kind: "create", product })} size="sm" type="button" variant="outline">
+              <Button onClick={() => open({ kind: "create", product })} size="sm" type="button" variant="outline">
                 <Plus className="h-4 w-4" />
                 Agregar presentación
               </Button>
@@ -123,22 +151,23 @@ export function StoreProductsClient({ products, projectId }: { products: StorePr
               Sin presentaciones. Agrega al menos una, por ejemplo «340 g / Molido» o «M / Negro».
             </p>
           ) : (
-            <div className="mt-4 overflow-x-auto rounded-xl border border-border">
+            <div className="relative mt-4 overflow-x-auto rounded-xl border border-border">
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
                     <TableHead>Presentación</TableHead>
-                    <TableHead>SKU</TableHead>
                     <TableHead className="text-right">Precio</TableHead>
                     <TableHead className="text-right">Existencias</TableHead>
-                    <TableHead className="w-[120px] text-right">Acciones</TableHead>
+                    <TableHead className="w-16 text-right"><span className="sr-only">Acciones</span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {product.variants.map((variant) => (
-                    <TableRow key={variant.id}>
-                      <TableCell className="font-medium">{variant.name}</TableCell>
-                      <TableCell className="text-muted-foreground">{variant.sku ?? "Sin SKU"}</TableCell>
+                    <TableRow id={`variant-${variant.id}`} key={variant.id}>
+                      <TableCell>
+                        <span className="font-medium">{variant.name}</span>
+                        {variant.sku ? <span className="block text-xs text-muted-foreground">SKU {variant.sku}</span> : null}
+                      </TableCell>
                       <TableCell className="text-right tabular-nums">Q{(variant.priceCents / 100).toFixed(2)}</TableCell>
                       <TableCell className="text-right tabular-nums">
                         {variant.stock > 0 ? variant.stock : <Badge variant="destructive">Agotado</Badge>}
@@ -146,14 +175,14 @@ export function StoreProductsClient({ products, projectId }: { products: StorePr
                       <TableCell className="text-right">
                         <WriteOnly>
                           <DataTableRowActions>
-                            <DataTableRowActions.Item onClick={() => setDialog({ kind: "stock", product, variant })} type="button">
+                            <DataTableRowActions.Item onClick={() => open({ kind: "stock", product, variant })} type="button">
                               <PackagePlus className="mr-2 h-4 w-4" />Ajustar existencias
                             </DataTableRowActions.Item>
-                            <DataTableRowActions.Item onClick={() => setDialog({ kind: "edit", product, variant })} type="button">
+                            <DataTableRowActions.Item onClick={() => open({ kind: "edit", product, variant })} type="button">
                               <Edit className="mr-2 h-4 w-4" />Editar
                             </DataTableRowActions.Item>
                             <DataTableRowActions.Item
-                              onClick={() => setDialog({ kind: "delete", product, variant })}
+                              onClick={() => open({ kind: "delete", product, variant })}
                               type="button"
                               variant="destructive"
                             >
@@ -171,9 +200,9 @@ export function StoreProductsClient({ products, projectId }: { products: StorePr
         </Card>
       ))}
 
-      <Dialog onOpenChange={(open) => !open && setDialog(null)} open={dialog !== null}>
+      <Dialog onOpenChange={(isOpen) => !isOpen && !saving && setDialog(null)} open={dialog !== null}>
         {dialog ? (
-          <DialogContent>
+          <DialogContent onCloseAutoFocus={(event) => restoreFocus(event, dialog)}>
             <form className="space-y-4" onSubmit={submit}>
               <DialogHeader>
                 <DialogTitle>{TITLES[dialog.kind]}</DialogTitle>
@@ -182,7 +211,13 @@ export function StoreProductsClient({ products, projectId }: { products: StorePr
                   {"variant" in dialog ? ` · ${dialog.variant.name}` : null}
                 </DialogDescription>
               </DialogHeader>
-              <VariantFields dialog={dialog} />
+              <VariantFields dialog={dialog} stock={currentStock(products, dialog)} />
+              {error ? (
+                <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive" role="alert">
+                  <p className="font-medium">{error.title}</p>
+                  <p>{error.message}</p>
+                </div>
+              ) : null}
               <DialogFooter>
                 <Button disabled={saving} onClick={() => setDialog(null)} type="button" variant="outline">Cancelar</Button>
                 <Button disabled={saving} type="submit" variant={dialog.kind === "delete" ? "destructive" : "default"}>
@@ -197,7 +232,16 @@ export function StoreProductsClient({ products, projectId }: { products: StorePr
   );
 }
 
-function VariantFields({ dialog }: { dialog: OpenDialog }) {
+/** Las existencias pueden cambiar con el diálogo abierto, así que se leen de la lista recién cargada. */
+function currentStock(products: StoreProduct[], dialog: OpenDialog) {
+  if (!("variant" in dialog)) {
+    return 0;
+  }
+  const latest = products.find(({ id }) => id === dialog.product.id)?.variants.find(({ id }) => id === dialog.variant.id);
+  return (latest ?? dialog.variant).stock;
+}
+
+function VariantFields({ dialog, stock }: Readonly<{ dialog: OpenDialog; stock: number }>) {
   if (dialog.kind === "delete") {
     return <p className="text-sm">Dejará de estar a la venta y sus existencias ya no se mostrarán. No se puede deshacer desde el panel.</p>;
   }
@@ -205,14 +249,14 @@ function VariantFields({ dialog }: { dialog: OpenDialog }) {
   if (dialog.kind === "stock") {
     return (
       <div className="space-y-2">
-        <p className="text-sm">Existencias actuales: <strong className="tabular-nums">{dialog.variant.stock}</strong></p>
+        <p className="text-sm">Existencias actuales: <strong className="tabular-nums">{stock}</strong></p>
         <Label htmlFor="variant-delta">Unidades que entran o salen</Label>
         <Input
           aria-describedby="variant-delta-help"
           autoFocus
           id="variant-delta"
           max={100000}
-          min={-dialog.variant.stock}
+          min={-stock}
           name="delta"
           required
           step={1}

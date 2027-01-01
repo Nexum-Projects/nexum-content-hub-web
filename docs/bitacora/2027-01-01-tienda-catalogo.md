@@ -11,6 +11,7 @@
 
 - El CMS solo administra. La tienda se verá en la landing, que consumirá las API públicas.
 - Las existencias se ajustan sumando o restando unidades; editar una presentación no las cambia.
+- Los errores se muestran dentro del formulario, que conserva lo escrito aunque el API no responda.
 - La página solo aparece si el plan del proyecto incluye `STORE`. Hoy no lo incluye ninguno.
 
 ## Contratos afectados
@@ -20,5 +21,6 @@
 
 ## Validación
 
-- `yarn lint`, `tsc --noEmit` y `yarn build`: PASS.
-- Navegador, contra un API local: crear una presentación, ajustar existencias y vista a 375 px: PASS.
+- `yarn test`, `yarn lint`, `tsc --noEmit` y `yarn build`: PASS.
+- Sonar: 0 hallazgos nuevos. El umbral no aprueba, tampoco en `main`, por la deuda previa.
+- Navegador, contra un API local: crear, ajustar y quitar presentaciones, error con el API parado y vista a 375 px: PASS.

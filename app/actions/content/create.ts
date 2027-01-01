@@ -9,13 +9,22 @@ import baseAxios from "../baseAxios";
 import { ADMIN_PROJECTS_PATH, adminProjectDetailPath } from "./admin-projects-api";
 import type { ActionResponse } from "../types";
 import type { ProjectMemberRole, User } from "./types";
-import { Storage } from "../storage";
+import type { CmsResource } from "@/lib/cms-resources";
 import { guatemalaLocalInputToUtcIso } from "@/lib/datetime-guatemala";
 import {
   DEFAULT_MENU_PRODUCT_TYPE,
   isMenuProductType,
   isProductMeasurementUnit,
 } from "@/lib/menu-product-type";
+import { PENDING_OWNER } from "@/lib/storage/storage";
+import {
+  assertCanWrite,
+  assertSuperAdmin,
+  formFile,
+  removeImageQuietly,
+  withImageUpload,
+} from "@/lib/storage/with-image-upload";
+import { assertSvgImage } from "@/utils/helpers/image-file";
 import { parseApiError } from "@/utils/helpers/parse-api-error";
 
 function asString(formData: FormData, key: string) {
@@ -39,52 +48,6 @@ function asNumber(formData: FormData, key: string) {
 
   const number = Number(value);
   return Number.isFinite(number) ? number : undefined;
-}
-
-function hasUploadedFile(formData: FormData, key: string) {
-  const file = formData.get(key);
-  return file instanceof File && file.name && file.size > 0;
-}
-
-async function removePreviousStorageObjectIfReplaced(formData: FormData, fileKey: string, previousUrlKey: string) {
-  if (!hasUploadedFile(formData, fileKey)) {
-    return;
-  }
-
-  const previousUrl = asString(formData, previousUrlKey);
-  if (!previousUrl) {
-    return;
-  }
-
-  try {
-    await Storage.removeByPublicUrl(previousUrl);
-  } catch (error) {
-    console.warn("No se pudo eliminar el archivo anterior de Supabase Storage.", error);
-  }
-}
-
-async function removePreviousStorageObjectIfRemovedOrReplaced(
-  formData: FormData,
-  fileKey: string,
-  previousUrlKey: string,
-  removeKey = "removeImage",
-) {
-  const previousUrl = asString(formData, previousUrlKey);
-  if (!previousUrl) {
-    return;
-  }
-
-  const removed = asBoolean(formData, removeKey);
-  const replaced = hasUploadedFile(formData, fileKey);
-  if (!removed && !replaced) {
-    return;
-  }
-
-  try {
-    await Storage.removeByPublicUrl(previousUrl);
-  } catch (error) {
-    console.warn("No se pudo eliminar el archivo anterior de Supabase Storage.", error);
-  }
 }
 
 function asPriceCents(formData: FormData, key: string) {
@@ -118,124 +81,83 @@ function asOffsetDateTime(formData: FormData, key: string) {
   return guatemalaLocalInputToUtcIso(value);
 }
 
-type ImageStorageFolder = "BANNERS" | "PRODUCTS" | "EVENTS" | "AWARDS" | "PROJECTS" | "MEDIA";
+const CONTENT_IMAGES = {
+  banner: { folder: "BANNERS", resource: "BANNERS" },
+  product: { folder: "PRODUCTS", resource: "MENU_PRODUCTS" },
+  event: { folder: "EVENTS", resource: "EVENTS" },
+  award: { folder: "AWARDS", resource: "AWARDS" },
+} as const satisfies Record<string, { folder: string; resource: CmsResource }>;
 
-async function uploadImageFile(projectId: string, formData: FormData, folder: ImageStorageFolder, fallbackName?: string) {
-  const explicitUrl = asString(formData, "imageUrl");
-  if (explicitUrl) {
-    return explicitUrl;
-  }
-
-  const file = formData.get("imageFile");
-  if (file instanceof File && file.name && file.size > 0) {
-    const { path } = await Storage.upload({
-      file,
+/** `save` recibe la URL de la imagen nueva o, si no se envió fichero, la que ya tenía el contenido. */
+function withContentImage<T>(
+  kind: keyof typeof CONTENT_IMAGES,
+  projectId: string,
+  formData: FormData,
+  save: (imageUrl: string | undefined) => Promise<T>,
+) {
+  const { folder, resource } = CONTENT_IMAGES[kind];
+  return withImageUpload(
+    {
+      file: formFile(formData, "imageFile"),
       folder,
-      name: fallbackName ?? asString(formData, "title") ?? asString(formData, "name") ?? file.name,
-      subFolder: projectId,
-    });
-    const { publicUrl } = await Storage.getPublicUrl(path);
-
-    return publicUrl;
-  }
-
-  return undefined;
+      owner: projectId,
+      name: asString(formData, "title") ?? asString(formData, "name"),
+      previousUrl: asString(formData, "previousImageUrl"),
+      authorize: () => assertCanWrite(projectId, resource),
+    },
+    (uploadedUrl) => save(uploadedUrl ?? asString(formData, "imageUrl")),
+  );
 }
 
-async function uploadBannerImage(projectId: string, formData: FormData) {
-  return uploadImageFile(projectId, formData, "BANNERS", asString(formData, "title"));
-}
-
-async function uploadProductImage(projectId: string, formData: FormData) {
-  return uploadImageFile(projectId, formData, "PRODUCTS", asString(formData, "name"));
-}
-
-async function uploadEventImage(projectId: string, formData: FormData) {
-  return uploadImageFile(projectId, formData, "EVENTS", asString(formData, "title"));
-}
-
-async function uploadAwardImage(projectId: string, formData: FormData) {
-  return uploadImageFile(projectId, formData, "AWARDS", asString(formData, "title"));
-}
-
-async function uploadUserAvatar(formData: FormData, subFolder: string) {
-  const file = formData.get("avatarFile");
-  if (file instanceof File && file.name && file.size > 0) {
-    const { path } = await Storage.upload({
-      file,
-      folder: "USERS",
-      name: asString(formData, "name") ?? file.name,
-      subFolder,
-    });
-    const { publicUrl } = await Storage.getPublicUrl(path);
-
-    return publicUrl;
-  }
-
-  return undefined;
-}
-
-const MAX_PROJECT_RASTER_BYTES = 5 * 1024 * 1024;
 const MAX_PROJECT_SVG_BYTES = 2 * 1024 * 1024;
-const PROJECT_RASTER_MIMES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
-function isRasterProjectFile(file: File) {
-  if (file.size > MAX_PROJECT_RASTER_BYTES) {
-    return false;
-  }
-  if (PROJECT_RASTER_MIMES.has(file.type)) {
-    return true;
-  }
-  return !file.type && /\.(jpe?g|png|webp)$/i.test(file.name);
+function withProjectImages<T>(
+  owner: string,
+  formData: FormData,
+  save: (urls: { logoUrl?: string; avatarUrl?: string }) => Promise<T>,
+) {
+  const name = asString(formData, "name");
+  const previousLogoUrl = asString(formData, "existingLogoUrl");
+  const previousIconUrl = asString(formData, "existingAvatarUrl");
+
+  return withImageUpload(
+    {
+      file: formFile(formData, "logoFile"),
+      folder: "PROJECTS",
+      owner,
+      name,
+      previousUrl: previousLogoUrl,
+      authorize: assertSuperAdmin,
+    },
+    (logoUrl) =>
+      withImageUpload(
+        {
+          file: formFile(formData, "iconFile"),
+          folder: "PROJECTS",
+          owner,
+          name: `${name ?? "icon"}-icon`,
+          previousUrl: previousIconUrl,
+          authorize: assertSuperAdmin,
+          validate: (file) => assertSvgImage(file, MAX_PROJECT_SVG_BYTES),
+        },
+        (iconUrl) => save({ logoUrl: logoUrl ?? previousLogoUrl, avatarUrl: iconUrl ?? previousIconUrl }),
+      ),
+  );
 }
 
-function isSvgProjectIconFile(file: File) {
-  if (file.size > MAX_PROJECT_SVG_BYTES) {
-    return false;
-  }
-  const ext = file.name.split(".").pop()?.toLowerCase();
-  if (ext !== "svg") {
-    return false;
-  }
-  return !file.type || file.type === "image/svg+xml" || (file.type === "application/octet-stream" && ext === "svg");
-}
-
-async function uploadOptionalProjectLogo(formData: FormData, subFolder: string) {
-  const file = formData.get("logoFile");
-  if (!(file instanceof File) || file.size === 0) {
-    return asString(formData, "existingLogoUrl");
-  }
-  if (!isRasterProjectFile(file)) {
-    throw new Error("El logo debe ser JPG, PNG o WEBP y no superar 5MB.");
-  }
-  const { path } = await Storage.upload({
-    file,
-    folder: "PROJECTS",
-    name: asString(formData, "name") ?? file.name,
-    subFolder,
-  });
-  const { publicUrl } = await Storage.getPublicUrl(path);
-
-  return publicUrl;
-}
-
-async function uploadOptionalProjectIconSvg(formData: FormData, subFolder: string) {
-  const file = formData.get("iconFile");
-  if (!(file instanceof File) || file.size === 0) {
-    return asString(formData, "existingAvatarUrl");
-  }
-  if (!isSvgProjectIconFile(file)) {
-    throw new Error("El icono debe ser un archivo SVG y no superar 2MB.");
-  }
-  const { path } = await Storage.upload({
-    file,
-    folder: "PROJECTS",
-    name: `${asString(formData, "name") ?? "icon"}-icon`,
-    subFolder,
-  });
-  const { publicUrl } = await Storage.getPublicUrl(path);
-
-  return publicUrl;
+function withUserAvatar<T>(owner: string, formData: FormData, save: (avatarUrl: string | undefined) => Promise<T>) {
+  const previousUrl = asString(formData, "existingAvatarUrl");
+  return withImageUpload(
+    {
+      file: formFile(formData, "avatarFile"),
+      folder: "USERS",
+      owner,
+      name: asString(formData, "name"),
+      previousUrl,
+      authorize: assertSuperAdmin,
+    },
+    (uploadedUrl) => save(uploadedUrl ?? previousUrl),
+  );
 }
 
 async function nextSortOrder(projectId: string, resource: "banners" | "menu-products" | "events" | "awards") {
@@ -255,7 +177,7 @@ async function nextSortOrder(projectId: string, resource: "banners" | "menu-prod
   return maxSortOrder + 1;
 }
 
-async function bannerPayload(projectId: string, formData: FormData) {
+async function bannerPayload(projectId: string, formData: FormData, imageUrl: string | undefined) {
   const buttonLabel = asString(formData, "buttonLabel");
   const buttonUrl = asString(formData, "buttonUrl");
   const buttonsJson = asString(formData, "buttonsJson");
@@ -286,7 +208,7 @@ async function bannerPayload(projectId: string, formData: FormData) {
   return {
     title: asString(formData, "title"),
     description: asString(formData, "description"),
-    imageUrl: await uploadBannerImage(projectId, formData),
+    imageUrl,
     isActive: true,
     isPublished: asBoolean(formData, "isPublished"),
     sortOrder: asNumber(formData, "sortOrder") ?? await nextSortOrder(projectId, "banners"),
@@ -300,18 +222,15 @@ export async function createProject(formData: FormData) {
     redirect("/dashboard");
   }
 
-  const subFolder = "pending";
-  const logoUrl = await uploadOptionalProjectLogo(formData, subFolder);
-  const avatarUrl = await uploadOptionalProjectIconSvg(formData, subFolder);
-
-  await baseAxios.post(ADMIN_PROJECTS_PATH, {
-    name: asString(formData, "name"),
-    domain: asString(formData, "domain"),
-    planId: asString(formData, "planId"),
-    logoUrl,
-    avatarUrl,
-    isActive: true,
-  });
+  await withProjectImages(PENDING_OWNER, formData, (images) =>
+    baseAxios.post(ADMIN_PROJECTS_PATH, {
+      name: asString(formData, "name"),
+      domain: asString(formData, "domain"),
+      planId: asString(formData, "planId"),
+      ...images,
+      isActive: true,
+    }),
+  );
 
   revalidatePath("/dashboard");
   redirect("/dashboard");
@@ -328,37 +247,26 @@ export async function updateProject(projectId: string, formData: FormData) {
     redirect("/dashboard");
   }
 
-  const logoUrl = await uploadOptionalProjectLogo(formData, projectId);
-  const avatarUrl = await uploadOptionalProjectIconSvg(formData, projectId);
-
-  await baseAxios.put(adminProjectDetailPath(projectId), {
-    name: asString(formData, "name"),
-    domain: asString(formData, "domain"),
-    planId: asString(formData, "planId"),
-    logoUrl,
-    avatarUrl,
-    isActive: true,
-  });
-  await Promise.all([
-    removePreviousStorageObjectIfReplaced(formData, "logoFile", "existingLogoUrl"),
-    removePreviousStorageObjectIfReplaced(formData, "iconFile", "existingAvatarUrl"),
-  ]);
+  await withProjectImages(projectId, formData, (images) =>
+    baseAxios.put(adminProjectDetailPath(projectId), {
+      name: asString(formData, "name"),
+      domain: asString(formData, "domain"),
+      planId: asString(formData, "planId"),
+      ...images,
+      isActive: true,
+    }),
+  );
 
   revalidatePath("/dashboard");
   revalidatePath(`/dashboard/projects/${projectId}`);
   revalidatePath(`/dashboard/projects/${projectId}/settings`);
 }
 
-export async function createBanner(projectId: string, formData: FormData) {
-  await baseAxios.post(`/admin/projects/${projectId}/banners`, await bannerPayload(projectId, formData));
-
-  revalidatePath(`/dashboard/projects/${projectId}/banners`);
-  redirect(`/dashboard/projects/${projectId}/banners`);
-}
-
 export async function createBannerFromForm(projectId: string, formData: FormData): ActionResponse<null> {
   try {
-    await baseAxios.post(`/admin/projects/${projectId}/banners`, await bannerPayload(projectId, formData));
+    await withContentImage("banner", projectId, formData, async (imageUrl) =>
+      baseAxios.post(`/admin/projects/${projectId}/banners`, await bannerPayload(projectId, formData, imageUrl)),
+    );
     revalidatePath(`/dashboard/projects/${projectId}/banners`);
 
     return {
@@ -388,14 +296,7 @@ export async function createBannerFromForm(projectId: string, formData: FormData
   }
 }
 
-export async function createProduct(projectId: string, formData: FormData) {
-  await baseAxios.post(`/admin/projects/${projectId}/menu-products`, await productPayload(projectId, formData));
-
-  revalidatePath(`/dashboard/projects/${projectId}/products`);
-  redirect(`/dashboard/projects/${projectId}/products`);
-}
-
-async function productPayload(projectId: string, formData: FormData) {
+async function productPayload(projectId: string, formData: FormData, imageUrl: string | undefined) {
   const priceCents = asPriceCents(formData, "price");
   const typeRaw = asString(formData, "type");
   const type = isMenuProductType(typeRaw) ? typeRaw : DEFAULT_MENU_PRODUCT_TYPE;
@@ -403,7 +304,6 @@ async function productPayload(projectId: string, formData: FormData) {
   const measurementValue = asNumber(formData, "measurementValue");
   const measurementUnitRaw = asString(formData, "measurementUnit");
   const measurementUnit = isProductMeasurementUnit(measurementUnitRaw) ? measurementUnitRaw : undefined;
-  const imageUrl = await uploadProductImage(projectId, formData);
 
   const name = asString(formData, "name");
   if (!name) {
@@ -428,7 +328,9 @@ async function productPayload(projectId: string, formData: FormData) {
 
 export async function createProductFromForm(projectId: string, formData: FormData): ActionResponse<null> {
   try {
-    await baseAxios.post(`/admin/projects/${projectId}/menu-products`, await productPayload(projectId, formData));
+    await withContentImage("product", projectId, formData, async (imageUrl) =>
+      baseAxios.post(`/admin/projects/${projectId}/menu-products`, await productPayload(projectId, formData, imageUrl)),
+    );
     revalidatePath(`/dashboard/projects/${projectId}/products`);
 
     return {
@@ -458,14 +360,7 @@ export async function createProductFromForm(projectId: string, formData: FormDat
   }
 }
 
-export async function createEvent(projectId: string, formData: FormData) {
-  await baseAxios.post(`/admin/projects/${projectId}/events`, await eventPayload(projectId, formData));
-
-  revalidatePath(`/dashboard/projects/${projectId}/events`);
-  redirect(`/dashboard/projects/${projectId}/events`);
-}
-
-async function eventPayload(projectId: string, formData: FormData) {
+async function eventPayload(projectId: string, formData: FormData, imageUrl: string | undefined) {
   const priceCents = asPriceCents(formData, "price");
   const capacity = asNumber(formData, "capacity");
   const location = asEventLocation(formData);
@@ -473,7 +368,7 @@ async function eventPayload(projectId: string, formData: FormData) {
   return {
     title: asString(formData, "title"),
     description: asString(formData, "description"),
-    imageUrl: await uploadEventImage(projectId, formData),
+    imageUrl,
     startDate: asOffsetDateTime(formData, "startDate"),
     endDate: asOffsetDateTime(formData, "endDate"),
     ...(location ? { location } : {}),
@@ -489,7 +384,9 @@ async function eventPayload(projectId: string, formData: FormData) {
 
 export async function createEventFromForm(projectId: string, formData: FormData): ActionResponse<null> {
   try {
-    await baseAxios.post(`/admin/projects/${projectId}/events`, await eventPayload(projectId, formData));
+    await withContentImage("event", projectId, formData, async (imageUrl) =>
+      baseAxios.post(`/admin/projects/${projectId}/events`, await eventPayload(projectId, formData, imageUrl)),
+    );
     revalidatePath(`/dashboard/projects/${projectId}/events`);
 
     return {
@@ -519,18 +416,11 @@ export async function createEventFromForm(projectId: string, formData: FormData)
   }
 }
 
-export async function createAward(projectId: string, formData: FormData) {
-  await baseAxios.post(`/admin/projects/${projectId}/awards`, await awardPayload(projectId, formData));
-
-  revalidatePath(`/dashboard/projects/${projectId}/awards`);
-  redirect(`/dashboard/projects/${projectId}/awards`);
-}
-
-async function awardPayload(projectId: string, formData: FormData) {
+async function awardPayload(projectId: string, formData: FormData, imageUrl: string | undefined) {
   return {
     title: asString(formData, "title"),
     description: asString(formData, "description"),
-    imageUrl: await uploadAwardImage(projectId, formData),
+    imageUrl,
     sourceName: asString(formData, "sourceName"),
     sourceUrl: asString(formData, "sourceUrl"),
     awardedAt: asOffsetDateTime(formData, "awardedAt"),
@@ -543,7 +433,9 @@ async function awardPayload(projectId: string, formData: FormData) {
 
 export async function createAwardFromForm(projectId: string, formData: FormData): ActionResponse<null> {
   try {
-    await baseAxios.post(`/admin/projects/${projectId}/awards`, await awardPayload(projectId, formData));
+    await withContentImage("award", projectId, formData, async (imageUrl) =>
+      baseAxios.post(`/admin/projects/${projectId}/awards`, await awardPayload(projectId, formData, imageUrl)),
+    );
     revalidatePath(`/dashboard/projects/${projectId}/awards`);
 
     return {
@@ -595,15 +487,15 @@ function mutationError(error: unknown): Awaited<ActionResponse<null>> {
   };
 }
 
-async function bannerUpdatePayload(projectId: string, formData: FormData) {
+async function bannerUpdatePayload(projectId: string, formData: FormData, imageUrl: string | undefined) {
   return {
-    ...(await bannerPayload(projectId, formData)),
+    ...(await bannerPayload(projectId, formData, imageUrl)),
     isActive: asBooleanWithDefault(formData, "isActive", true),
     sortOrder: asNumber(formData, "sortOrder") ?? 0,
   };
 }
 
-async function productUpdatePayload(projectId: string, formData: FormData) {
+async function productUpdatePayload(formData: FormData, imageUrl: string | undefined) {
   const priceCents = asPriceCents(formData, "price");
   const typeRaw = asString(formData, "type");
   const type = isMenuProductType(typeRaw) ? typeRaw : DEFAULT_MENU_PRODUCT_TYPE;
@@ -611,15 +503,11 @@ async function productUpdatePayload(projectId: string, formData: FormData) {
   const measurementValue = asNumber(formData, "measurementValue");
   const measurementUnitRaw = asString(formData, "measurementUnit");
   const measurementUnit = isProductMeasurementUnit(measurementUnitRaw) ? measurementUnitRaw : undefined;
-  const previousImageUrl = asString(formData, "previousImageUrl") ?? null;
-  const nextUploadedImageUrl = await uploadProductImage(projectId, formData);
-  const removeImage = asBoolean(formData, "removeImage");
-  const imageUrl = removeImage ? null : (nextUploadedImageUrl ?? previousImageUrl ?? null);
 
   return {
     name: asString(formData, "name"),
     description: asString(formData, "description"),
-    imageUrl,
+    imageUrl: asBoolean(formData, "removeImage") && !formFile(formData, "imageFile") ? null : (imageUrl ?? null),
     type,
     categoryId: categoryId ?? null,
     measurementValue: typeof measurementValue === "number" ? measurementValue : null,
@@ -633,7 +521,7 @@ async function productUpdatePayload(projectId: string, formData: FormData) {
   };
 }
 
-async function eventUpdatePayload(projectId: string, formData: FormData) {
+async function eventUpdatePayload(formData: FormData, imageUrl: string | undefined) {
   const capacity = asNumber(formData, "capacity");
   const priceCents = asPriceCents(formData, "price");
   const location = asEventLocation(formData);
@@ -641,7 +529,7 @@ async function eventUpdatePayload(projectId: string, formData: FormData) {
   return {
     title: asString(formData, "title"),
     description: asString(formData, "description"),
-    imageUrl: await uploadEventImage(projectId, formData),
+    imageUrl,
     startDate: asOffsetDateTime(formData, "startDate"),
     endDate: asOffsetDateTime(formData, "endDate") ?? null,
     location: formData.get("removeLocation") === "on" ? null : location,
@@ -655,11 +543,11 @@ async function eventUpdatePayload(projectId: string, formData: FormData) {
   };
 }
 
-async function awardUpdatePayload(projectId: string, formData: FormData) {
+async function awardUpdatePayload(formData: FormData, imageUrl: string | undefined) {
   return {
     title: asString(formData, "title"),
     description: asString(formData, "description"),
-    imageUrl: await uploadAwardImage(projectId, formData),
+    imageUrl,
     sourceName: asString(formData, "sourceName") ?? null,
     sourceUrl: asString(formData, "sourceUrl") ?? null,
     awardedAt: asOffsetDateTime(formData, "awardedAt") ?? null,
@@ -672,8 +560,9 @@ async function awardUpdatePayload(projectId: string, formData: FormData) {
 
 export async function updateBannerFromForm(projectId: string, bannerId: string, formData: FormData): ActionResponse<null> {
   try {
-    await baseAxios.put(`/admin/projects/${projectId}/banners/${bannerId}`, await bannerUpdatePayload(projectId, formData));
-    await removePreviousStorageObjectIfReplaced(formData, "imageFile", "previousImageUrl");
+    await withContentImage("banner", projectId, formData, async (imageUrl) =>
+      baseAxios.put(`/admin/projects/${projectId}/banners/${bannerId}`, await bannerUpdatePayload(projectId, formData, imageUrl)),
+    );
     revalidatePath(`/dashboard/projects/${projectId}/banners`);
     revalidatePath(`/dashboard/projects/${projectId}/banners/${bannerId}`);
     revalidatePath(`/dashboard/projects/${projectId}/banners/${bannerId}/edit`);
@@ -686,8 +575,12 @@ export async function updateBannerFromForm(projectId: string, bannerId: string, 
 
 export async function updateProductFromForm(projectId: string, productId: string, formData: FormData): ActionResponse<null> {
   try {
-    await baseAxios.put(`/admin/projects/${projectId}/menu-products/${productId}`, await productUpdatePayload(projectId, formData));
-    await removePreviousStorageObjectIfRemovedOrReplaced(formData, "imageFile", "previousImageUrl");
+    await withContentImage("product", projectId, formData, async (imageUrl) =>
+      baseAxios.put(`/admin/projects/${projectId}/menu-products/${productId}`, await productUpdatePayload(formData, imageUrl)),
+    );
+    if (asBoolean(formData, "removeImage") && !formFile(formData, "imageFile")) {
+      await removeImageQuietly(asString(formData, "previousImageUrl"), "PRODUCTS", projectId);
+    }
     revalidatePath(`/dashboard/projects/${projectId}/products`);
     revalidatePath(`/dashboard/projects/${projectId}/products/${productId}`);
     revalidatePath(`/dashboard/projects/${projectId}/products/${productId}/edit`);
@@ -700,8 +593,9 @@ export async function updateProductFromForm(projectId: string, productId: string
 
 export async function updateEventFromForm(projectId: string, eventId: string, formData: FormData): ActionResponse<null> {
   try {
-    await baseAxios.put(`/admin/projects/${projectId}/events/${eventId}`, await eventUpdatePayload(projectId, formData));
-    await removePreviousStorageObjectIfReplaced(formData, "imageFile", "previousImageUrl");
+    await withContentImage("event", projectId, formData, async (imageUrl) =>
+      baseAxios.put(`/admin/projects/${projectId}/events/${eventId}`, await eventUpdatePayload(formData, imageUrl)),
+    );
     revalidatePath(`/dashboard/projects/${projectId}/events`);
     revalidatePath(`/dashboard/projects/${projectId}/events/${eventId}`);
     revalidatePath(`/dashboard/projects/${projectId}/events/${eventId}/edit`);
@@ -714,8 +608,9 @@ export async function updateEventFromForm(projectId: string, eventId: string, fo
 
 export async function updateAwardFromForm(projectId: string, awardId: string, formData: FormData): ActionResponse<null> {
   try {
-    await baseAxios.put(`/admin/projects/${projectId}/awards/${awardId}`, await awardUpdatePayload(projectId, formData));
-    await removePreviousStorageObjectIfReplaced(formData, "imageFile", "previousImageUrl");
+    await withContentImage("award", projectId, formData, async (imageUrl) =>
+      baseAxios.put(`/admin/projects/${projectId}/awards/${awardId}`, await awardUpdatePayload(formData, imageUrl)),
+    );
     revalidatePath(`/dashboard/projects/${projectId}/awards`);
     revalidatePath(`/dashboard/projects/${projectId}/awards/${awardId}`);
     revalidatePath(`/dashboard/projects/${projectId}/awards/${awardId}/edit`);
@@ -868,16 +763,16 @@ async function assignUserToProjectsFromForm(userId: string, formData: FormData):
 export async function createUser(formData: FormData): ActionResponse<{ userId: string; assignmentErrors?: string[] }> {
   try {
     const session = await getSession();
-    const avatarUrl = (await uploadUserAvatar(formData, "pending")) ?? undefined;
-
-    const response = await baseAxios.post<{ data: User }>("/admin/users", {
-      name: asString(formData, "name"),
-      email: asString(formData, "email"),
-      password: asString(formData, "password"),
-      platformRole: asString(formData, "platformRole") ?? "USER",
-      avatarUrl,
-      isActive: true,
-    });
+    const response = await withUserAvatar(PENDING_OWNER, formData, (avatarUrl) =>
+      baseAxios.post<{ data: User }>("/admin/users", {
+        name: asString(formData, "name"),
+        email: asString(formData, "email"),
+        password: asString(formData, "password"),
+        platformRole: asString(formData, "platformRole") ?? "USER",
+        avatarUrl,
+        isActive: true,
+      }),
+    );
 
     const userId = response.data.data?.id;
     if (!userId) {
@@ -925,18 +820,16 @@ export async function createUser(formData: FormData): ActionResponse<{ userId: s
 export async function updateUser(userId: string, formData: FormData): ActionResponse<{ assignmentErrors?: string[] }> {
   try {
     const session = await getSession();
-    const uploaded = await uploadUserAvatar(formData, userId);
-    const avatarUrl = uploaded ?? asString(formData, "existingAvatarUrl");
-
-    await baseAxios.put(`/admin/users/${userId}`, {
-      name: asString(formData, "name"),
-      email: asString(formData, "email"),
-      password: asString(formData, "password"),
-      platformRole: asString(formData, "platformRole") ?? "USER",
-      avatarUrl,
-      isActive: asBoolean(formData, "isActive"),
-    });
-    await removePreviousStorageObjectIfReplaced(formData, "avatarFile", "existingAvatarUrl");
+    await withUserAvatar(userId, formData, (avatarUrl) =>
+      baseAxios.put(`/admin/users/${userId}`, {
+        name: asString(formData, "name"),
+        email: asString(formData, "email"),
+        password: asString(formData, "password"),
+        platformRole: asString(formData, "platformRole") ?? "USER",
+        avatarUrl,
+        isActive: asBoolean(formData, "isActive"),
+      }),
+    );
 
     let assignmentErrors: string[] | undefined;
     if (session?.platformRole === "SUPER_ADMIN") {

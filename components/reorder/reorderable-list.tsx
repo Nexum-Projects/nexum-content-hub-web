@@ -109,7 +109,7 @@ export function ReorderableList<T>({
       <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-medium">{orderedItems.length} elementos</p>
-          <p className="text-sm text-muted-foreground">Arrastra las tarjetas para cambiar su posicion.</p>
+          <p className="text-sm text-muted-foreground">Arrastra las tarjetas para cambiar su posición.</p>
         </div>
         <Button className="gap-2" disabled={isSaving || !hasChanges} onClick={handleSave} type="button" variant="default">
           {isSaving ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <Save className="h-4 w-4 shrink-0" />}
@@ -158,7 +158,7 @@ function SortableListCard({ children, id }: { children: React.ReactNode; id: str
       <div className="flex items-center gap-3">
         <button
           aria-label="Arrastrar elemento"
-          className="shrink-0 cursor-grab rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground active:cursor-grabbing"
+          className="shrink-0 cursor-grab touch-none rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground active:cursor-grabbing"
           type="button"
           {...attributes}
           {...listeners}

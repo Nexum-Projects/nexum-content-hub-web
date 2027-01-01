@@ -26,28 +26,28 @@ function formatFieldErrors(details?: Record<string, unknown>): string | undefine
 
 const knownMessages: Record<string, HumanizedError> = {
   "Invalid credentials": {
-    title: "Credenciales invalidas",
-    description: "El correo o la contrasena no coinciden.",
+    title: "Credenciales inválidas",
+    description: "El correo o la contraseña no coinciden.",
   },
   "User account is inactive": {
     title: "Cuenta inactiva",
-    description: "Tu cuenta esta inactiva. Contacta al administrador.",
+    description: "Tu cuenta está inactiva. Contacta al administrador.",
   },
   "User account is not verified": {
     title: "Cuenta no verificada",
-    description: "Confirma tu correo antes de iniciar sesion.",
+    description: "Confirma tu correo antes de iniciar sesión.",
   },
   "Email already exists": {
     title: "Correo en uso",
-    description: "Ya existe una cuenta con ese correo electronico.",
+    description: "Ya existe una cuenta con ese correo electrónico.",
   },
   "Invalid or expired JWT token.": {
-    title: "Sesion vencida",
-    description: "Tu sesion expiro. Inicia sesion nuevamente.",
+    title: "Sesión vencida",
+    description: "Tu sesión expiró. Inicia sesión nuevamente.",
   },
   "Invalid or expired reset token": {
     title: "Enlace expirado",
-    description: "El enlace de recuperacion no es valido o ya caduco. Solicita uno nuevo.",
+    description: "El enlace de recuperación no es válido o ya caducó. Solicita uno nuevo.",
   },
   "Resource is not included in the project plan": {
     title: "Sin acceso",
@@ -89,6 +89,22 @@ const knownMessages: Record<string, HumanizedError> = {
     title: "SKU en uso",
     description: "Otra presentación de la tienda ya usa ese SKU.",
   },
+  "Variant not found": {
+    title: "La presentación ya no existe",
+    description: "Otra persona la quitó. Cierra este formulario para ver la lista actual.",
+  },
+  "Product not found": {
+    title: "El producto ya no existe",
+    description: "Otra persona lo quitó. Cierra este formulario para ver la lista actual.",
+  },
+  "menu items are not sold in the store": {
+    title: "Producto del menú",
+    description: "Los productos del menú no se venden en la tienda.",
+  },
+  "Unique constraint violation on a field": {
+    title: "Dato en uso",
+    description: "Ya existe otro registro con ese nombre o código.",
+  },
   "product has store variants": {
     title: "El producto está en la tienda",
     description: "Quita sus presentaciones en Tienda antes de convertirlo en un producto del menú.",
@@ -99,7 +115,7 @@ const knownMessages: Record<string, HumanizedError> = {
   },
   "User not found": {
     title: "Usuario no encontrado",
-    description: "No existe ningun usuario con ese identificador en la plataforma.",
+    description: "No existe ningún usuario con ese identificador en la plataforma.",
   },
 };
 
@@ -113,7 +129,7 @@ export function parseApiError(error: unknown): HumanizedError {
 
   if (error instanceof Error && error.message) {
     return {
-      title: "No se pudo completar la accion",
+      title: "No se pudo completar la acción",
       description: error.message,
     };
   }
@@ -152,7 +168,7 @@ export function parseApiError(error: unknown): HumanizedError {
             ? "No autorizado"
             : apiError.statusCode === 403
               ? "Sin permiso"
-              : "No se pudo completar la accion",
+              : "No se pudo completar la acción",
         description: fieldErrorText ?? message,
       };
     }

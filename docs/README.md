@@ -11,7 +11,7 @@
 | Carpeta | Se sube a Git | Uso |
 |---------|---------------|-----|
 | `docs/plans/` | Sí | Planes de implementación y contratos de cambio |
-| `docs/bitacora/` | Sí | Una nota por tarea: qué se hizo, decisiones y validación |
+| `docs/bitacora/` | Sí | Una nota por tarea: qué cambió, decisiones y pendientes |
 
 Los planes se nombran `YYYY-MM-DD-<tema>.md`. Llevan versión y changelog.
 

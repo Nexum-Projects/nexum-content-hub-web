@@ -65,7 +65,7 @@ export function BannersReorderClient({ items, projectId }: { items: Banner[]; pr
                 Banner
               </Badge>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">Posicion actual: {position}</p>
+            <p className="mt-1 text-xs text-muted-foreground">Posición actual: {position}</p>
           </div>
         </div>
       )}

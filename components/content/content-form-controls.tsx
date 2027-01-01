@@ -37,42 +37,6 @@ export function FieldError({ message }: { message?: string }) {
   return <p className="text-sm text-destructive">{message}</p>;
 }
 
-export function sanitizeHtml(html?: string) {
-  if (!html?.trim()) {
-    return "";
-  }
-
-  if (typeof window === "undefined") {
-    return html.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "");
-  }
-
-  const allowedTags = new Set(["A", "B", "BLOCKQUOTE", "BR", "EM", "H1", "H2", "I", "LI", "OL", "P", "STRONG", "U", "UL"]);
-  const allowedAttributes = new Set(["href", "target", "rel", "style"]);
-  const doc = new DOMParser().parseFromString(html, "text/html");
-
-  doc.body.querySelectorAll("*").forEach((node) => {
-    if (!allowedTags.has(node.tagName)) {
-      node.replaceWith(...Array.from(node.childNodes));
-      return;
-    }
-
-    Array.from(node.attributes).forEach((attr) => {
-      const isSafeHref = attr.name !== "href" || /^(https?:|mailto:|tel:|\/|#)/i.test(attr.value);
-      const isSafeStyle = attr.name !== "style" || /^text-align:\s*(left|center|right);?$/i.test(attr.value);
-
-      if (!allowedAttributes.has(attr.name) || !isSafeHref || !isSafeStyle) {
-        node.removeAttribute(attr.name);
-      }
-    });
-
-    if (node.tagName === "A") {
-      node.setAttribute("rel", "noopener noreferrer");
-    }
-  });
-
-  return doc.body.innerHTML;
-}
-
 function fileSize(size: number) {
   return `${(size / 1024 / 1024).toFixed(2)} MB`;
 }
@@ -405,12 +369,12 @@ export function ContentImageUpload({
                     {file ? (
                       maxBytes && file.size > maxBytes * 0.85 ? (
                         <span className="text-amber-600 dark:text-amber-400">
-                          {fileSize(file.size)} · limite {maxBytesLabel ?? formatBytes(maxBytes)}
+                          {fileSize(file.size)} · límite {maxBytesLabel ?? formatBytes(maxBytes)}
                         </span>
                       ) : (
                         <>
                           {fileSize(file.size)}
-                          {maxBytes ? ` · limite ${maxBytesLabel ?? formatBytes(maxBytes)}` : null}
+                          {maxBytes ? ` · límite ${maxBytesLabel ?? formatBytes(maxBytes)}` : null}
                         </>
                       )
                     ) : (

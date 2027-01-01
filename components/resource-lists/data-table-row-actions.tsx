@@ -57,7 +57,7 @@ export function DataTableRowActions({ children }: PropsWithChildren) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button className="h-8 w-8" size="icon" type="button" variant="ghost">
-          <span className="sr-only">Abrir menu</span>
+          <span className="sr-only">Abrir menú</span>
           <MoreVertical className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>

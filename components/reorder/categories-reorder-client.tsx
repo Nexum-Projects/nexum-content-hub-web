@@ -40,7 +40,7 @@ export function CategoriesReorderClient({ items, projectId }: { items: ProductCa
 
   return (
     <ReorderableList
-      emptyMessage="No hay categorias para ordenar."
+      emptyMessage="No hay categorías para ordenar."
       getId={(item) => item.id}
       isSaving={isSaving}
       items={items}
@@ -55,7 +55,7 @@ export function CategoriesReorderClient({ items, projectId }: { items: ProductCa
               {humanizeMenuProductType(item.catalogKind)}
             </Badge>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">Posicion actual: {position}</p>
+          <p className="mt-1 text-xs text-muted-foreground">Posición actual: {position}</p>
         </div>
       )}
       saveLabel="Guardar orden"

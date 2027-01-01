@@ -40,7 +40,7 @@ export default async function MediaOrderPage({ params }: { params: Promise<{ pro
       <Card>
         <CardHeader>
           <CardTitle>Lista ordenable</CardTitle>
-          <CardDescription>Arrastra las tarjetas y guarda cuando el orden este listo.</CardDescription>
+          <CardDescription>Arrastra las tarjetas y guarda cuando el orden esté listo.</CardDescription>
         </CardHeader>
         <CardContent>
           {error ? (

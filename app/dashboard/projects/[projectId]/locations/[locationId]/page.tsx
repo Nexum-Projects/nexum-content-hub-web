@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTimeGuatemala } from "@/lib/datetime-guatemala";
-import { sanitizeHtmlForDisplay } from "@/utils/helpers/sanitize-html-display";
+import { SafeHtml } from "@/components/content/safe-html";
 
 function googleMapsHref(latitude: number, longitude: number) {
   return `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
@@ -30,7 +30,6 @@ export default async function LocationDetailPage({
   const latitude = Number(location.latitude);
   const longitude = Number(location.longitude);
   const mapHref = googleMapsHref(latitude, longitude);
-  const descriptionHtml = sanitizeHtmlForDisplay(location.description);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -62,7 +61,7 @@ export default async function LocationDetailPage({
           <div>
             <h1 className="text-2xl font-semibold leading-7">{location.title}</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Direccion completa, coordenadas, imagen y visibilidad de la ubicacion.
+              Dirección completa, coordenadas, imagen y visibilidad de la ubicación.
             </p>
           </div>
         </div>
@@ -72,36 +71,29 @@ export default async function LocationDetailPage({
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Informacion principal</CardTitle>
-              <CardDescription>Datos visibles de la ubicacion dentro del proyecto.</CardDescription>
+              <CardTitle>Información principal</CardTitle>
+              <CardDescription>Datos visibles de la ubicación dentro del proyecto.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Titulo</p>
+                <p className="text-sm font-medium text-muted-foreground">Título</p>
                 <p className="mt-1 font-semibold">{location.title}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Descripcion</p>
-                {descriptionHtml ? (
-                  <div
-                    className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-                    dangerouslySetInnerHTML={{ __html: descriptionHtml }}
-                  />
-                ) : (
-                  <p className="mt-2 text-sm text-muted-foreground">Sin descripcion.</p>
-                )}
+                <p className="text-sm font-medium text-muted-foreground">Descripción</p>
+                <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Sin descripción." html={location.description} />
               </div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Direccion y coordenadas</CardTitle>
-              <CardDescription>Informacion guardada desde el selector de mapa.</CardDescription>
+              <CardTitle>Dirección y coordenadas</CardTitle>
+              <CardDescription>Información guardada desde el selector de mapa.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
-                <p className="text-sm font-medium text-muted-foreground">Direccion completa</p>
+                <p className="text-sm font-medium text-muted-foreground">Dirección completa</p>
                 <p className="mt-1 text-sm">{location.fullAddress}</p>
               </div>
               <div>
@@ -126,7 +118,7 @@ export default async function LocationDetailPage({
           <Card>
             <CardHeader>
               <CardTitle>Imagen</CardTitle>
-              <CardDescription>Imagen opcional asociada a la ubicacion.</CardDescription>
+              <CardDescription>Imagen opcional asociada a la ubicación.</CardDescription>
             </CardHeader>
             <CardContent>
               {location.imageUrl ? (
@@ -149,8 +141,8 @@ export default async function LocationDetailPage({
 
           <Card>
             <CardHeader>
-              <CardTitle>Publicacion</CardTitle>
-              <CardDescription>Estado, orden y auditoria basica.</CardDescription>
+              <CardTitle>Publicación</CardTitle>
+              <CardDescription>Estado, orden y auditoría básica.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -162,11 +154,11 @@ export default async function LocationDetailPage({
                 <p className="mt-1 tabular-nums text-sm">{location.sortOrder ?? "—"}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Fecha de creacion</p>
+                <p className="text-sm font-medium text-muted-foreground">Fecha de creación</p>
                 <p className="mt-1 tabular-nums text-sm">{formatDateTimeGuatemala(location.createdAt)}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Ultima actualizacion</p>
+                <p className="text-sm font-medium text-muted-foreground">Última actualización</p>
                 <p className="mt-1 tabular-nums text-sm">{formatDateTimeGuatemala(location.updatedAt)}</p>
               </div>
             </CardContent>
@@ -190,7 +182,7 @@ export default async function LocationDetailPage({
                 <Badge variant={location.isPublished ? "success" : "warning"}>{location.isPublished ? "Publicado" : "Borrador"}</Badge>
                 <Badge variant="secondary">
                   <MapPin className="h-3 w-3" />
-                  Ubicacion
+                  Ubicación
                 </Badge>
               </div>
               <div>

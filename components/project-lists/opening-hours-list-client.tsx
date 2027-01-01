@@ -162,7 +162,7 @@ export function OpeningHoursListClient({
             <ResourceFiltersSheet activeFiltersCount={activeFiltersCount} onClear={() => pushParams({ pub: null, day: null, page: "1" })}>
               <div className="space-y-4">
                 <div className="space-y-1">
-                  <p className="text-xs font-medium text-muted-foreground">Dia</p>
+                  <p className="text-xs font-medium text-muted-foreground">Día</p>
                   <Select disabled={isPending} onValueChange={(value) => pushParams({ day: value === "all" ? null : value, page: "1" })} value={day}>
                     <SelectTrigger className="h-9 rounded-lg text-sm"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -172,7 +172,7 @@ export function OpeningHoursListClient({
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-xs font-medium text-muted-foreground">Publicacion</p>
+                  <p className="text-xs font-medium text-muted-foreground">Publicación</p>
                   <Select disabled={isPending} onValueChange={(value) => pushParams({ pub: value === "all" ? null : value, page: "1" })} value={pub}>
                     <SelectTrigger className="h-9 rounded-lg text-sm"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -198,7 +198,7 @@ export function OpeningHoursListClient({
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead><SortHeaderButton currentOrder={currentOrder} currentOrderBy={safeOrderBy} field="day" label="Dia" onSort={(field) => pushParams({ orderBy: field, order: safeOrderBy === field && currentOrder === "ASC" ? "DESC" : "ASC" })} /></TableHead>
+              <TableHead><SortHeaderButton currentOrder={currentOrder} currentOrderBy={safeOrderBy} field="day" label="Día" onSort={(field) => pushParams({ orderBy: field, order: safeOrderBy === field && currentOrder === "ASC" ? "DESC" : "ASC" })} /></TableHead>
               <TableHead><SortHeaderButton currentOrder={currentOrder} currentOrderBy={safeOrderBy} field="startTime" label="Inicio" onSort={(field) => pushParams({ orderBy: field, order: safeOrderBy === field && currentOrder === "ASC" ? "DESC" : "ASC" })} /></TableHead>
               <TableHead><SortHeaderButton currentOrder={currentOrder} currentOrderBy={safeOrderBy} field="endTime" label="Fin" onSort={(field) => pushParams({ orderBy: field, order: safeOrderBy === field && currentOrder === "ASC" ? "DESC" : "ASC" })} /></TableHead>
               <TableHead>Publicado</TableHead>
@@ -257,11 +257,11 @@ export function OpeningHoursListClient({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{editing ? "Editar horario" : "Nuevo horario"}</DialogTitle>
-            <DialogDescription>Define el dia y rango de atencion que se mostrara en la landing page.</DialogDescription>
+            <DialogDescription>Define el día y rango de atención que se mostrará en la landing page.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Dia</Label>
+              <Label>Día</Label>
               <Select onValueChange={(value) => setForm((current) => ({ ...current, day: value as OpeningHour["day"] }))} value={form.day}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>

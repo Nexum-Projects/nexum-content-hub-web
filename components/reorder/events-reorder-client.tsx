@@ -62,7 +62,7 @@ export function EventsReorderClient({ items, projectId }: { items: EventItem[]; 
               <Badge variant={item.isPublished ? "success" : "warning"}>{item.isPublished ? "Publicado" : "Borrador"}</Badge>
               <Badge variant="secondary"><Calendar className="h-3 w-3" />Evento</Badge>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">Posicion actual: {position}</p>
+            <p className="mt-1 text-xs text-muted-foreground">Posición actual: {position}</p>
           </div>
         </div>
       )}

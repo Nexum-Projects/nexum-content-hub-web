@@ -30,8 +30,8 @@ export default async function OpeningHoursPage({
       <Card className="rounded-xl border bg-card shadow-sm">
         <CardContent className="p-6">
           <p className="text-sm text-muted-foreground">{projectName}</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">Horario de atencion</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Configura los dias y rangos visibles en la landing page.</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight">Horario de atención</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Configura los días y rangos visibles en la landing page.</p>
           <p className="mt-3 text-sm font-medium text-primary">{meta.totalObjects} resultados</p>
         </CardContent>
       </Card>
@@ -41,7 +41,7 @@ export default async function OpeningHoursPage({
           <Clock className="h-5 w-5 text-primary" />
           <div>
             <h2 className="text-lg font-semibold">Horarios</h2>
-            <p className="text-sm text-muted-foreground">Filtros, paginacion y acciones por registro.</p>
+            <p className="text-sm text-muted-foreground">Filtros, paginación y acciones por registro.</p>
           </div>
         </div>
         <OpeningHoursListClient

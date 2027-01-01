@@ -63,20 +63,21 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { humanizeBannerButtonVariant } from "@/utils/helpers/humanize-enum";
+import { SafeHtml } from "@/components/content/safe-html";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const buttonSchema = z.object({
-  label: z.string().min(1, "El texto del boton es requerido"),
-  url: z.string().min(1, "La URL del boton es requerida"),
+  label: z.string().min(1, "El texto del botón es requerido"),
+  url: z.string().min(1, "La URL del botón es requerida"),
   variant: z.enum(["PRIMARY", "SECONDARY"]),
   target: z.enum(["_self", "_blank"]),
   sortOrder: z.number().min(0, "El orden debe ser 0 o mayor"),
 });
 
 const bannerSchema = z.object({
-  title: z.string().min(1, "El titulo es requerido").max(100, "Maximo 100 caracteres"),
+  title: z.string().min(1, "El título es requerido").max(100, "Máximo 100 caracteres"),
   description: z.string().optional(),
   imageFile: z
     .custom<File>((file) => file instanceof File, "Selecciona una imagen")
@@ -91,42 +92,6 @@ type BannerButtonFormValues = z.infer<typeof buttonSchema>;
 
 function fileSize(size: number) {
   return `${(size / 1024 / 1024).toFixed(2)} MB`;
-}
-
-function sanitizeHtml(html?: string) {
-  if (!html?.trim()) {
-    return "";
-  }
-
-  if (typeof window === "undefined") {
-    return html.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "");
-  }
-
-  const allowedTags = new Set(["A", "B", "BLOCKQUOTE", "BR", "EM", "H1", "H2", "I", "LI", "OL", "P", "STRONG", "U", "UL"]);
-  const allowedAttributes = new Set(["href", "target", "rel", "style"]);
-  const doc = new DOMParser().parseFromString(html, "text/html");
-
-  doc.body.querySelectorAll("*").forEach((node) => {
-    if (!allowedTags.has(node.tagName)) {
-      node.replaceWith(...Array.from(node.childNodes));
-      return;
-    }
-
-    Array.from(node.attributes).forEach((attr) => {
-      const isSafeHref = attr.name !== "href" || /^(https?:|mailto:|tel:|\/|#)/i.test(attr.value);
-      const isSafeStyle = attr.name !== "style" || /^text-align:\s*(left|center|right);?$/i.test(attr.value);
-
-      if (!allowedAttributes.has(attr.name) || !isSafeHref || !isSafeStyle) {
-        node.removeAttribute(attr.name);
-      }
-    });
-
-    if (node.tagName === "A") {
-      node.setAttribute("rel", "noopener noreferrer");
-    }
-  });
-
-  return doc.body.innerHTML;
 }
 
 function FieldError({ message }: { message?: string }) {
@@ -481,7 +446,7 @@ function SortableButtonCard({
       style={style}
     >
       <Button
-        aria-label="Eliminar boton"
+        aria-label="Eliminar botón"
         className="absolute right-2 top-2 z-10 text-destructive hover:bg-destructive/10 hover:text-destructive"
         onClick={onRemove}
         size="icon"
@@ -493,7 +458,7 @@ function SortableButtonCard({
       <CardHeader className="flex-row items-start gap-3 space-y-0 p-4 pr-12">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <button
-            aria-label="Arrastrar boton"
+            aria-label="Arrastrar botón"
             className="mt-0.5 shrink-0 cursor-grab rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground active:cursor-grabbing"
             type="button"
             {...attributes}
@@ -504,7 +469,7 @@ function SortableButtonCard({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle className="truncate text-sm">
-                {button?.label?.trim() || "Boton sin titulo"}
+                {button?.label?.trim() || "Botón sin título"}
               </CardTitle>
               <Badge variant={button?.variant === "SECONDARY" ? "secondary" : "default"}>
                 {humanizeBannerButtonVariant(button?.variant)}
@@ -521,7 +486,7 @@ function SortableButtonCard({
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <label className="text-sm font-medium">Texto</label>
-            <Input placeholder="Ej. Ver menu" {...register(`buttons.${index}.label`)} />
+            <Input placeholder="Ej. Ver menú" {...register(`buttons.${index}.label`)} />
             <FieldError message={errors.buttons?.[index]?.label?.message} />
           </div>
           <div className="space-y-2">
@@ -541,8 +506,8 @@ function SortableButtonCard({
           <div className="space-y-2">
             <label className="text-sm font-medium">Abrir en</label>
             <Select {...register(`buttons.${index}.target`)}>
-              <option value="_self">Misma pestana</option>
-              <option value="_blank">Nueva pestana</option>
+              <option value="_self">Misma pestaña</option>
+              <option value="_blank">Nueva pestaña</option>
             </Select>
           </div>
         </div>
@@ -584,8 +549,7 @@ export function BannerForm({ projectId }: { projectId: string }) {
   );
 
   const values = useWatch({ control });
-  const previewTitle = values.title?.trim() || "Titulo del banner";
-  const previewDescription = sanitizeHtml(values.description) || "<p>Descripcion del banner aqui</p>";
+  const previewTitle = values.title?.trim() || "Título del banner";
   const previewButtons = values.buttons ?? [];
   const imageFile = values.imageFile;
   const bannerStatus = values.isPublished ? "Publicado" : "Borrador";
@@ -682,7 +646,7 @@ export function BannerForm({ projectId }: { projectId: string }) {
           <div>
             <h1 className="text-2xl font-semibold leading-7">Nuevo banner</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Configura el contenido principal que se mostrara en el carrusel de la landing page.
+              Configura el contenido principal que se mostrará en el carrusel de la landing page.
             </p>
           </div>
         </div>
@@ -692,15 +656,15 @@ export function BannerForm({ projectId }: { projectId: string }) {
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Informacion principal</CardTitle>
-              <CardDescription>Define el contenido que aparecera en el banner.</CardDescription>
+              <CardTitle>Información principal</CardTitle>
+              <CardDescription>Define el contenido que aparecerá en el banner.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
               <div className="space-y-2">
                 <label className="text-sm font-medium" htmlFor="title">
-                  Titulo <span className="text-destructive">*</span>
+                  Título <span className="text-destructive">*</span>
                 </label>
-                <Input id="title" placeholder="Ej. Disfruta nuestros cafes de especialidad" {...register("title")} />
+                <Input id="title" placeholder="Ej. Disfruta nuestros cafés de especialidad" {...register("title")} />
                 <div className="flex justify-between gap-3 text-xs">
                   <FieldError message={errors.title?.message} />
                   <span className="ml-auto text-muted-foreground">{values.title?.length ?? 0} / 100</span>
@@ -712,7 +676,7 @@ export function BannerForm({ projectId }: { projectId: string }) {
                 name="description"
                 render={({ field }) => (
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Descripcion</label>
+                    <label className="text-sm font-medium">Descripción</label>
                     <RichTextEditor error={errors.description?.message} onChange={field.onChange} value={field.value} />
                   </div>
                 )}
@@ -746,12 +710,12 @@ export function BannerForm({ projectId }: { projectId: string }) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Publicacion</CardTitle>
+              <CardTitle>Publicación</CardTitle>
               <CardDescription>Controla la visibilidad del banner. El orden se cambia desde ordenar banners.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-                Los nuevos banners se agregan automaticamente al final de la lista.
+                Los nuevos banners se agregan automáticamente al final de la lista.
               </p>
               <Controller
                 control={control}
@@ -760,7 +724,7 @@ export function BannerForm({ projectId }: { projectId: string }) {
                   <div className="flex items-start justify-between gap-4 rounded-xl border p-4">
                     <div>
                       <p className="text-sm font-medium">Publicado</p>
-                      <p className="mt-1 text-xs text-muted-foreground">El banner sera visible en la landing page.</p>
+                      <p className="mt-1 text-xs text-muted-foreground">El banner será visible en la landing page.</p>
                     </div>
                     <Switch checked={field.value} onClick={() => field.onChange(!field.value)} />
                   </div>
@@ -773,7 +737,7 @@ export function BannerForm({ projectId }: { projectId: string }) {
             <CardHeader className="flex-row items-start justify-between gap-4 space-y-0">
               <div>
                 <CardTitle>Botones del banner</CardTitle>
-                <CardDescription>Agrega llamadas a la accion y ordenalas como quieras.</CardDescription>
+                <CardDescription>Agrega llamadas a la acción y ordénalas como quieras.</CardDescription>
               </div>
               <Button
                 onClick={() => append({ label: "", url: "", variant: "PRIMARY", target: "_self", sortOrder: fields.length })}
@@ -781,14 +745,14 @@ export function BannerForm({ projectId }: { projectId: string }) {
                 variant="outline"
               >
                 <Plus className="h-4 w-4" />
-                Agregar boton
+                Agregar botón
               </Button>
             </CardHeader>
             <CardContent className="space-y-3">
               {fields.length > 2 && (
                 <Alert className="border-warning/30 bg-warning/10">
                   <AlertTitle>Muchos botones</AlertTitle>
-                  <AlertDescription>Recomendamos usar maximo 2 botones para mantener el banner claro.</AlertDescription>
+                  <AlertDescription>Recomendamos usar máximo 2 botones para mantener el banner claro.</AlertDescription>
                 </Alert>
               )}
 
@@ -834,7 +798,7 @@ export function BannerForm({ projectId }: { projectId: string }) {
           <Card>
             <CardHeader>
               <CardTitle>Vista previa</CardTitle>
-              <CardDescription>Asi se vera tu banner en la landing page.</CardDescription>
+              <CardDescription>Así se verá tu banner en la landing page.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="relative min-h-[420px] overflow-hidden rounded-xl border bg-slate-950 text-white">
@@ -851,21 +815,18 @@ export function BannerForm({ projectId }: { projectId: string }) {
                 )}
                 <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/45 to-transparent" />
                 <div className="relative flex min-h-[420px] max-w-md flex-col justify-center p-8">
-                  <Badge className="mb-4 w-fit bg-primary/80 text-white">Titulo del banner</Badge>
+                  <Badge className="mb-4 w-fit bg-primary/80 text-white">Título del banner</Badge>
                   <h2 className="text-3xl font-semibold leading-tight">{previewTitle}</h2>
-                  <div
-                    className="mt-3 text-sm leading-6 text-white/85 [&_a]:underline [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:text-xl [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-                    dangerouslySetInnerHTML={{ __html: previewDescription }}
-                  />
+                  <SafeHtml className="mt-3 text-sm leading-6 text-white/85 [&_a]:underline [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:text-xl [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Descripción del banner aquí" html={values.description} />
                   <div className="mt-6 flex flex-wrap gap-2">
                     {previewButtons.length ? (
                       previewButtons.map((button, index) => (
                         <Button key={`${button?.label ?? "button"}-${index}`} type="button" variant={button?.variant === "SECONDARY" ? "secondary" : "default"}>
-                          {button?.label?.trim() || "Texto del boton"}
+                          {button?.label?.trim() || "Texto del botón"}
                         </Button>
                       ))
                     ) : (
-                      <Button type="button">Texto del boton</Button>
+                      <Button type="button">Texto del botón</Button>
                     )}
                   </div>
                 </div>
@@ -877,14 +838,14 @@ export function BannerForm({ projectId }: { projectId: string }) {
                 </AlertTitle>
                 <AlertDescription>
                   {values.isPublished
-                    ? "Este banner sera visible en la landing page."
-                    : "Este banner no estara publicado hasta que lo actives."}
+                    ? "Este banner será visible en la landing page."
+                    : "Este banner no estará publicado hasta que lo actives."}
                 </AlertDescription>
               </Alert>
 
               <Alert className="border-primary/20 bg-primary/5">
                 <AlertTitle className="text-primary">Consejo</AlertTitle>
-                <AlertDescription>Usa imagenes de alta calidad y textos cortos para obtener mejores resultados.</AlertDescription>
+                <AlertDescription>Usa imágenes de alta calidad y textos cortos para obtener mejores resultados.</AlertDescription>
               </Alert>
             </CardContent>
           </Card>

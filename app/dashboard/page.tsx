@@ -19,7 +19,7 @@ export default async function DashboardPage() {
       {result.status === "error" && (
         <Card className="border-warning/40 bg-warning/10">
           <CardContent className="p-4 text-sm text-warning">
-            {result.errors[0]?.title}: {result.errors[0]?.message}. Se muestra una vista previa local mientras el backend esta disponible.
+            {result.errors[0]?.title}: {result.errors[0]?.message}. Se muestra una vista previa local mientras el backend está disponible.
           </CardContent>
         </Card>
       )}

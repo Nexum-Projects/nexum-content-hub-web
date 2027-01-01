@@ -10,8 +10,8 @@ import { parseApiError } from "@/utils/helpers/parse-api-error";
 
 const RegisterSchema = z.object({
   name: usernameSchema,
-  email: z.string().email("Ingresa un correo valido"),
-  password: z.string().min(6, "Minimo 6 caracteres"),
+  email: z.string().email("Ingresa un correo válido"),
+  password: z.string().min(6, "Mínimo 6 caracteres"),
 });
 
 type RegisterInput = z.infer<typeof RegisterSchema>;

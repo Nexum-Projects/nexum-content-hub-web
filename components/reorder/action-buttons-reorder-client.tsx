@@ -34,7 +34,7 @@ export function ActionButtonsReorderClient({ items, projectId }: { items: Action
     }
 
     toast.success("Orden guardado", {
-      description: "Los botones de accion se actualizaron correctamente.",
+      description: "Los botones de acción se actualizaron correctamente.",
     });
     router.push(`/dashboard/projects/${projectId}/action-buttons`);
     return true;
@@ -56,7 +56,7 @@ export function ActionButtonsReorderClient({ items, projectId }: { items: Action
             <div className="flex flex-wrap items-center gap-2">
               <p className="truncate text-sm font-medium">{humanizeActionButtonType(item.type)}</p>
               <Badge variant={item.isPublished ? "success" : "warning"}>{item.isPublished ? "Publicado" : "Borrador"}</Badge>
-              <Badge variant="secondary">Posicion {position}</Badge>
+              <Badge variant="secondary">Posición {position}</Badge>
             </div>
             <p className="mt-1 truncate text-xs text-muted-foreground">{item.value}</p>
           </div>

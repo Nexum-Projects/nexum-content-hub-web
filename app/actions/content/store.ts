@@ -44,9 +44,14 @@ async function request<T>(call: () => Promise<{ data: { data: T } }>): ActionRes
   }
 }
 
+/** Respuestas que indican que la página quedó desactualizada. Con el API caído no se revalida: se perdería el formulario. */
+const STALE_PAGE_STATUS = new Set([400, 404, 409]);
+
 async function mutate<T>(projectId: string, call: () => Promise<{ data: { data: T } }>): ActionResponse<T> {
   const result = await request(call);
-  revalidatePath(`/dashboard/projects/${projectId}/store`);
+  if (result.status === "success" || STALE_PAGE_STATUS.has(result.errors[0]?.statusCode ?? 0)) {
+    revalidatePath(`/dashboard/projects/${projectId}/store`);
+  }
   return result;
 }
 

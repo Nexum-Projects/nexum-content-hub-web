@@ -52,6 +52,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
+import { SafeHtml } from "@/components/content/safe-html";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -78,7 +79,7 @@ const optionalMeasurementValue = z
 
 const productSchema = z
   .object({
-    name: z.string().min(1, "El nombre es requerido").max(160, "Maximo 160 caracteres"),
+    name: z.string().min(1, "El nombre es requerido").max(160, "Máximo 160 caracteres"),
     description: z.string().optional(),
     imageFile: z
       .instanceof(File)
@@ -100,7 +101,7 @@ const productSchema = z
       if (typeof data.price !== "number" || !Number.isFinite(data.price)) {
         ctx.addIssue({
           code: "custom",
-          message: "Ingresa el precio o desactiva la opcion.",
+          message: "Ingresa el precio o desactiva la opción.",
           path: ["price"],
         });
       }
@@ -108,7 +109,7 @@ const productSchema = z
     if (typeNeedsCategory(data.type) && !data.categoryId) {
       ctx.addIssue({
         code: "custom",
-        message: "Selecciona la categoria.",
+        message: "Selecciona la categoría.",
         path: ["categoryId"],
       });
     }
@@ -116,7 +117,7 @@ const productSchema = z
       if (typeof data.measurementValue !== "number" || !Number.isFinite(data.measurementValue)) {
         ctx.addIssue({
           code: "custom",
-          message: "Ingresa la cantidad o desactiva la opcion.",
+          message: "Ingresa la cantidad o desactiva la opción.",
           path: ["measurementValue"],
         });
       }
@@ -163,42 +164,6 @@ function formatPrice(value?: number) {
   }
 
   return `Q${value.toFixed(2)}`;
-}
-
-function sanitizeHtml(html?: string) {
-  if (!html?.trim()) {
-    return "";
-  }
-
-  if (typeof window === "undefined") {
-    return html.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "");
-  }
-
-  const allowedTags = new Set(["A", "B", "BLOCKQUOTE", "BR", "EM", "H1", "H2", "I", "LI", "OL", "P", "STRONG", "U", "UL"]);
-  const allowedAttributes = new Set(["href", "target", "rel", "style"]);
-  const doc = new DOMParser().parseFromString(html, "text/html");
-
-  doc.body.querySelectorAll("*").forEach((node) => {
-    if (!allowedTags.has(node.tagName)) {
-      node.replaceWith(...Array.from(node.childNodes));
-      return;
-    }
-
-    Array.from(node.attributes).forEach((attr) => {
-      const isSafeHref = attr.name !== "href" || /^(https?:|mailto:|tel:|\/|#)/i.test(attr.value);
-      const isSafeStyle = attr.name !== "style" || /^text-align:\s*(left|center|right);?$/i.test(attr.value);
-
-      if (!allowedAttributes.has(attr.name) || !isSafeHref || !isSafeStyle) {
-        node.removeAttribute(attr.name);
-      }
-    });
-
-    if (node.tagName === "A") {
-      node.setAttribute("rel", "noopener noreferrer");
-    }
-  });
-
-  return doc.body.innerHTML;
 }
 
 function ToolbarButton({
@@ -537,7 +502,6 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
 
   const values = useWatch({ control });
   const previewName = values.name?.trim() || "Nombre del producto";
-  const previewDescription = sanitizeHtml(values.description) || "<p>Descripcion breve del producto.</p>";
   const productStatus = values.isPublished ? "Publicado" : "Borrador";
   const productType = humanizeMenuProductType(values.type);
   const categoryOptions = categories.filter((item) => item.catalogKind === values.type);
@@ -633,7 +597,7 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-sm">
             <Link className="font-medium text-primary hover:underline" href={`/dashboard/projects/${projectId}/products`}>
-              Menu / Productos
+              Menú / Productos
             </Link>
             <span className="text-muted-foreground">/</span>
             <span className="text-muted-foreground">Nuevo producto</span>
@@ -641,7 +605,7 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
           <div>
             <h1 className="text-2xl font-semibold leading-7">Nuevo producto</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Agrega un producto al menu de la landing page con precio, descripcion y estado de publicacion. La imagen es opcional.
+              Agrega un producto al menú de la landing page con precio, descripción y estado de publicación. La imagen es opcional.
             </p>
           </div>
         </div>
@@ -651,8 +615,8 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Informacion principal</CardTitle>
-              <CardDescription>Define el nombre, tipo y descripcion que vera el visitante.</CardDescription>
+              <CardTitle>Información principal</CardTitle>
+              <CardDescription>Define el nombre, tipo y descripción que verá el visitante.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
               <div className="space-y-2">
@@ -679,7 +643,7 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
               {showCategoryField ? (
                 <div className="max-w-xs space-y-2">
                   <label className="text-sm font-medium" htmlFor="categoryId">
-                    Categoria
+                    Categoría
                     {typeNeedsCategory(values.type) ? (
                       <>
                         {" "}
@@ -689,7 +653,7 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
                   </label>
                   {typeNeedsCategory(values.type) && categoryOptions.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                      No hay categorias de este catalogo.{" "}
+                      No hay categorías de este catálogo.{" "}
                       <Link className="font-medium text-primary hover:underline" href={`/dashboard/projects/${projectId}/categories/new`}>
                         Crear una
                       </Link>
@@ -698,7 +662,7 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
                   ) : (
                     <Select id="categoryId" {...register("categoryId")}>
                       <option value="">
-                        {typeNeedsCategory(values.type) ? "Selecciona una categoria" : "Sin categoria"}
+                        {typeNeedsCategory(values.type) ? "Selecciona una categoría" : "Sin categoría"}
                       </option>
                       {categoryOptions.map((category) => (
                         <option key={category.id} value={category.id}>
@@ -720,7 +684,7 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
                       <div>
                         <p className="text-sm font-medium">Definir medida o cantidad</p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Usalo para bolsas de cafe, unidades o presentaciones con medida.
+                          Úsalo para bolsas de café, unidades o presentaciones con medida.
                         </p>
                       </div>
                       <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
@@ -775,7 +739,7 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
                       <div>
                         <p className="text-sm font-medium">Definir precio</p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Activa esta opcion solo si quieres guardar un precio para el producto.
+                          Activa esta opción solo si quieres guardar un precio para el producto.
                         </p>
                       </div>
                       <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
@@ -811,7 +775,7 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
                 name="description"
                 render={({ field }) => (
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Descripcion</label>
+                    <label className="text-sm font-medium">Descripción</label>
                     <RichTextEditor error={errors.description?.message} onChange={field.onChange} value={field.value} />
                     <p className="text-xs text-muted-foreground">El contenido se guarda como HTML para mantener el formato en la landing page.</p>
                   </div>
@@ -845,12 +809,12 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
 
           <Card>
             <CardHeader>
-              <CardTitle>Publicacion</CardTitle>
+              <CardTitle>Publicación</CardTitle>
               <CardDescription>Controla la visibilidad del producto.</CardDescription>
             </CardHeader>
             <CardContent className="flex w-full flex-col gap-4">
               <p className="rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-                Los nuevos elementos se agregan automaticamente al final de la lista.
+                Los nuevos elementos se agregan automáticamente al final de la lista.
               </p>
 
               <Controller
@@ -874,7 +838,7 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
                   <div className="flex w-full items-start justify-between gap-4 rounded-xl border p-4">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium">Destacado</p>
-                      <p className="mt-1 text-xs text-muted-foreground">Resalta el producto en la vista publica.</p>
+                      <p className="mt-1 text-xs text-muted-foreground">Resalta el producto en la vista pública.</p>
                     </div>
                     <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
                   </div>
@@ -891,7 +855,7 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
           <Card>
             <CardHeader>
               <CardTitle>Vista previa</CardTitle>
-              <CardDescription>Asi se vera el producto dentro del menu.</CardDescription>
+              <CardDescription>Así se verá el producto dentro del menú.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="overflow-hidden rounded-xl border bg-card">
@@ -922,10 +886,7 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
                   </div>
                   <div>
                     <h2 className="text-xl font-semibold">{previewName}</h2>
-                    <div
-                      className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-                      dangerouslySetInnerHTML={{ __html: previewDescription }}
-                    />
+                    <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Descripción breve del producto." html={values.description} />
                   </div>
                   <p
                     className={cn(

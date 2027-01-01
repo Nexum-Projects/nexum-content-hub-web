@@ -114,7 +114,7 @@ export function AwardsListClient({
         actionLabel="Crear primer logro"
         description="Destaca premios y reconocimientos de tu marca."
         icon={Trophy}
-        title="Aun no hay registros"
+        title="Aún no hay registros"
       />
     );
   }
@@ -137,7 +137,7 @@ export function AwardsListClient({
                 caretRef.current = e.currentTarget.selectionStart;
                 setSearchDraft(e.target.value);
               }}
-              placeholder="Buscar por titulo, fuente o descripcion…"
+              placeholder="Buscar por título, fuente o descripción…"
               ref={searchInputRef}
               value={searchDraft}
             />
@@ -145,7 +145,7 @@ export function AwardsListClient({
           <ResourceFiltersSheet activeFiltersCount={activeFiltersCount} onClear={clearFilters}>
             <div className="space-y-4">
               <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">Publicacion</p>
+                <p className="text-xs font-medium text-muted-foreground">Publicación</p>
                 <Select disabled={isPending} onValueChange={(v) => pushParams({ pub: v === "all" ? null : v })} value={pub}>
                   <SelectTrigger className="h-9 rounded-lg text-sm">
                     <SelectValue placeholder="Todos" />
@@ -199,7 +199,7 @@ export function AwardsListClient({
                       currentOrder={currentOrder}
                       currentOrderBy={safeOrderBy}
                       field="title"
-                      label="Titulo"
+                      label="Título"
                       onSort={handleSort}
                     />
                   </TableHead>

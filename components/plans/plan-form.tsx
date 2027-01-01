@@ -22,8 +22,8 @@ import { CMS_RESOURCES, CMS_RESOURCE_LABELS, type CmsResource } from "@/lib/cms-
 const LIST_HREF = "/dashboard/admin/plans";
 
 const planSchema = z.object({
-  name: z.string().trim().min(1, "El nombre es requerido").max(100, "Maximo 100 caracteres"),
-  description: z.string().max(500, "Maximo 500 caracteres").optional(),
+  name: z.string().trim().min(1, "El nombre es requerido").max(100, "Máximo 100 caracteres"),
+  description: z.string().max(500, "Máximo 500 caracteres").optional(),
   resources: z.array(z.enum(CMS_RESOURCES)),
 });
 
@@ -84,7 +84,7 @@ export function PlanForm({ plan, resources }: { plan?: Plan; resources: CmsResou
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
         <Card>
           <CardHeader>
-            <CardTitle>Informacion</CardTitle>
+            <CardTitle>Información</CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="space-y-2">
@@ -96,7 +96,7 @@ export function PlanForm({ plan, resources }: { plan?: Plan; resources: CmsResou
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium" htmlFor="description">
-                Descripcion
+                Descripción
               </label>
               <Textarea id="description" rows={3} {...register("description")} />
               <FieldError message={errors.description?.message} />

@@ -4,13 +4,12 @@ import { revalidatePath } from "next/cache";
 import { isAxiosError } from "axios";
 
 import baseAxios from "../baseAxios";
-import { Storage } from "../storage";
 import type { ActionResponse } from "../types";
 import type { ProjectLocation } from "./types";
+import { assertCanWrite, formFile, removeImageQuietly, withImageUpload } from "@/lib/storage/with-image-upload";
+import { MAX_SERVER_ACTION_IMAGE_BYTES } from "@/lib/upload-limits";
+import { assertRasterImage } from "@/utils/helpers/image-file";
 import { parseApiError } from "@/utils/helpers/parse-api-error";
-import { MAX_SERVER_ACTION_IMAGE_BYTES, MAX_SERVER_ACTION_IMAGE_LABEL } from "@/lib/upload-limits";
-
-const IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 function asString(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -99,46 +98,19 @@ function safeRevalidate(projectId: string, locationId?: string) {
   }
 }
 
-function validateLocationImage(file: File) {
-  const ext = file.name.split(".").pop()?.toLowerCase();
-  const allowedByExt = ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "webp";
-  const allowedByType = IMAGE_MIME_TYPES.has(file.type);
-
-  if (!allowedByExt && !allowedByType) {
-    throw new Error("La imagen debe ser JPG, PNG o WEBP.");
-  }
-  if (file.size > MAX_SERVER_ACTION_IMAGE_BYTES) {
-    throw new Error(`La imagen no debe superar ${MAX_SERVER_ACTION_IMAGE_LABEL} en produccion.`);
-  }
-}
-
-async function uploadLocationImage(projectId: string, formData: FormData) {
-  const file = formData.get("imageFile");
-  if (!(file instanceof File) || !file.name || file.size === 0) {
-    return undefined;
-  }
-
-  validateLocationImage(file);
-  const { path } = await Storage.upload({
-    file,
-    folder: "LOCATIONS",
-    name: asString(formData, "title") ?? file.name,
-    subFolder: projectId,
-  });
-  const { publicUrl } = await Storage.getPublicUrl(path);
-  return publicUrl;
-}
-
-async function removeStorageImage(publicUrl?: string | null) {
-  if (!publicUrl) {
-    return;
-  }
-
-  try {
-    await Storage.removeByPublicUrl(publicUrl);
-  } catch (error) {
-    console.warn("No se pudo eliminar la imagen de ubicacion en Supabase Storage.", error);
-  }
+function withLocationImage<T>(projectId: string, formData: FormData, save: (uploadedUrl: string | undefined) => Promise<T>) {
+  return withImageUpload(
+    {
+      file: formFile(formData, "imageFile"),
+      folder: "LOCATIONS",
+      owner: projectId,
+      name: asString(formData, "title"),
+      previousUrl: asString(formData, "previousImageUrl"),
+      authorize: () => assertCanWrite(projectId, "LOCATIONS"),
+      validate: (file) => assertRasterImage(file, MAX_SERVER_ACTION_IMAGE_BYTES),
+    },
+    save,
+  );
 }
 
 function buildPayload(formData: FormData, imageUrl: string | null | undefined) {
@@ -148,10 +120,10 @@ function buildPayload(formData: FormData, imageUrl: string | null | undefined) {
   const fullAddress = asString(formData, "fullAddress");
 
   if (!title) {
-    throw new Error("Ingresa el titulo de la ubicacion.");
+    throw new Error("Ingresa el título de la ubicación.");
   }
   if (latitude === undefined || longitude === undefined || !fullAddress) {
-    throw new Error("Selecciona una ubicacion valida en el mapa.");
+    throw new Error("Selecciona una ubicación válida en el mapa.");
   }
 
   return {
@@ -179,25 +151,18 @@ export async function createLocationFromForm(projectId: string, formData: FormDa
   console.info(LOG_PREFIX, "create:start", { projectId, ...summary });
 
   try {
-    let imageUrl: string | null = null;
-    try {
-      imageUrl = (await uploadLocationImage(projectId, formData)) ?? null;
-      console.info(LOG_PREFIX, "create:image", { projectId, uploaded: Boolean(imageUrl) });
-    } catch (error) {
-      return mutationError<ProjectLocation>(error, "create:image-upload", { projectId, ...summary });
-    }
-
-    const payload = buildPayload(formData, imageUrl);
-    console.info(LOG_PREFIX, "create:payload", {
-      projectId,
-      title: payload.title,
-      hasImage: Boolean(payload.imageUrl),
-      latitude: payload.latitude,
-      longitude: payload.longitude,
-      isPublished: payload.isPublished,
+    const response = await withLocationImage(projectId, formData, async (uploadedUrl) => {
+      const payload = buildPayload(formData, uploadedUrl ?? null);
+      console.info(LOG_PREFIX, "create:payload", {
+        projectId,
+        title: payload.title,
+        hasImage: Boolean(payload.imageUrl),
+        latitude: payload.latitude,
+        longitude: payload.longitude,
+        isPublished: payload.isPublished,
+      });
+      return baseAxios.post<{ data: ProjectLocation }>(`/admin/projects/${projectId}/locations`, payload);
     });
-
-    const response = await baseAxios.post<{ data: ProjectLocation }>(`/admin/projects/${projectId}/locations`, payload);
     const location = response.data?.data;
 
     if (!location?.id) {
@@ -210,8 +175,8 @@ export async function createLocationFromForm(projectId: string, formData: FormDa
         status: "error",
         errors: [
           {
-            title: "Respuesta invalida del API",
-            message: "El servidor no devolvio la ubicacion creada. Revisa los logs del backend.",
+            title: "Respuesta inválida del API",
+            message: "El servidor no devolvió la ubicación creada. Revisa los logs del backend.",
             statusCode: response.status,
           },
         ],
@@ -236,11 +201,13 @@ export async function updateLocationFromForm(
 
   try {
     const previousImageUrl = asString(formData, "previousImageUrl") ?? null;
-    const nextUploadedImageUrl = await uploadLocationImage(projectId, formData);
-    const removeImage = asBoolean(formData, "removeImage");
-    const imageUrl = removeImage ? null : nextUploadedImageUrl ?? previousImageUrl;
-    const payload = buildPayload(formData, imageUrl);
-    const response = await baseAxios.put<{ data: ProjectLocation }>(`/admin/projects/${projectId}/locations/${locationId}`, payload);
+    const removeImage = asBoolean(formData, "removeImage") && !formFile(formData, "imageFile");
+    const response = await withLocationImage(projectId, formData, async (uploadedUrl) =>
+      baseAxios.put<{ data: ProjectLocation }>(
+        `/admin/projects/${projectId}/locations/${locationId}`,
+        buildPayload(formData, removeImage ? null : (uploadedUrl ?? previousImageUrl)),
+      ),
+    );
     const location = response.data?.data;
 
     if (!location?.id) {
@@ -254,16 +221,16 @@ export async function updateLocationFromForm(
         status: "error",
         errors: [
           {
-            title: "Respuesta invalida del API",
-            message: "El servidor no devolvio la ubicacion actualizada.",
+            title: "Respuesta inválida del API",
+            message: "El servidor no devolvió la ubicación actualizada.",
             statusCode: response.status,
           },
         ],
       };
     }
 
-    if ((removeImage || nextUploadedImageUrl) && previousImageUrl) {
-      await removeStorageImage(previousImageUrl);
+    if (removeImage) {
+      await removeImageQuietly(previousImageUrl, "LOCATIONS", projectId);
     }
 
     console.info(LOG_PREFIX, "update:success", { projectId, locationId: location.id });
@@ -297,7 +264,7 @@ export async function unpublishLocation(projectId: string, locationId: string): 
 export async function deactivateLocation(projectId: string, locationId: string): ActionResponse<ProjectLocation> {
   try {
     const response = await baseAxios.delete<{ data: ProjectLocation }>(`/admin/projects/${projectId}/locations/${locationId}`);
-    await removeStorageImage(response.data.data.imageUrl);
+    await removeImageQuietly(response.data.data.imageUrl, "LOCATIONS", projectId);
     safeRevalidate(projectId, locationId);
     return { status: "success", data: response.data.data };
   } catch (error) {

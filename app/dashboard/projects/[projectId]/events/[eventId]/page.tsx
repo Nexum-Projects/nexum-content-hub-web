@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTimeGuatemala } from "@/lib/datetime-guatemala";
 import { humanizeEventStatus } from "@/utils/helpers/humanize-enum";
-import { sanitizeHtmlForDisplay } from "@/utils/helpers/sanitize-html-display";
+import { SafeHtml } from "@/components/content/safe-html";
 
 function googleMapsHref(latitude: number, longitude: number) {
   return `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
@@ -25,8 +25,6 @@ export default async function EventDetailPage({ params }: { params: Promise<{ pr
     notFound();
   }
   const e = res.data;
-  const previewHtml =
-    sanitizeHtmlForDisplay(e.description) || "<p>Descripcion breve del evento.</p>";
   const statusLabel = humanizeEventStatus(e.status ?? "ACTIVE");
   const hasMapLocation = typeof e.location?.latitude === "number" && typeof e.location?.longitude === "number";
   const mapHref = hasMapLocation ? googleMapsHref(Number(e.location?.latitude), Number(e.location?.longitude)) : null;
@@ -63,7 +61,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ pr
           <div>
             <h1 className="text-2xl font-semibold leading-7">{e.title}</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Fechas, ubicacion, imagen y publicacion, organizados como en el formulario de creacion.
+              Fechas, ubicación, imagen y publicación, organizados como en el formulario de creación.
             </p>
           </div>
         </div>
@@ -73,13 +71,13 @@ export default async function EventDetailPage({ params }: { params: Promise<{ pr
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Informacion principal</CardTitle>
+              <CardTitle>Información principal</CardTitle>
               <CardDescription>Contenido base del evento.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Titulo</p>
+                  <p className="text-sm font-medium text-muted-foreground">Título</p>
                   <p className="mt-1 font-semibold">{e.title}</p>
                 </div>
                 <div>
@@ -88,15 +86,8 @@ export default async function EventDetailPage({ params }: { params: Promise<{ pr
                 </div>
               </div>
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Descripcion</p>
-                {sanitizeHtmlForDisplay(e.description) ? (
-                  <div
-                    className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-                    dangerouslySetInnerHTML={{ __html: sanitizeHtmlForDisplay(e.description) }}
-                  />
-                ) : (
-                  <p className="mt-2 text-sm text-muted-foreground">Sin descripcion.</p>
-                )}
+                <p className="text-sm font-medium text-muted-foreground">Descripción</p>
+                <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Sin descripción." html={e.description} />
               </div>
               <div className="flex flex-wrap gap-2">
                 {eventStatusBadge(e.status)}
@@ -139,7 +130,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ pr
                 <p className="mt-1 text-sm tabular-nums">{formatDateTimeGuatemala(e.endDate)}</p>
               </div>
               <div className="md:col-span-2">
-                <p className="text-sm font-medium text-muted-foreground">Ubicacion</p>
+                <p className="text-sm font-medium text-muted-foreground">Ubicación</p>
                 <p className="mt-1 text-sm">{e.location?.fullAddress?.trim() || "—"}</p>
                 {mapHref ? (
                   <Button asChild className="mt-3 rounded-lg" variant="outline">
@@ -163,7 +154,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ pr
 
           <Card>
             <CardHeader>
-              <CardTitle>Publicacion y orden</CardTitle>
+              <CardTitle>Publicación y orden</CardTitle>
               <CardDescription>Visibilidad y orden en el sitio.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
@@ -180,11 +171,11 @@ export default async function EventDetailPage({ params }: { params: Promise<{ pr
                 <p className="mt-1 text-sm">{statusLabel}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Fecha de creacion</p>
+                <p className="text-sm font-medium text-muted-foreground">Fecha de creación</p>
                 <p className="mt-1 tabular-nums text-sm">{formatDateTimeGuatemala(e.createdAt)}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Ultima actualizacion</p>
+                <p className="text-sm font-medium text-muted-foreground">Última actualización</p>
                 <p className="mt-1 tabular-nums text-sm">{formatDateTimeGuatemala(e.updatedAt)}</p>
               </div>
             </CardContent>
@@ -195,7 +186,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ pr
           <Card>
             <CardHeader>
               <CardTitle>Vista previa</CardTitle>
-              <CardDescription>Asi puede verse el evento en la landing page.</CardDescription>
+              <CardDescription>Así puede verse el evento en la landing page.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="overflow-hidden rounded-xl border bg-card">
@@ -225,10 +216,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ pr
                   </div>
                   <div>
                     <h2 className="text-xl font-semibold">{e.title}</h2>
-                    <div
-                      className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-                      dangerouslySetInnerHTML={{ __html: previewHtml }}
-                    />
+                    <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Descripción breve del evento." html={e.description} />
                   </div>
                   <div className="grid gap-2 text-sm text-muted-foreground">
                     <p className="flex items-center gap-2">
@@ -237,7 +225,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ pr
                     </p>
                     <p className="flex items-center gap-2">
                       <MapPin className="h-4 w-4 text-primary" />
-                      {e.location?.fullAddress?.trim() || "Ubicacion por definir"}
+                      {e.location?.fullAddress?.trim() || "Ubicación por definir"}
                     </p>
                     <p>
                       {formatPrice(e.priceCents)}
@@ -250,7 +238,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ pr
               <Alert>
                 <AlertTitle>Estado visual</AlertTitle>
                 <AlertDescription>
-                  El estado administrativo ({statusLabel}) y la publicacion pueden gestionarse por separado al editar el evento.
+                  El estado administrativo ({statusLabel}) y la publicación pueden gestionarse por separado al editar el evento.
                 </AlertDescription>
               </Alert>
             </CardContent>

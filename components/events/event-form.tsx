@@ -12,7 +12,7 @@ import { z } from "zod";
 
 import { createEventFromForm } from "@/app/actions/content";
 import { FormSaveActions } from "@/components/forms/form-save-actions";
-import { ContentImageUpload, FieldError, RichTextEditor, sanitizeHtml } from "@/components/content/content-form-controls";
+import { ContentImageUpload, FieldError, RichTextEditor } from "@/components/content/content-form-controls";
 import { EventDateTimePicker } from "@/components/events/event-datetime-picker";
 import { EventLocationPicker, type EventLocationValue } from "@/components/events/event-location-picker";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { guatemalaLocalInputToUtcMs } from "@/lib/datetime-guatemala";
 import { humanizeEventStatus } from "@/utils/helpers/humanize-enum";
+import { SafeHtml } from "@/components/content/safe-html";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -48,7 +49,7 @@ const optionalCapacity = z
   .pipe(
     z
       .number()
-      .int("La capacidad debe ser un numero entero")
+      .int("La capacidad debe ser un número entero")
       .min(0, "La capacidad no puede ser negativa")
       .optional(),
   );
@@ -57,14 +58,14 @@ const locationSchema = z
   .object({
     latitude: z.number(),
     longitude: z.number(),
-    fullAddress: z.string().trim().min(1, "La direccion es requerida"),
+    fullAddress: z.string().trim().min(1, "La dirección es requerida"),
   })
   .nullable()
   .optional();
 
 const eventSchema = z
   .object({
-    title: z.string().min(1, "El titulo es requerido").max(180, "Maximo 180 caracteres"),
+    title: z.string().min(1, "El título es requerido").max(180, "Máximo 180 caracteres"),
     description: z.string().optional(),
     imageFile: z
       .custom<File>((file) => file instanceof File, "Selecciona una imagen")
@@ -101,7 +102,7 @@ const eventSchema = z
       if (typeof data.capacity !== "number" || !Number.isFinite(data.capacity)) {
         ctx.addIssue({
           code: "custom",
-          message: "Ingresa el cupo maximo o desactiva la opcion.",
+          message: "Ingresa el cupo máximo o desactiva la opción.",
           path: ["capacity"],
         });
       }
@@ -111,7 +112,7 @@ const eventSchema = z
       if (typeof data.price !== "number" || !Number.isFinite(data.price)) {
         ctx.addIssue({
           code: "custom",
-          message: "Ingresa el precio o desactiva la opcion.",
+          message: "Ingresa el precio o desactiva la opción.",
           path: ["price"],
         });
       }
@@ -120,7 +121,7 @@ const eventSchema = z
     if (data.hasLocation && !data.location) {
       ctx.addIssue({
         code: "custom",
-        message: "Selecciona una ubicacion o desactiva la opcion.",
+        message: "Selecciona una ubicación o desactiva la opción.",
         path: ["location"],
       });
     }
@@ -206,8 +207,7 @@ export function EventForm({ projectId }: { projectId: string }) {
     }
   }, [values.hasLocation, setValue]);
 
-  const previewTitle = values.title?.trim() || "Titulo del evento";
-  const previewDescription = sanitizeHtml(values.description) || "<p>Descripcion breve del evento.</p>";
+  const previewTitle = values.title?.trim() || "Título del evento";
 
   useEffect(() => {
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -284,7 +284,7 @@ export function EventForm({ projectId }: { projectId: string }) {
           <div>
             <h1 className="text-2xl font-semibold leading-7">Nuevo evento</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Configura eventos para la landing page con fechas, cupo, imagen y estado de publicacion.
+              Configura eventos para la landing page con fechas, cupo, imagen y estado de publicación.
             </p>
           </div>
         </div>
@@ -294,13 +294,13 @@ export function EventForm({ projectId }: { projectId: string }) {
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Informacion principal</CardTitle>
+              <CardTitle>Información principal</CardTitle>
               <CardDescription>Define el contenido base del evento.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
               <div className="space-y-2">
                 <label className="text-sm font-medium" htmlFor="title">
-                  Titulo <span className="text-destructive">*</span>
+                  Título <span className="text-destructive">*</span>
                 </label>
                 <Input id="title" placeholder="Ej. Noche de jazz" {...register("title")} />
                 <FieldError message={errors.title?.message} />
@@ -311,7 +311,7 @@ export function EventForm({ projectId }: { projectId: string }) {
                 name="description"
                 render={({ field }) => (
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Descripcion</label>
+                    <label className="text-sm font-medium">Descripción</label>
                     <RichTextEditor error={errors.description?.message} onChange={field.onChange} placeholder="Describe la experiencia del evento..." value={field.value} />
                     <p className="text-xs text-muted-foreground">El contenido se guarda como HTML para mantener el formato en la landing page.</p>
                   </div>
@@ -385,9 +385,9 @@ export function EventForm({ projectId }: { projectId: string }) {
                   render={({ field }) => (
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-sm font-medium">Definir ubicacion</p>
+                        <p className="text-sm font-medium">Definir ubicación</p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Activa esta opcion para guardar una direccion con coordenadas.
+                          Activa esta opción para guardar una dirección con coordenadas.
                         </p>
                       </div>
                       <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
@@ -404,7 +404,7 @@ export function EventForm({ projectId }: { projectId: string }) {
                   />
                 ) : (
                   <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-                    Se guardara sin ubicacion.
+                    Se guardará sin ubicación.
                   </p>
                 )}
                 <FieldError message={errors.location?.message} />
@@ -417,9 +417,9 @@ export function EventForm({ projectId }: { projectId: string }) {
                   render={({ field }) => (
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-sm font-medium">Definir cupo maximo</p>
+                        <p className="text-sm font-medium">Definir cupo máximo</p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Activa esta opcion solo si quieres guardar un cupo maximo.
+                          Activa esta opción solo si quieres guardar un cupo máximo.
                         </p>
                       </div>
                       <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
@@ -458,7 +458,7 @@ export function EventForm({ projectId }: { projectId: string }) {
                       <div>
                         <p className="text-sm font-medium">Definir precio de entrada</p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Activa esta opcion solo si quieres guardar un precio de entrada.
+                          Activa esta opción solo si quieres guardar un precio de entrada.
                         </p>
                       </div>
                       <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
@@ -493,12 +493,12 @@ export function EventForm({ projectId }: { projectId: string }) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Publicacion</CardTitle>
+              <CardTitle>Publicación</CardTitle>
               <CardDescription>Controla la visibilidad del evento.</CardDescription>
             </CardHeader>
             <CardContent className="flex w-full flex-col gap-4">
               <p className="rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-                Los nuevos elementos se agregan automaticamente al final de la lista.
+                Los nuevos elementos se agregan automáticamente al final de la lista.
               </p>
               <Controller
                 control={control}
@@ -537,7 +537,7 @@ export function EventForm({ projectId }: { projectId: string }) {
           <Card>
             <CardHeader>
               <CardTitle>Vista previa</CardTitle>
-              <CardDescription>Asi se vera el evento en la landing page.</CardDescription>
+              <CardDescription>Así se verá el evento en la landing page.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="overflow-hidden rounded-xl border bg-card">
@@ -567,11 +567,11 @@ export function EventForm({ projectId }: { projectId: string }) {
                   </div>
                   <div>
                     <h2 className="text-xl font-semibold">{previewTitle}</h2>
-                    <div className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: previewDescription }} />
+                    <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Descripción breve del evento." html={values.description} />
                   </div>
                   <div className="grid gap-2 text-sm text-muted-foreground">
                     <p className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-primary" />{formatDate(values.startDate)}</p>
-                    <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" />{values.location?.fullAddress?.trim() || "Ubicacion por definir"}</p>
+                    <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" />{values.location?.fullAddress?.trim() || "Ubicación por definir"}</p>
                     <p>
                       {values.hasPrice ? formatPrice(values.price) : "Sin precio"}
                       {values.hasCapacity && typeof values.capacity === "number" ? ` · Cupo ${values.capacity}` : ""}
