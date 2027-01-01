@@ -73,7 +73,8 @@ function getThemeSnapshot() {
 type NavItem = { label: string; href: string; icon: LucideIcon };
 
 function isNavActive(pathname: string, href: string) {
-  if (href === "/dashboard") {
+  // La raíz y el resumen del proyecto contienen a las demás rutas: solo se marcan con coincidencia exacta.
+  if (href === "/dashboard" || /^\/dashboard\/projects\/[^/]+$/.test(href)) {
     return pathname === href;
   }
 
@@ -278,7 +279,7 @@ function DashboardSidebarContent({
 
         {userMenuOpen && (
           <>
-            <button aria-label="Cerrar menu de cuenta" className="fixed inset-0 z-30" onClick={() => setUserMenuOpen(false)} type="button" />
+            <button aria-label="Cerrar menú de cuenta" className="fixed inset-0 z-30" onClick={() => setUserMenuOpen(false)} type="button" />
             <div className="absolute bottom-full left-2 right-2 z-40 mb-1 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg">
               <div className="flex items-start gap-2 px-2 py-2">
                 <div className="relative isolate grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary text-xs font-semibold text-primary-foreground ring-2 ring-popover">
@@ -398,8 +399,8 @@ export function DashboardShell({
       { label: "Logros / Premios", href: `${base}/awards`, icon: Trophy },
       { label: "Medios", href: `${base}/media`, icon: Package },
       { label: "Ubicaciones", href: `${base}/locations`, icon: MapPin },
-      { label: "Horario de atencion", href: `${base}/opening-hours`, icon: Clock },
-      { label: "Botones de accion", href: `${base}/action-buttons`, icon: MousePointerClick },
+      { label: "Horario de atención", href: `${base}/opening-hours`, icon: Clock },
+      { label: "Botones de acción", href: `${base}/action-buttons`, icon: MousePointerClick },
     ];
 
     const loaded = navPermissions?.projectId === projectId ? navPermissions : null;
@@ -567,7 +568,7 @@ export function DashboardShell({
       <div className="lg:hidden">
         <Sheet onOpenChange={setSheetOpen} open={sheetOpen}>
           <SheetContent className="w-72 max-w-[min(100vw-1rem,18rem)] border-r border-border p-0" side="left">
-            <SheetTitle className="sr-only">Menu de navegacion</SheetTitle>
+            <SheetTitle className="sr-only">Menú de navegación</SheetTitle>
             <DashboardSidebarContent {...sidebarProps} topPaddingForClose />
           </SheetContent>
         </Sheet>

@@ -26,7 +26,7 @@ export default async function ActionButtonsOrderPage({ params }: { params: Promi
       <Card className="rounded-xl border bg-card shadow-sm">
         <CardContent className="p-6">
           <p className="text-sm text-muted-foreground">{projectName}</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">Ordenar botones de accion</h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight">Ordenar botones de acción</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Arrastra los botones para definir el orden en que apareceran en la landing page.
           </p>

@@ -129,9 +129,9 @@ export function ProductsListClient({
       <ListEmptyState
         actionHref={createHref}
         actionLabel="Crear primer producto"
-        description="Anade platos y bebidas al menu digital de tu proyecto."
+        description="Añade platos y bebidas al menú digital de tu proyecto."
         icon={UtensilsCrossed}
-        title="Aun no hay registros"
+        title="Aún no hay registros"
       />
     );
   }
@@ -154,7 +154,7 @@ export function ProductsListClient({
                 caretRef.current = e.currentTarget.selectionStart;
                 setSearchDraft(e.target.value);
               }}
-              placeholder="Buscar por nombre, slug o descripcion…"
+              placeholder="Buscar por nombre, slug o descripción…"
               ref={searchInputRef}
               value={searchDraft}
             />
@@ -191,7 +191,7 @@ export function ProductsListClient({
                 </Select>
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">Categoria de menu</p>
+                <p className="text-xs font-medium text-muted-foreground">Categoría de menú</p>
                 <Select disabled={isPending} onValueChange={(v) => pushParams({ pcat: v === "all" ? null : v })} value={pcat}>
                   <SelectTrigger className="h-9 rounded-lg text-sm">
                     <SelectValue placeholder="Todas" />

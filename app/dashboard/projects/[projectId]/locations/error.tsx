@@ -29,7 +29,7 @@ export default function LocationsError({
       <div className="space-y-2">
         <h1 className="text-xl font-semibold">No se pudo cargar ubicaciones</h1>
         <p className="text-sm text-muted-foreground">
-          {error.message || "Ocurrio un error al renderizar esta seccion."}
+          {error.message || "Ocurrió un error al renderizar esta sección."}
         </p>
         {error.digest ? (
           <p className="text-xs tabular-nums text-muted-foreground">Referencia: {error.digest}</p>

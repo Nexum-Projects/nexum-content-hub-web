@@ -54,7 +54,7 @@ export function LocationsReorderClient({ items, projectId }: { items: ProjectLoc
             <div className="flex flex-wrap items-center gap-2">
               <p className="truncate text-sm font-medium">{item.title}</p>
               <Badge variant={item.isPublished ? "success" : "warning"}>{item.isPublished ? "Publicado" : "Borrador"}</Badge>
-              <Badge variant="secondary">Posicion {position}</Badge>
+              <Badge variant="secondary">Posición {position}</Badge>
             </div>
             <p className="mt-1 flex min-w-0 items-center gap-1 truncate text-xs text-muted-foreground">
               <MapPin className="h-3.5 w-3.5 shrink-0" />

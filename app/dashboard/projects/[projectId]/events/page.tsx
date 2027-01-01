@@ -75,7 +75,7 @@ export default async function EventsPage({
       <Card className="rounded-xl border border-border shadow-sm">
         <CardHeader className="space-y-1">
           <CardTitle className="text-lg">Listado</CardTitle>
-          <CardDescription className="text-sm">Busqueda, filtros, orden y paginacion.</CardDescription>
+          <CardDescription className="text-sm">Búsqueda, filtros, orden y paginación.</CardDescription>
         </CardHeader>
         <CardContent>
           <Suspense fallback={<ProjectListPanelSkeleton />}>

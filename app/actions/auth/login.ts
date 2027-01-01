@@ -10,8 +10,8 @@ import { parseApiError } from "@/utils/helpers/parse-api-error";
 import { setAuthCookies } from "./set-auth-cookies";
 
 const LoginSchema = z.object({
-  email: z.string().email("Ingresa un correo valido"),
-  password: z.string().min(1, "La contrasena es requerida"),
+  email: z.string().email("Ingresa un correo válido"),
+  password: z.string().min(1, "La contraseña es requerida"),
   remember: z.boolean().optional(),
 });
 

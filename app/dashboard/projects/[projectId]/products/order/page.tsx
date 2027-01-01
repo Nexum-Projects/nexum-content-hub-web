@@ -29,7 +29,7 @@ export default async function ProductsOrderPage({ params }: { params: Promise<{ 
           </Link>
         </Button>
         <div>
-          <p className="text-sm text-muted-foreground">Menu / Productos</p>
+          <p className="text-sm text-muted-foreground">Menú / Productos</p>
           <h1 className="mt-2 text-2xl font-semibold leading-7">Ordenar productos</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
             Reordena visualmente los productos de {project.name}. El primer elemento aparece antes en la landing page.
@@ -40,7 +40,7 @@ export default async function ProductsOrderPage({ params }: { params: Promise<{ 
       <Card>
         <CardHeader>
           <CardTitle>Lista ordenable</CardTitle>
-          <CardDescription>Arrastra las tarjetas y guarda cuando el orden este listo.</CardDescription>
+          <CardDescription>Arrastra las tarjetas y guarda cuando el orden esté listo.</CardDescription>
         </CardHeader>
         <CardContent>
           {error ? (

@@ -60,7 +60,7 @@ export function MediaCreateDialog({ projectId }: { projectId: string }) {
   function handleImageValidation(message: string | undefined) {
     setImageError(message);
     if (message) {
-      toast.error("Imagen no valida", { description: message });
+      toast.error("Imagen no válida", { description: message });
     }
   }
 
@@ -88,7 +88,7 @@ export function MediaCreateDialog({ projectId }: { projectId: string }) {
       });
       if (validationMessage) {
         setImageError(validationMessage);
-        toast.error("Imagen no valida", { description: validationMessage });
+        toast.error("Imagen no válida", { description: validationMessage });
         return;
       }
     }
@@ -124,8 +124,8 @@ export function MediaCreateDialog({ projectId }: { projectId: string }) {
         toast.success("Medio creado", {
           description:
             type === "IMAGE"
-              ? "La imagen ya esta disponible en la biblioteca."
-              : "El video ya esta disponible en la biblioteca.",
+              ? "La imagen ya está disponible en la biblioteca."
+              : "El video ya está disponible en la biblioteca.",
         });
         setOpen(false);
         reset();
@@ -192,14 +192,14 @@ export function MediaCreateDialog({ projectId }: { projectId: string }) {
               <div>
                 <Label>Imagen</Label>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  En produccion el limite es {MAX_SERVER_ACTION_IMAGE_LABEL} para evitar errores al subir.
+                  En producción el límite es {MAX_SERVER_ACTION_IMAGE_LABEL} para evitar errores al subir.
                 </p>
               </div>
               <ContentImageUpload
                 emptyLabel="Selecciona una imagen desde tu equipo"
                 error={imageError}
                 file={imageFile}
-                formatDescription={`JPG, PNG o WEBP · Maximo ${MAX_SERVER_ACTION_IMAGE_LABEL}`}
+                formatDescription={`JPG, PNG o WEBP · Máximo ${MAX_SERVER_ACTION_IMAGE_LABEL}`}
                 maxBytes={MAX_SERVER_ACTION_IMAGE_BYTES}
                 maxBytesLabel={MAX_SERVER_ACTION_IMAGE_LABEL}
                 onChange={handleImageChange}
@@ -211,7 +211,7 @@ export function MediaCreateDialog({ projectId }: { projectId: string }) {
             <div className="space-y-2">
               <Label htmlFor="value">URL del video</Label>
               <Input id="value" name="value" placeholder="https://..." ref={videoUrlRef} required type="url" />
-              <p className="text-xs text-muted-foreground">Puede ser una URL publica de video o embed.</p>
+              <p className="text-xs text-muted-foreground">Puede ser una URL pública de video o embed.</p>
             </div>
           )}
 

@@ -52,7 +52,7 @@ export default async function ProductsPage({
     <div className="mx-auto max-w-7xl space-y-6">
       <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6 shadow-sm sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Menu / Productos</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Menú / Productos</h1>
           <p className="mt-1 text-sm text-muted-foreground">Comida y bebida para {project.name}.</p>
           <p className="mt-3 text-sm font-medium text-primary">{meta.totalObjects} resultados</p>
         </div>
@@ -77,7 +77,7 @@ export default async function ProductsPage({
       <Card className="rounded-xl border border-border shadow-sm">
         <CardHeader className="space-y-1">
           <CardTitle className="text-lg">Listado</CardTitle>
-          <CardDescription className="text-sm">Busqueda, filtros, orden y paginacion.</CardDescription>
+          <CardDescription className="text-sm">Búsqueda, filtros, orden y paginación.</CardDescription>
         </CardHeader>
         <CardContent>
           <Suspense fallback={<ProjectListPanelSkeleton />}>

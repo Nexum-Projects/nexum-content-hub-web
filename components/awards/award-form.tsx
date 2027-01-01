@@ -27,16 +27,16 @@ const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const optionalUrl = z
   .string()
   .optional()
-  .refine((value) => !value || /^(https?:\/\/|\/)/i.test(value), "Ingresa una URL valida");
+  .refine((value) => !value || /^(https?:\/\/|\/)/i.test(value), "Ingresa una URL válida");
 
 const awardSchema = z.object({
-  title: z.string().min(1, "El titulo es requerido").max(180, "Maximo 180 caracteres"),
+  title: z.string().min(1, "El título es requerido").max(180, "Máximo 180 caracteres"),
   description: z.string().optional(),
   imageFile: z
     .custom<File>((file) => file instanceof File, "Selecciona una imagen")
     .refine((file) => ACCEPTED_TYPES.includes(file.type), "Usa JPG, PNG o WEBP")
     .refine((file) => file.size <= MAX_FILE_SIZE, "La imagen no debe superar 5MB"),
-  sourceName: z.string().max(180, "Maximo 180 caracteres").optional(),
+  sourceName: z.string().max(180, "Máximo 180 caracteres").optional(),
   sourceUrl: optionalUrl,
   awardedAt: z.string().optional(),
   isPublished: z.boolean(),
@@ -79,8 +79,8 @@ export function AwardForm({ projectId }: { projectId: string }) {
   });
 
   const values = useWatch({ control });
-  const previewTitle = values.title?.trim() || "Titulo del logro";
-  const previewDescription = sanitizeHtml(values.description) || "<p>Descripcion breve del reconocimiento.</p>";
+  const previewTitle = values.title?.trim() || "Título del logro";
+  const previewDescription = sanitizeHtml(values.description) || "<p>Descripción breve del reconocimiento.</p>";
 
   useEffect(() => {
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -150,7 +150,7 @@ export function AwardForm({ projectId }: { projectId: string }) {
           <div>
             <h1 className="text-2xl font-semibold leading-7">Nuevo logro / premio</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Registra reconocimientos, premios o menciones con fuente, imagen y estado de publicacion.
+              Registra reconocimientos, premios o menciones con fuente, imagen y estado de publicación.
             </p>
           </div>
         </div>
@@ -160,13 +160,13 @@ export function AwardForm({ projectId }: { projectId: string }) {
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Informacion principal</CardTitle>
+              <CardTitle>Información principal</CardTitle>
               <CardDescription>Define el contenido del reconocimiento.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
               <div className="space-y-2">
                 <label className="text-sm font-medium" htmlFor="title">
-                  Titulo <span className="text-destructive">*</span>
+                  Título <span className="text-destructive">*</span>
                 </label>
                 <Input id="title" placeholder="Ej. Mejor experiencia 2025" {...register("title")} />
                 <FieldError message={errors.title?.message} />
@@ -177,7 +177,7 @@ export function AwardForm({ projectId }: { projectId: string }) {
                 name="description"
                 render={({ field }) => (
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Descripcion</label>
+                    <label className="text-sm font-medium">Descripción</label>
                     <RichTextEditor error={errors.description?.message} onChange={field.onChange} placeholder="Describe el reconocimiento..." value={field.value} />
                     <p className="text-xs text-muted-foreground">El contenido se guarda como HTML para mantener el formato en la landing page.</p>
                   </div>
@@ -205,7 +205,7 @@ export function AwardForm({ projectId }: { projectId: string }) {
           <Card>
             <CardHeader>
               <CardTitle>Fuente y fecha</CardTitle>
-              <CardDescription>Agrega informacion de quien otorgo o publico el reconocimiento.</CardDescription>
+              <CardDescription>Agrega información de quien otorgó o publicó el reconocimiento.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
@@ -242,12 +242,12 @@ export function AwardForm({ projectId }: { projectId: string }) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Publicacion</CardTitle>
+              <CardTitle>Publicación</CardTitle>
               <CardDescription>Controla si el logro se muestra y si debe destacarse.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-                Los nuevos elementos se agregan automaticamente al final de la lista.
+                Los nuevos elementos se agregan automáticamente al final de la lista.
               </p>
               <div className="grid gap-4 md:grid-cols-2">
               <Controller
@@ -288,7 +288,7 @@ export function AwardForm({ projectId }: { projectId: string }) {
           <Card>
             <CardHeader>
               <CardTitle>Vista previa</CardTitle>
-              <CardDescription>Asi se vera el logro dentro de la landing page.</CardDescription>
+              <CardDescription>Así se verá el logro dentro de la landing page.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="overflow-hidden rounded-xl border bg-card">
@@ -332,7 +332,7 @@ export function AwardForm({ projectId }: { projectId: string }) {
 
               <Alert>
                 <AlertTitle>Consejo</AlertTitle>
-                <AlertDescription>Usa una fuente clara y una descripcion corta para que el reconocimiento sea facil de validar.</AlertDescription>
+                <AlertDescription>Usa una fuente clara y una descripción corta para que el reconocimiento sea fácil de validar.</AlertDescription>
               </Alert>
             </CardContent>
           </Card>

@@ -114,7 +114,7 @@ export function EventsListClient({
         actionLabel="Crear primer evento"
         description="Programa eventos y muestralos en tu sitio."
         icon={CalendarRange}
-        title="Aun no hay registros"
+        title="Aún no hay registros"
       />
     );
   }
@@ -137,7 +137,7 @@ export function EventsListClient({
                 caretRef.current = e.currentTarget.selectionStart;
                 setSearchDraft(e.target.value);
               }}
-              placeholder="Buscar por titulo, ubicacion, slug…"
+              placeholder="Buscar por título, ubicación, slug…"
               ref={searchInputRef}
               value={searchDraft}
             />
@@ -199,7 +199,7 @@ export function EventsListClient({
                       currentOrder={currentOrder}
                       currentOrderBy={safeOrderBy}
                       field="title"
-                      label="Titulo"
+                      label="Título"
                       onSort={handleSort}
                     />
                   </TableHead>

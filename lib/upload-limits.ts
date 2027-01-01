@@ -30,7 +30,7 @@ export function validateImageFile(
 
   if (options.maxBytes && file.size > options.maxBytes) {
     const limitLabel = options.maxBytesLabel ?? formatBytes(options.maxBytes);
-    return `La imagen pesa ${formatBytes(file.size)}. El maximo permitido es ${limitLabel}.`;
+    return `La imagen pesa ${formatBytes(file.size)}. El máximo permitido es ${limitLabel}.`;
   }
 
   return undefined;
@@ -44,11 +44,11 @@ export function describeServerActionClientError(error: unknown): string {
   const message = error.message.trim();
 
   if (message.includes("An unexpected response was received from the server")) {
-    return `La peticion no llego al servidor (limite ~${MAX_SERVER_ACTION_IMAGE_LABEL} con imagen en produccion). Usa una imagen mas ligera o crea la ubicacion sin imagen.`;
+    return `La petición no llegó al servidor (límite ~${MAX_SERVER_ACTION_IMAGE_LABEL} con imagen en producción). Usa una imagen más ligera o crea la ubicación sin imagen.`;
   }
 
   if (message.includes("Failed to fetch") || message.includes("NetworkError")) {
-    return "No hubo conexion con el servidor. Revisa tu red e intenta de nuevo.";
+    return "No hubo conexión con el servidor. Revisa tu red e intenta de nuevo.";
   }
 
   return message || "Intenta nuevamente en unos segundos.";

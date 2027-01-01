@@ -26,7 +26,7 @@ export function productTypeBadge(type: MenuProduct["type"]) {
 
 export function productCategoryBadge(product: Pick<MenuProduct, "category" | "menuCategory">) {
   const label = productCategoryLabel(product);
-  if (label === "Sin categoria") {
+  if (label === "Sin categoría") {
     return null;
   }
   return <Badge variant="outline">{label}</Badge>;

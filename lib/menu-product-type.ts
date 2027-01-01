@@ -53,9 +53,9 @@ export type ProductMeasurementUnit = (typeof PRODUCT_MEASUREMENT_UNITS)[number];
 export const DEFAULT_MENU_PRODUCT_TYPE: MenuProductType = "MENU_ITEM";
 
 export const MENU_PRODUCT_TYPE_LABELS: Record<MenuProductType, string> = {
-  MENU_ITEM: "Producto de menu",
-  PACKAGED_COFFEE: "Cafe empacado",
-  MERCHANDISE: "Mercancia",
+  MENU_ITEM: "Producto de menú",
+  PACKAGED_COFFEE: "Café empacado",
+  MERCHANDISE: "Mercancía",
   OTHER: "Otro",
 };
 
@@ -101,7 +101,7 @@ export function humanizeMenuProductCategory(category: MenuProductCategory | stri
   if (category && isMenuProductCategory(category)) {
     return MENU_PRODUCT_CATEGORY_LABELS[category];
   }
-  return "Sin categoria";
+  return "Sin categoría";
 }
 
 export function typeNeedsCategory(type: MenuProductType | string | null | undefined): boolean {

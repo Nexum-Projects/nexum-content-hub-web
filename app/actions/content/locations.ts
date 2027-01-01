@@ -108,7 +108,7 @@ function validateLocationImage(file: File) {
     throw new Error("La imagen debe ser JPG, PNG o WEBP.");
   }
   if (file.size > MAX_SERVER_ACTION_IMAGE_BYTES) {
-    throw new Error(`La imagen no debe superar ${MAX_SERVER_ACTION_IMAGE_LABEL} en produccion.`);
+    throw new Error(`La imagen no debe superar ${MAX_SERVER_ACTION_IMAGE_LABEL} en producción.`);
   }
 }
 
@@ -137,7 +137,7 @@ async function removeStorageImage(publicUrl?: string | null) {
   try {
     await Storage.removeByPublicUrl(publicUrl);
   } catch (error) {
-    console.warn("No se pudo eliminar la imagen de ubicacion en Supabase Storage.", error);
+    console.warn("No se pudo eliminar la imagen de ubicación en Supabase Storage.", error);
   }
 }
 
@@ -148,10 +148,10 @@ function buildPayload(formData: FormData, imageUrl: string | null | undefined) {
   const fullAddress = asString(formData, "fullAddress");
 
   if (!title) {
-    throw new Error("Ingresa el titulo de la ubicacion.");
+    throw new Error("Ingresa el título de la ubicación.");
   }
   if (latitude === undefined || longitude === undefined || !fullAddress) {
-    throw new Error("Selecciona una ubicacion valida en el mapa.");
+    throw new Error("Selecciona una ubicación válida en el mapa.");
   }
 
   return {
@@ -210,8 +210,8 @@ export async function createLocationFromForm(projectId: string, formData: FormDa
         status: "error",
         errors: [
           {
-            title: "Respuesta invalida del API",
-            message: "El servidor no devolvio la ubicacion creada. Revisa los logs del backend.",
+            title: "Respuesta inválida del API",
+            message: "El servidor no devolvió la ubicación creada. Revisa los logs del backend.",
             statusCode: response.status,
           },
         ],
@@ -254,8 +254,8 @@ export async function updateLocationFromForm(
         status: "error",
         errors: [
           {
-            title: "Respuesta invalida del API",
-            message: "El servidor no devolvio la ubicacion actualizada.",
+            title: "Respuesta inválida del API",
+            message: "El servidor no devolvió la ubicación actualizada.",
             statusCode: response.status,
           },
         ],

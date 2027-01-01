@@ -54,7 +54,7 @@ function validateMediaImage(file: File) {
     throw new Error("La imagen debe ser JPG, PNG o WEBP.");
   }
   if (file.size > MAX_SERVER_ACTION_IMAGE_BYTES) {
-    throw new Error(`La imagen no debe superar ${MAX_SERVER_ACTION_IMAGE_LABEL} en produccion.`);
+    throw new Error(`La imagen no debe superar ${MAX_SERVER_ACTION_IMAGE_LABEL} en producción.`);
   }
 }
 
@@ -87,7 +87,7 @@ export async function createMediaFromForm(projectId: string, formData: FormData)
   try {
     const type = asString(formData, "type") as MediaType | undefined;
     if (type !== "IMAGE" && type !== "VIDEO") {
-      throw new Error("Selecciona un tipo de medio valido.");
+      throw new Error("Selecciona un tipo de medio válido.");
     }
 
     const value = await resolveMediaValue(projectId, formData, type);

@@ -128,7 +128,7 @@ export function BannersListClient({
         actionLabel="Crear primer banner"
         description="Crea un banner para mostrarlo en la landing de tu proyecto."
         icon={ImageIcon}
-        title="Aun no hay registros"
+        title="Aún no hay registros"
       />
     );
   }
@@ -151,7 +151,7 @@ export function BannersListClient({
                 caretRef.current = e.currentTarget.selectionStart;
                 setSearchDraft(e.target.value);
               }}
-              placeholder="Buscar por titulo o descripcion…"
+              placeholder="Buscar por título o descripción…"
               ref={searchInputRef}
               value={searchDraft}
             />
@@ -197,7 +197,7 @@ export function BannersListClient({
                       currentOrder={currentOrder}
                       currentOrderBy={safeOrderBy}
                       field="title"
-                      label="Titulo"
+                      label="Título"
                       onSort={handleSort}
                     />
                   </TableHead>
@@ -239,7 +239,7 @@ export function BannersListClient({
                       <TableCell>
                         <p className="font-medium text-foreground">{banner.title}</p>
                         <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                          {plainSnippet(banner.description) || "Sin descripcion"}
+                          {plainSnippet(banner.description) || "Sin descripción"}
                         </p>
                         {banner.buttons?.length ? (
                           <p className="mt-1 text-[11px] text-muted-foreground">
@@ -286,7 +286,7 @@ export function BannersListClient({
                     <div className="min-w-0 flex-1 space-y-1">
                       <p className="font-medium leading-snug">{banner.title}</p>
                       <p className="line-clamp-2 text-xs text-muted-foreground">
-                        {plainSnippet(banner.description) || "Sin descripcion"}
+                        {plainSnippet(banner.description) || "Sin descripción"}
                       </p>
                       {banner.buttons?.length ? (
                         <p className="mt-0.5 text-[11px] text-muted-foreground">

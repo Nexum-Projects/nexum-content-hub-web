@@ -28,7 +28,7 @@ export default async function AwardDetailPage({ params }: { params: Promise<{ pr
   }
   const a = res.data;
   const previewHtml =
-    sanitizeHtmlForDisplay(a.description) || "<p>Descripcion breve del reconocimiento.</p>";
+    sanitizeHtmlForDisplay(a.description) || "<p>Descripción breve del reconocimiento.</p>";
   const sourceUrl = a.sourceUrl?.trim();
 
   return (
@@ -63,7 +63,7 @@ export default async function AwardDetailPage({ params }: { params: Promise<{ pr
           <div>
             <h1 className="text-2xl font-semibold leading-7">{a.title}</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Informacion principal, imagen, fuente y publicacion, como en el formulario de creacion.
+              Información principal, imagen, fuente y publicación, como en el formulario de creación.
             </p>
           </div>
         </div>
@@ -73,12 +73,12 @@ export default async function AwardDetailPage({ params }: { params: Promise<{ pr
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Informacion principal</CardTitle>
+              <CardTitle>Información principal</CardTitle>
               <CardDescription>Contenido del reconocimiento.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Titulo</p>
+                <p className="text-sm font-medium text-muted-foreground">Título</p>
                 <p className="mt-1 font-semibold">{a.title}</p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -86,14 +86,14 @@ export default async function AwardDetailPage({ params }: { params: Promise<{ pr
                 {featuredBadge(a.isFeatured)}
               </div>
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Descripcion</p>
+                <p className="text-sm font-medium text-muted-foreground">Descripción</p>
                 {sanitizeHtmlForDisplay(a.description) ? (
                   <div
                     className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
                     dangerouslySetInnerHTML={{ __html: sanitizeHtmlForDisplay(a.description) }}
                   />
                 ) : (
-                  <p className="mt-2 text-sm text-muted-foreground">Sin descripcion.</p>
+                  <p className="mt-2 text-sm text-muted-foreground">Sin descripción.</p>
                 )}
               </div>
             </CardContent>
@@ -151,7 +151,7 @@ export default async function AwardDetailPage({ params }: { params: Promise<{ pr
 
           <Card>
             <CardHeader>
-              <CardTitle>Publicacion</CardTitle>
+              <CardTitle>Publicación</CardTitle>
               <CardDescription>Visibilidad en la landing page.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
@@ -164,11 +164,11 @@ export default async function AwardDetailPage({ params }: { params: Promise<{ pr
                 <div className="mt-2">{featuredBadge(a.isFeatured)}</div>
               </div>
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Fecha de creacion</p>
+                <p className="text-sm font-medium text-muted-foreground">Fecha de creación</p>
                 <p className="mt-1 tabular-nums text-sm">{formatDateTimeGuatemala(a.createdAt)}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Ultima actualizacion</p>
+                <p className="text-sm font-medium text-muted-foreground">Última actualización</p>
                 <p className="mt-1 tabular-nums text-sm">{formatDateTimeGuatemala(a.updatedAt)}</p>
               </div>
             </CardContent>
@@ -179,7 +179,7 @@ export default async function AwardDetailPage({ params }: { params: Promise<{ pr
           <Card>
             <CardHeader>
               <CardTitle>Vista previa</CardTitle>
-              <CardDescription>Asi se vera el logro dentro de la landing page.</CardDescription>
+              <CardDescription>Así se verá el logro dentro de la landing page.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="overflow-hidden rounded-xl border bg-card">
@@ -230,7 +230,7 @@ export default async function AwardDetailPage({ params }: { params: Promise<{ pr
               <Alert>
                 <AlertTitle>Consejo</AlertTitle>
                 <AlertDescription>
-                  Mantén la fuente y la fecha claras para que el reconocimiento sea facil de validar en sitio publico.
+                  Mantén la fuente y la fecha claras para que el reconocimiento sea fácil de validar en sitio público.
                 </AlertDescription>
               </Alert>
             </CardContent>

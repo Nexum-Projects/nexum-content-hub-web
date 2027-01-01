@@ -25,7 +25,7 @@ export default async function BannerDetailPage({
   }
   const b = res.data;
   const previewHtml =
-    sanitizeHtmlForDisplay(b.description) || "<p class=\"text-white/80\">Descripcion del banner aqui</p>";
+    sanitizeHtmlForDisplay(b.description) || "<p class=\"text-white/80\">Descripción del banner aquí</p>";
   const previewButtons = (b.buttons ?? [])
     .slice()
     .sort((a, c) => (a.sortOrder ?? 0) - (c.sortOrder ?? 0));
@@ -62,7 +62,7 @@ export default async function BannerDetailPage({
           <div>
             <h1 className="text-2xl font-semibold leading-7">{b.title}</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Contenido del carrusel de la landing page, alineado con el formulario de creacion.
+              Contenido del carrusel de la landing page, alineado con el formulario de creación.
             </p>
           </div>
         </div>
@@ -72,23 +72,23 @@ export default async function BannerDetailPage({
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Informacion principal</CardTitle>
+              <CardTitle>Información principal</CardTitle>
               <CardDescription>Contenido base que aparece en el banner.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Titulo</p>
+                <p className="text-sm font-medium text-muted-foreground">Título</p>
                 <p className="mt-1 text-base font-semibold">{b.title}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Descripcion</p>
+                <p className="text-sm font-medium text-muted-foreground">Descripción</p>
                 {sanitizeHtmlForDisplay(b.description) ? (
                   <div
                     className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
                     dangerouslySetInnerHTML={{ __html: sanitizeHtmlForDisplay(b.description) }}
                   />
                 ) : (
-                  <p className="mt-2 text-sm text-muted-foreground">Sin descripcion.</p>
+                  <p className="mt-2 text-sm text-muted-foreground">Sin descripción.</p>
                 )}
               </div>
             </CardContent>
@@ -116,7 +116,7 @@ export default async function BannerDetailPage({
           <Card>
             <CardHeader>
               <CardTitle>Botones</CardTitle>
-              <CardDescription>Llamadas a la accion configuradas para este banner.</CardDescription>
+              <CardDescription>Llamadas a la acción configuradas para este banner.</CardDescription>
             </CardHeader>
             <CardContent>
               {previewButtons.length === 0 ? (
@@ -141,8 +141,8 @@ export default async function BannerDetailPage({
 
           <Card>
             <CardHeader>
-              <CardTitle>Publicacion y orden</CardTitle>
-              <CardDescription>Visibilidad y posicion en el listado.</CardDescription>
+              <CardTitle>Publicación y orden</CardTitle>
+              <CardDescription>Visibilidad y posición en el listado.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -154,11 +154,11 @@ export default async function BannerDetailPage({
                 <div className="mt-2">{publishBadge(b.isPublished)}</div>
               </div>
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Fecha de creacion</p>
+                <p className="text-sm font-medium text-muted-foreground">Fecha de creación</p>
                 <p className="mt-1 tabular-nums text-sm">{formatDateTimeGuatemala(b.createdAt)}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Ultima actualizacion</p>
+                <p className="text-sm font-medium text-muted-foreground">Última actualización</p>
                 <p className="mt-1 tabular-nums text-sm">{formatDateTimeGuatemala(b.updatedAt)}</p>
               </div>
             </CardContent>
@@ -169,7 +169,7 @@ export default async function BannerDetailPage({
           <Card>
             <CardHeader>
               <CardTitle>Vista previa</CardTitle>
-              <CardDescription>Asi se vera el banner en la landing page.</CardDescription>
+              <CardDescription>Así se verá el banner en la landing page.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="relative min-h-[420px] overflow-hidden rounded-xl border bg-slate-950 text-white">
@@ -183,7 +183,7 @@ export default async function BannerDetailPage({
                 )}
                 <div className="absolute inset-0 bg-linear-to-r from-slate-950/90 via-slate-950/45 to-transparent" />
                 <div className="relative flex min-h-[420px] max-w-md flex-col justify-center p-8">
-                  <Badge className="mb-4 w-fit bg-primary/80 text-white">Titulo del banner</Badge>
+                  <Badge className="mb-4 w-fit bg-primary/80 text-white">Título del banner</Badge>
                   <h2 className="text-3xl font-semibold leading-tight">{b.title}</h2>
                   <div
                     className="mt-3 text-sm leading-6 text-white/85 [&_a]:underline [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:text-xl [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
@@ -197,11 +197,11 @@ export default async function BannerDetailPage({
                           type="button"
                           variant={button.variant === "SECONDARY" ? "secondary" : "default"}
                         >
-                          {button.label?.trim() || "Texto del boton"}
+                          {button.label?.trim() || "Texto del botón"}
                         </Button>
                       ))
                     ) : (
-                      <Button type="button">Texto del boton</Button>
+                      <Button type="button">Texto del botón</Button>
                     )}
                   </div>
                 </div>

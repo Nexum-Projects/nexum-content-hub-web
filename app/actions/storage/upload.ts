@@ -16,7 +16,7 @@ type UploadParams = {
 
 export async function upload({ file, folder, name, subFolder }: UploadParams) {
   if (!file.name || file.size === 0) {
-    throw new Error("No se recibio una imagen valida para subir a Supabase Storage.");
+    throw new Error("No se recibió una imagen válida para subir a Supabase Storage.");
   }
 
   const { SUPABASE_STORAGE_BUCKET_NAME } = getSupabaseEnv();

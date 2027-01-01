@@ -40,7 +40,7 @@ export default async function AwardsOrderPage({ params }: { params: Promise<{ pr
       <Card>
         <CardHeader>
           <CardTitle>Lista ordenable</CardTitle>
-          <CardDescription>Arrastra las tarjetas y guarda cuando el orden este listo.</CardDescription>
+          <CardDescription>Arrastra las tarjetas y guarda cuando el orden esté listo.</CardDescription>
         </CardHeader>
         <CardContent>
           {error ? (
