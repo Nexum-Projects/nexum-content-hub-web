@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTimeGuatemala } from "@/lib/datetime-guatemala";
 import { humanizeBannerButtonVariant } from "@/utils/helpers/humanize-enum";
-import { sanitizeHtmlForDisplay } from "@/utils/helpers/sanitize-html-display";
+import { SafeHtml } from "@/components/content/safe-html";
 
 export default async function BannerDetailPage({
   params,
@@ -24,8 +24,6 @@ export default async function BannerDetailPage({
     notFound();
   }
   const b = res.data;
-  const previewHtml =
-    sanitizeHtmlForDisplay(b.description) || "<p class=\"text-white/80\">Descripción del banner aquí</p>";
   const previewButtons = (b.buttons ?? [])
     .slice()
     .sort((a, c) => (a.sortOrder ?? 0) - (c.sortOrder ?? 0));
@@ -82,14 +80,7 @@ export default async function BannerDetailPage({
               </div>
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Descripción</p>
-                {sanitizeHtmlForDisplay(b.description) ? (
-                  <div
-                    className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-                    dangerouslySetInnerHTML={{ __html: sanitizeHtmlForDisplay(b.description) }}
-                  />
-                ) : (
-                  <p className="mt-2 text-sm text-muted-foreground">Sin descripción.</p>
-                )}
+                <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Sin descripción." html={b.description} />
               </div>
             </CardContent>
           </Card>
@@ -185,10 +176,7 @@ export default async function BannerDetailPage({
                 <div className="relative flex min-h-[420px] max-w-md flex-col justify-center p-8">
                   <Badge className="mb-4 w-fit bg-primary/80 text-white">Título del banner</Badge>
                   <h2 className="text-3xl font-semibold leading-tight">{b.title}</h2>
-                  <div
-                    className="mt-3 text-sm leading-6 text-white/85 [&_a]:underline [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:text-xl [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-                    dangerouslySetInnerHTML={{ __html: previewHtml }}
-                  />
+                  <SafeHtml className="mt-3 text-sm leading-6 text-white/85 [&_a]:underline [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:text-xl [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Descripción del banner aquí" html={b.description} />
                   <div className="mt-6 flex flex-wrap gap-2">
                     {previewButtons.length ? (
                       previewButtons.map((button, index) => (

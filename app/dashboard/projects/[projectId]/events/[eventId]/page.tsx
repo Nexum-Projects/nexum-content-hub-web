@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTimeGuatemala } from "@/lib/datetime-guatemala";
 import { humanizeEventStatus } from "@/utils/helpers/humanize-enum";
-import { sanitizeHtmlForDisplay } from "@/utils/helpers/sanitize-html-display";
+import { SafeHtml } from "@/components/content/safe-html";
 
 function googleMapsHref(latitude: number, longitude: number) {
   return `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
@@ -25,8 +25,6 @@ export default async function EventDetailPage({ params }: { params: Promise<{ pr
     notFound();
   }
   const e = res.data;
-  const previewHtml =
-    sanitizeHtmlForDisplay(e.description) || "<p>Descripción breve del evento.</p>";
   const statusLabel = humanizeEventStatus(e.status ?? "ACTIVE");
   const hasMapLocation = typeof e.location?.latitude === "number" && typeof e.location?.longitude === "number";
   const mapHref = hasMapLocation ? googleMapsHref(Number(e.location?.latitude), Number(e.location?.longitude)) : null;
@@ -89,14 +87,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ pr
               </div>
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Descripción</p>
-                {sanitizeHtmlForDisplay(e.description) ? (
-                  <div
-                    className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-                    dangerouslySetInnerHTML={{ __html: sanitizeHtmlForDisplay(e.description) }}
-                  />
-                ) : (
-                  <p className="mt-2 text-sm text-muted-foreground">Sin descripción.</p>
-                )}
+                <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Sin descripción." html={e.description} />
               </div>
               <div className="flex flex-wrap gap-2">
                 {eventStatusBadge(e.status)}
@@ -225,10 +216,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ pr
                   </div>
                   <div>
                     <h2 className="text-xl font-semibold">{e.title}</h2>
-                    <div
-                      className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-                      dangerouslySetInnerHTML={{ __html: previewHtml }}
-                    />
+                    <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Descripción breve del evento." html={e.description} />
                   </div>
                   <div className="grid gap-2 text-sm text-muted-foreground">
                     <p className="flex items-center gap-2">

@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTimeGuatemala } from "@/lib/datetime-guatemala";
-import { sanitizeHtmlForDisplay } from "@/utils/helpers/sanitize-html-display";
+import { SafeHtml } from "@/components/content/safe-html";
 
 function googleMapsHref(latitude: number, longitude: number) {
   return `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
@@ -30,7 +30,6 @@ export default async function LocationDetailPage({
   const latitude = Number(location.latitude);
   const longitude = Number(location.longitude);
   const mapHref = googleMapsHref(latitude, longitude);
-  const descriptionHtml = sanitizeHtmlForDisplay(location.description);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -82,14 +81,7 @@ export default async function LocationDetailPage({
               </div>
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Descripción</p>
-                {descriptionHtml ? (
-                  <div
-                    className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-                    dangerouslySetInnerHTML={{ __html: descriptionHtml }}
-                  />
-                ) : (
-                  <p className="mt-2 text-sm text-muted-foreground">Sin descripción.</p>
-                )}
+                <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Sin descripción." html={location.description} />
               </div>
             </CardContent>
           </Card>

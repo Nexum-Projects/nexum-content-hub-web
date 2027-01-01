@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTimeGuatemala } from "@/lib/datetime-guatemala";
 import { humanizeProductMeasurementUnit } from "@/lib/menu-product-type";
-import { sanitizeHtmlForDisplay } from "@/utils/helpers/sanitize-html-display";
+import { SafeHtml } from "@/components/content/safe-html";
 
 export default async function ProductDetailPage({
   params,
@@ -24,8 +24,6 @@ export default async function ProductDetailPage({
     notFound();
   }
   const p = res.data;
-  const previewHtml =
-    sanitizeHtmlForDisplay(p.description) || "<p>Descripción breve del producto.</p>";
   const priceLabel = formatPrice(p.priceCents);
   const priceDefined = p.priceCents != null && Number.isFinite(p.priceCents);
   const measurementLabel =
@@ -113,14 +111,7 @@ export default async function ProductDetailPage({
               ) : null}
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Descripción</p>
-                {sanitizeHtmlForDisplay(p.description) ? (
-                  <div
-                    className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-                    dangerouslySetInnerHTML={{ __html: sanitizeHtmlForDisplay(p.description) }}
-                  />
-                ) : (
-                  <p className="mt-2 text-sm text-muted-foreground">Sin descripción.</p>
-                )}
+                <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Sin descripción." html={p.description} />
               </div>
             </CardContent>
           </Card>
@@ -205,10 +196,7 @@ export default async function ProductDetailPage({
                   </div>
                   <div>
                     <h2 className="text-xl font-semibold">{p.name}</h2>
-                    <div
-                      className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-                      dangerouslySetInnerHTML={{ __html: previewHtml }}
-                    />
+                    <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Descripción breve del producto." html={p.description} />
                   </div>
                   <p
                     className={

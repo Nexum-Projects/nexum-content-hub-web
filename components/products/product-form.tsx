@@ -52,6 +52,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
+import { SafeHtml } from "@/components/content/safe-html";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -163,42 +164,6 @@ function formatPrice(value?: number) {
   }
 
   return `Q${value.toFixed(2)}`;
-}
-
-function sanitizeHtml(html?: string) {
-  if (!html?.trim()) {
-    return "";
-  }
-
-  if (typeof window === "undefined") {
-    return html.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "");
-  }
-
-  const allowedTags = new Set(["A", "B", "BLOCKQUOTE", "BR", "EM", "H1", "H2", "I", "LI", "OL", "P", "STRONG", "U", "UL"]);
-  const allowedAttributes = new Set(["href", "target", "rel", "style"]);
-  const doc = new DOMParser().parseFromString(html, "text/html");
-
-  doc.body.querySelectorAll("*").forEach((node) => {
-    if (!allowedTags.has(node.tagName)) {
-      node.replaceWith(...Array.from(node.childNodes));
-      return;
-    }
-
-    Array.from(node.attributes).forEach((attr) => {
-      const isSafeHref = attr.name !== "href" || /^(https?:|mailto:|tel:|\/|#)/i.test(attr.value);
-      const isSafeStyle = attr.name !== "style" || /^text-align:\s*(left|center|right);?$/i.test(attr.value);
-
-      if (!allowedAttributes.has(attr.name) || !isSafeHref || !isSafeStyle) {
-        node.removeAttribute(attr.name);
-      }
-    });
-
-    if (node.tagName === "A") {
-      node.setAttribute("rel", "noopener noreferrer");
-    }
-  });
-
-  return doc.body.innerHTML;
 }
 
 function ToolbarButton({
@@ -537,7 +502,6 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
 
   const values = useWatch({ control });
   const previewName = values.name?.trim() || "Nombre del producto";
-  const previewDescription = sanitizeHtml(values.description) || "<p>Descripción breve del producto.</p>";
   const productStatus = values.isPublished ? "Publicado" : "Borrador";
   const productType = humanizeMenuProductType(values.type);
   const categoryOptions = categories.filter((item) => item.catalogKind === values.type);
@@ -922,10 +886,7 @@ export function ProductForm({ projectId, categories }: { projectId: string; cate
                   </div>
                   <div>
                     <h2 className="text-xl font-semibold">{previewName}</h2>
-                    <div
-                      className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-                      dangerouslySetInnerHTML={{ __html: previewDescription }}
-                    />
+                    <SafeHtml className="mt-2 text-sm leading-6 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Descripción breve del producto." html={values.description} />
                   </div>
                   <p
                     className={cn(

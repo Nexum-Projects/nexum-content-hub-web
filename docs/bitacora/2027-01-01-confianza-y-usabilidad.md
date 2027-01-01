@@ -12,7 +12,8 @@
 - La actividad dice qué registro cambió y cuándo, no si se creó, editó o publicó: el API no guarda ese historial.
 - El API ordena `day` como texto. Al ordenar por día, el CMS pide la lista completa, filtra y ordena en memoria; son
   pocos registros por proyecto.
-- El dominio es texto libre: solo se enlaza si forma una URL `http` o `https` válida.
+- El dominio es texto libre: solo se enlaza si es un sitio `http` o `https` con punto en el host y sin
+  credenciales.
 
 ## Contratos afectados
 
@@ -20,8 +21,9 @@
 
 ## Validación
 
+- Tests: PASS (82, 20 de este cambio)
 - Lint, tipos y build: PASS
-- Navegador, build de producción con API simulada y contenido local: PASS (13 comprobaciones)
+- Navegador, build de producción con API simulada y contenido local: PASS (14 comprobaciones)
 - Guardado real contra el API: NOT RUN
-- Sonar: FAIL, 0 hallazgos nuevos. El repositorio no tiene tests (cobertura 0 %, también en `main`) y la duplicación
-  en código nuevo es 3,6 % (límite 3 %), por corregir tildes en formularios que ya estaban duplicados.
+- Sonar: 0 hallazgos nuevos. El umbral no aprueba, tampoco en `main`, por la deuda previa. Criterio de fusión acordado:
+  exigir solo lo nuevo. Cobertura no medida: el repositorio no tiene proveedor de cobertura.
