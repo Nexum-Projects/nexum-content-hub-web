@@ -63,6 +63,7 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { humanizeBannerButtonVariant } from "@/utils/helpers/humanize-enum";
+import { SafeHtml } from "@/components/content/safe-html";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -91,42 +92,6 @@ type BannerButtonFormValues = z.infer<typeof buttonSchema>;
 
 function fileSize(size: number) {
   return `${(size / 1024 / 1024).toFixed(2)} MB`;
-}
-
-function sanitizeHtml(html?: string) {
-  if (!html?.trim()) {
-    return "";
-  }
-
-  if (typeof window === "undefined") {
-    return html.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "");
-  }
-
-  const allowedTags = new Set(["A", "B", "BLOCKQUOTE", "BR", "EM", "H1", "H2", "I", "LI", "OL", "P", "STRONG", "U", "UL"]);
-  const allowedAttributes = new Set(["href", "target", "rel", "style"]);
-  const doc = new DOMParser().parseFromString(html, "text/html");
-
-  doc.body.querySelectorAll("*").forEach((node) => {
-    if (!allowedTags.has(node.tagName)) {
-      node.replaceWith(...Array.from(node.childNodes));
-      return;
-    }
-
-    Array.from(node.attributes).forEach((attr) => {
-      const isSafeHref = attr.name !== "href" || /^(https?:|mailto:|tel:|\/|#)/i.test(attr.value);
-      const isSafeStyle = attr.name !== "style" || /^text-align:\s*(left|center|right);?$/i.test(attr.value);
-
-      if (!allowedAttributes.has(attr.name) || !isSafeHref || !isSafeStyle) {
-        node.removeAttribute(attr.name);
-      }
-    });
-
-    if (node.tagName === "A") {
-      node.setAttribute("rel", "noopener noreferrer");
-    }
-  });
-
-  return doc.body.innerHTML;
 }
 
 function FieldError({ message }: { message?: string }) {
@@ -585,7 +550,6 @@ export function BannerForm({ projectId }: { projectId: string }) {
 
   const values = useWatch({ control });
   const previewTitle = values.title?.trim() || "Titulo del banner";
-  const previewDescription = sanitizeHtml(values.description) || "<p>Descripcion del banner aqui</p>";
   const previewButtons = values.buttons ?? [];
   const imageFile = values.imageFile;
   const bannerStatus = values.isPublished ? "Publicado" : "Borrador";
@@ -853,10 +817,7 @@ export function BannerForm({ projectId }: { projectId: string }) {
                 <div className="relative flex min-h-[420px] max-w-md flex-col justify-center p-8">
                   <Badge className="mb-4 w-fit bg-primary/80 text-white">Titulo del banner</Badge>
                   <h2 className="text-3xl font-semibold leading-tight">{previewTitle}</h2>
-                  <div
-                    className="mt-3 text-sm leading-6 text-white/85 [&_a]:underline [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:text-xl [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-                    dangerouslySetInnerHTML={{ __html: previewDescription }}
-                  />
+                  <SafeHtml className="mt-3 text-sm leading-6 text-white/85 [&_a]:underline [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:text-xl [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" fallback="Descripcion del banner aqui" html={values.description} />
                   <div className="mt-6 flex flex-wrap gap-2">
                     {previewButtons.length ? (
                       previewButtons.map((button, index) => (
