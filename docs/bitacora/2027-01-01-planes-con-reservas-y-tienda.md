@@ -9,7 +9,8 @@
 ## Decisiones
 
 - Va antes que la pantalla «Módulos» para que el CMS los acepte cuando la API empiece a enviarlos. Con una API que aún no
-  los envía no cambia nada: las casillas salen de `GET /api/admin/resources`.
+  los envía no aparecen: las casillas salen de `GET /api/admin/resources`. Solo si esa petición falla se usa el catálogo
+  local; marcar entonces uno de los dos devuelve un error y el plan no se guarda.
 
 ## Validación
 
