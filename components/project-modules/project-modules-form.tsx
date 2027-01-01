@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -29,22 +29,26 @@ export function ProjectModulesForm({ projectId, modules }: Readonly<{ projectId:
   const router = useRouter();
   const [saving, setSaving] = useState<ProjectModule | null>(null);
 
-  async function onToggle({ module, enabled }: ProjectModuleStatus) {
-    if (saving) {
+  async function onToggle({ module, inPlan, enabled }: ProjectModuleStatus) {
+    if (saving || (!inPlan && !enabled)) {
       return;
     }
     const label = CMS_RESOURCE_LABELS[module];
     setSaving(module);
-    const result = await setProjectModule(projectId, module, !enabled);
-    setSaving(null);
-
-    if (result.status === "error") {
-      toast.error(result.errors[0]?.title ?? "No se pudo cambiar el módulo", { description: result.errors[0]?.message });
-      return;
+    try {
+      const result = await setProjectModule(projectId, module, !enabled);
+      if (result.status === "error") {
+        toast.error(result.errors[0]?.title ?? "No se pudo cambiar el módulo", { description: result.errors[0]?.message });
+        return;
+      }
+      toast.success(enabled ? `${label}: apagado` : `${label}: encendido`);
+      router.refresh();
+    } catch (error) {
+      unstable_rethrow(error);
+      toast.error("No se pudo cambiar el módulo", { description: "Revisa tu conexión e intenta de nuevo." });
+    } finally {
+      setSaving(null);
     }
-
-    toast.success(enabled ? `${label}: apagado` : `${label}: encendido`);
-    router.refresh();
   }
 
   return (
@@ -68,11 +72,10 @@ export function ProjectModulesForm({ projectId, modules }: Readonly<{ projectId:
             <Switch
               aria-describedby={`module-${module}-help`}
               aria-labelledby={`module-${module}`}
-              // Mientras guarda se usa aria-disabled: disabled quitaría el foco del teclado.
-              aria-disabled={saving !== null}
+              // aria-disabled y no disabled, que quitaría el foco del teclado.
+              aria-disabled={saving !== null || (!inPlan && !enabled)}
               checked={enabled}
-              className="aria-disabled:cursor-wait aria-disabled:opacity-50"
-              disabled={!inPlan && !enabled}
+              className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
               onClick={() => onToggle(status)}
             />
           </li>

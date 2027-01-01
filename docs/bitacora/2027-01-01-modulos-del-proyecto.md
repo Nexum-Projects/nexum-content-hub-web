@@ -19,10 +19,10 @@
 
 ## Validación
 
-- Tests: PASS (93, 10 de este cambio)
+- Tests: PASS (99, 16 de este cambio)
 - Lint, tipos y build: PASS
-- Navegador, build de producción contra el API real con base desechable: PASS, antes de las correcciones de foco y de
-  mensajes 403, que cubren los tests.
+- Navegador, build de producción contra el API real con base desechable: PASS, antes de las correcciones de foco, de
+  mensajes y de conexión perdida, que cubren los tests.
 
 ## Pendiente
 
