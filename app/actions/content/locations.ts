@@ -9,26 +9,8 @@ import type { ProjectLocation } from "./types";
 import { assertCanWrite, formFile, removeImageQuietly, withImageUpload } from "@/lib/storage/with-image-upload";
 import { MAX_SERVER_ACTION_IMAGE_BYTES } from "@/lib/upload-limits";
 import { assertRasterImage } from "@/utils/helpers/image-file";
-import { parseApiError } from "@/utils/helpers/parse-api-error";
-
-function asString(formData: FormData, key: string) {
-  const value = formData.get(key);
-  return typeof value === "string" && value.trim() ? value.trim() : undefined;
-}
-
-function asBoolean(formData: FormData, key: string) {
-  return formData.get(key) === "on";
-}
-
-function asNumber(formData: FormData, key: string) {
-  const value = asString(formData, key);
-  if (!value) {
-    return undefined;
-  }
-
-  const numberValue = Number(value);
-  return Number.isFinite(numberValue) ? numberValue : undefined;
-}
+import { actionError } from "@/utils/helpers/action-error";
+import { asBoolean, asNumber, asString } from "@/utils/helpers/form-data";
 
 const LOG_PREFIX = "[locations-action]";
 
@@ -55,25 +37,7 @@ function logLocationError(step: string, error: unknown, context?: Record<string,
 function mutationError<T>(error: unknown, step: string, context?: Record<string, unknown>): Extract<Awaited<ActionResponse<T>>, { status: "error" }> {
   logLocationError(step, error, context);
 
-  if (isAxiosError(error) && error.response) {
-    const humanizedError = parseApiError(error.response.data);
-    return {
-      status: "error",
-      errors: [
-        {
-          title: humanizedError.title,
-          message: humanizedError.description,
-          statusCode: error.response.status,
-        },
-      ],
-    };
-  }
-
-  const humanizedError = parseApiError(error);
-  return {
-    status: "error",
-    errors: [{ title: humanizedError.title, message: humanizedError.description }],
-  };
+  return actionError(error);
 }
 
 function summarizeFormData(formData: FormData) {

@@ -25,6 +25,8 @@
   de los títulos con emoji.
 - Vitest 3.2 omite de la cobertura los archivos sin tests con corchetes en la ruta. `vitest.config.mts` lo corrige.
 
+- Los tests de las acciones se ejecutaron también sobre el código anterior a unificarlas, con el mismo resultado.
+
 ## Cómo analizar
 
 ```bash

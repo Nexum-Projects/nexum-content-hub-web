@@ -1,4 +1,3 @@
-import getDashboardData from "./get-dashboard-data";
 import getProjectContent from "./get-project-content";
 import getProjectDashboardSummary from "./get-project-dashboard-summary";
 import getProjectSummary from "./get-project-summary";
@@ -101,7 +100,7 @@ export {
   reorderMenuProducts,
   reorderProductCategories,
 } from "./reorder";
-export { getDashboardData, getProjectContent, getProjectDashboardSummary, getProjectMembers, getProjectSummary, getProjects, getUsers };
+export { getProjectContent, getProjectDashboardSummary, getProjectMembers, getProjectSummary, getProjects, getUsers };
 export type { ProjectDashboardSummary } from "./get-project-dashboard-summary";
 export type { ProjectSummary } from "./get-project-summary";
 export type { PaginatedPayload } from "./paginated-list-types";

@@ -1,10 +1,9 @@
 "use server";
 
-import { isAxiosError } from "axios";
 
 import baseAxios from "../baseAxios";
 import type { ActionResponse } from "../types";
-import { parseApiError } from "@/utils/helpers/parse-api-error";
+import { actionError } from "@/utils/helpers/action-error";
 
 export type ProjectDashboardSummary = {
   banners: number;
@@ -21,24 +20,6 @@ export default async function getProjectDashboardSummary(projectId: string): Act
 
     return { status: "success", data: response.data.data };
   } catch (error) {
-    if (isAxiosError(error) && error.response) {
-      const humanizedError = parseApiError(error.response.data);
-      return {
-        status: "error",
-        errors: [
-          {
-            title: humanizedError.title,
-            message: humanizedError.description,
-            statusCode: error.response.status,
-          },
-        ],
-      };
-    }
-
-    const humanizedError = parseApiError(error);
-    return {
-      status: "error",
-      errors: [{ title: humanizedError.title, message: humanizedError.description }],
-    };
+    return actionError(error);
   }
 }

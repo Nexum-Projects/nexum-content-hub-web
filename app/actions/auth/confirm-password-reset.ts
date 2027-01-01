@@ -1,11 +1,10 @@
 "use server";
 
-import { isAxiosError } from "axios";
 import { z } from "zod";
 
 import baseAxios from "../baseAxios";
 import type { ActionResponse } from "../types";
-import { parseApiError } from "@/utils/helpers/parse-api-error";
+import { actionError } from "@/utils/helpers/action-error";
 
 const ConfirmPasswordResetSchema = z.object({
   token: z.string().trim().min(1, "El enlace de recuperación no es válido"),
@@ -37,11 +36,7 @@ export default async function confirmPasswordReset(
       .object({ data: PasswordResetConfirmResponseSchema })
       .safeParse(response.data);
 
-    const body = parsedRoot.success
-      ? parsedRoot.data
-      : parsedWrapped.success
-        ? parsedWrapped.data.data
-        : null;
+    const body = parsedRoot.data ?? parsedWrapped.data?.data;
 
     if (!body) {
       throw new Error("Invalid password reset response shape");
@@ -52,24 +47,6 @@ export default async function confirmPasswordReset(
       data: { message: body.message },
     };
   } catch (error) {
-    if (isAxiosError(error) && error.response) {
-      const humanizedError = parseApiError(error.response.data);
-      return {
-        status: "error",
-        errors: [
-          {
-            title: humanizedError.title,
-            message: humanizedError.description,
-            statusCode: error.response.status,
-          },
-        ],
-      };
-    }
-
-    const humanizedError = parseApiError(error);
-    return {
-      status: "error",
-      errors: [{ title: humanizedError.title, message: humanizedError.description }],
-    };
+    return actionError(error);
   }
 }

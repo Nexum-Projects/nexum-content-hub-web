@@ -1,132 +1,62 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isAxiosError } from "axios";
 
 import baseAxios from "../baseAxios";
 import type { ActionResponse } from "../types";
-import { parseApiError } from "@/utils/helpers/parse-api-error";
+import { actionError } from "@/utils/helpers/action-error";
 
 type ReorderItem = {
   id: string;
   sortOrder: number;
 };
 
-async function reorder(url: string, items: ReorderItem[]): ActionResponse<null> {
+/** `section` es el segmento de la ruta del panel cuando no coincide con el recurso de la API. */
+async function reorder(
+  projectId: string,
+  resource: string,
+  items: ReorderItem[],
+  section = resource,
+): ActionResponse<null> {
   try {
-    await baseAxios.put(url, { items });
-
-    return {
-      status: "success",
-      data: null,
-    };
+    await baseAxios.put(`/admin/projects/${projectId}/${resource}/reorder`, { items });
   } catch (error) {
-    if (isAxiosError(error) && error.response) {
-      const humanizedError = parseApiError(error.response.data);
-      return {
-        status: "error",
-        errors: [
-          {
-            title: humanizedError.title,
-            message: humanizedError.description,
-            statusCode: error.response.status,
-          },
-        ],
-      };
-    }
-
-    const humanizedError = parseApiError(error);
-    return {
-      status: "error",
-      errors: [{ title: humanizedError.title, message: humanizedError.description }],
-    };
+    return actionError(error);
   }
+
+  revalidatePath(`/dashboard/projects/${projectId}/${section}`);
+  revalidatePath(`/dashboard/projects/${projectId}/${section}/order`);
+  return { status: "success", data: null };
 }
 
 export async function reorderProductCategories(projectId: string, items: ReorderItem[]): ActionResponse<null> {
-  const result = await reorder(`/admin/projects/${projectId}/product-categories/reorder`, items);
-
-  if (result.status === "success") {
-    revalidatePath(`/dashboard/projects/${projectId}/categories`);
-    revalidatePath(`/dashboard/projects/${projectId}/categories/order`);
-  }
-
-  return result;
+  return reorder(projectId, "product-categories", items, "categories");
 }
 
 export async function reorderMenuProducts(projectId: string, items: ReorderItem[]): ActionResponse<null> {
-  const result = await reorder(`/admin/projects/${projectId}/menu-products/reorder`, items);
-
-  if (result.status === "success") {
-    revalidatePath(`/dashboard/projects/${projectId}/products`);
-    revalidatePath(`/dashboard/projects/${projectId}/products/order`);
-  }
-
-  return result;
+  return reorder(projectId, "menu-products", items, "products");
 }
 
 export async function reorderEvents(projectId: string, items: ReorderItem[]): ActionResponse<null> {
-  const result = await reorder(`/admin/projects/${projectId}/events/reorder`, items);
-
-  if (result.status === "success") {
-    revalidatePath(`/dashboard/projects/${projectId}/events`);
-    revalidatePath(`/dashboard/projects/${projectId}/events/order`);
-  }
-
-  return result;
+  return reorder(projectId, "events", items);
 }
 
 export async function reorderAwards(projectId: string, items: ReorderItem[]): ActionResponse<null> {
-  const result = await reorder(`/admin/projects/${projectId}/awards/reorder`, items);
-
-  if (result.status === "success") {
-    revalidatePath(`/dashboard/projects/${projectId}/awards`);
-    revalidatePath(`/dashboard/projects/${projectId}/awards/order`);
-  }
-
-  return result;
+  return reorder(projectId, "awards", items);
 }
 
 export async function reorderBanners(projectId: string, items: ReorderItem[]): ActionResponse<null> {
-  const result = await reorder(`/admin/projects/${projectId}/banners/reorder`, items);
-
-  if (result.status === "success") {
-    revalidatePath(`/dashboard/projects/${projectId}/banners`);
-    revalidatePath(`/dashboard/projects/${projectId}/banners/order`);
-  }
-
-  return result;
+  return reorder(projectId, "banners", items);
 }
 
 export async function reorderMedia(projectId: string, items: ReorderItem[]): ActionResponse<null> {
-  const result = await reorder(`/admin/projects/${projectId}/media/reorder`, items);
-
-  if (result.status === "success") {
-    revalidatePath(`/dashboard/projects/${projectId}/media`);
-    revalidatePath(`/dashboard/projects/${projectId}/media/order`);
-  }
-
-  return result;
+  return reorder(projectId, "media", items);
 }
 
 export async function reorderActionButtons(projectId: string, items: ReorderItem[]): ActionResponse<null> {
-  const result = await reorder(`/admin/projects/${projectId}/action-buttons/reorder`, items);
-
-  if (result.status === "success") {
-    revalidatePath(`/dashboard/projects/${projectId}/action-buttons`);
-    revalidatePath(`/dashboard/projects/${projectId}/action-buttons/order`);
-  }
-
-  return result;
+  return reorder(projectId, "action-buttons", items);
 }
 
 export async function reorderLocations(projectId: string, items: ReorderItem[]): ActionResponse<null> {
-  const result = await reorder(`/admin/projects/${projectId}/locations/reorder`, items);
-
-  if (result.status === "success") {
-    revalidatePath(`/dashboard/projects/${projectId}/locations`);
-    revalidatePath(`/dashboard/projects/${projectId}/locations/order`);
-  }
-
-  return result;
+  return reorder(projectId, "locations", items);
 }

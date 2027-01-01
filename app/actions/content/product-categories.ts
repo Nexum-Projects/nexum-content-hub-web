@@ -1,35 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isAxiosError } from "axios";
 
 import baseAxios from "../baseAxios";
 import type { ActionResponse } from "../types";
 import type { ProductCategory } from "./types";
-import { parseApiError } from "@/utils/helpers/parse-api-error";
+import { actionError } from "@/utils/helpers/action-error";
 import type { MenuProductType, MenuSection } from "@/lib/menu-product-type";
-
-function mutationError<T>(error: unknown): Extract<Awaited<ActionResponse<T>>, { status: "error" }> {
-  if (isAxiosError(error) && error.response) {
-    const humanizedError = parseApiError(error.response.data);
-    return {
-      status: "error",
-      errors: [
-        {
-          title: humanizedError.title,
-          message: humanizedError.description,
-          statusCode: error.response.status,
-        },
-      ],
-    };
-  }
-
-  const humanizedError = parseApiError(error);
-  return {
-    status: "error",
-    errors: [{ title: humanizedError.title, message: humanizedError.description }],
-  };
-}
 
 function categoriesPath(projectId: string) {
   return `/dashboard/projects/${projectId}/categories`;
@@ -53,7 +30,7 @@ export async function fetchProductCategories(
     );
     return { status: "success", data: response.data.data ?? [] };
   } catch (error) {
-    return mutationError<ProductCategory[]>(error);
+    return actionError(error);
   }
 }
 
@@ -67,7 +44,7 @@ export async function getProductCategoryDetail(
     );
     return { status: "success", data: response.data.data };
   } catch (error) {
-    return mutationError<ProductCategory>(error);
+    return actionError(error);
   }
 }
 
@@ -89,7 +66,7 @@ export async function createProductCategory(
     revalidatePath(`/dashboard/projects/${projectId}/products`);
     return { status: "success", data: null };
   } catch (error) {
-    return mutationError<null>(error);
+    return actionError(error);
   }
 }
 
@@ -105,6 +82,6 @@ export async function updateProductCategory(
     revalidatePath(`/dashboard/projects/${projectId}/products`);
     return { status: "success", data: null };
   } catch (error) {
-    return mutationError<null>(error);
+    return actionError(error);
   }
 }

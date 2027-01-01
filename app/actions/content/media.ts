@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isAxiosError } from "axios";
 
 import baseAxios from "../baseAxios";
 import type { ActionResponse } from "../types";
@@ -9,40 +8,10 @@ import type { MediaItem } from "./types";
 import { assertCanWrite, formFile, removeImageQuietly, withImageUpload } from "@/lib/storage/with-image-upload";
 import { MAX_SERVER_ACTION_IMAGE_BYTES } from "@/lib/upload-limits";
 import { assertRasterImage } from "@/utils/helpers/image-file";
-import { parseApiError } from "@/utils/helpers/parse-api-error";
+import { actionError } from "@/utils/helpers/action-error";
+import { asBoolean, asString } from "@/utils/helpers/form-data";
 
 type MediaType = MediaItem["type"];
-
-function asString(formData: FormData, key: string) {
-  const value = formData.get(key);
-  return typeof value === "string" && value.trim() ? value.trim() : undefined;
-}
-
-function asBoolean(formData: FormData, key: string) {
-  return formData.get(key) === "on";
-}
-
-function mediaErrorResponse<T>(error: unknown): Extract<Awaited<ActionResponse<T>>, { status: "error" }> {
-  if (isAxiosError(error) && error.response) {
-    const humanizedError = parseApiError(error.response.data);
-    return {
-      status: "error",
-      errors: [
-        {
-          title: humanizedError.title,
-          message: humanizedError.description,
-          statusCode: error.response.status,
-        },
-      ],
-    };
-  }
-
-  const humanizedError = parseApiError(error);
-  return {
-    status: "error",
-    errors: [{ title: humanizedError.title, message: humanizedError.description }],
-  };
-}
 
 export async function createMediaFromForm(projectId: string, formData: FormData): ActionResponse<MediaItem> {
   try {
@@ -82,7 +51,7 @@ export async function createMediaFromForm(projectId: string, formData: FormData)
     revalidatePath(`/dashboard/projects/${projectId}/media/order`);
     return { status: "success", data: response.data.data };
   } catch (error) {
-    return mediaErrorResponse<MediaItem>(error);
+    return actionError(error);
   }
 }
 
@@ -92,7 +61,7 @@ export async function publishMedia(projectId: string, mediaId: string): ActionRe
     revalidatePath(`/dashboard/projects/${projectId}/media`);
     return { status: "success", data: response.data.data };
   } catch (error) {
-    return mediaErrorResponse<MediaItem>(error);
+    return actionError(error);
   }
 }
 
@@ -102,7 +71,7 @@ export async function unpublishMedia(projectId: string, mediaId: string): Action
     revalidatePath(`/dashboard/projects/${projectId}/media`);
     return { status: "success", data: response.data.data };
   } catch (error) {
-    return mediaErrorResponse<MediaItem>(error);
+    return actionError(error);
   }
 }
 
@@ -117,6 +86,6 @@ export async function deactivateMedia(projectId: string, mediaId: string): Actio
     revalidatePath(`/dashboard/projects/${projectId}/media/order`);
     return { status: "success", data: media };
   } catch (error) {
-    return mediaErrorResponse<MediaItem>(error);
+    return actionError(error);
   }
 }

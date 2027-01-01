@@ -1,16 +1,15 @@
 "use server";
 
-import { isAxiosError } from "axios";
 import { z } from "zod";
 
 import baseAxios from "../baseAxios";
 import type { ActionResponse } from "../types";
 import { usernameSchema } from "@/lib/username";
-import { parseApiError } from "@/utils/helpers/parse-api-error";
+import { actionError } from "@/utils/helpers/action-error";
 
 const RegisterSchema = z.object({
   name: usernameSchema,
-  email: z.string().email("Ingresa un correo válido"),
+  email: z.email("Ingresa un correo válido"),
   password: z.string().min(6, "Mínimo 6 caracteres"),
 });
 
@@ -31,24 +30,6 @@ export default async function register(input: RegisterInput): ActionResponse<nul
       data: null,
     };
   } catch (error) {
-    if (isAxiosError(error) && error.response) {
-      const humanizedError = parseApiError(error.response.data);
-      return {
-        status: "error",
-        errors: [
-          {
-            title: humanizedError.title,
-            message: humanizedError.description,
-            statusCode: error.response.status,
-          },
-        ],
-      };
-    }
-
-    const humanizedError = parseApiError(error);
-    return {
-      status: "error",
-      errors: [{ title: humanizedError.title, message: humanizedError.description }],
-    };
+    return actionError(error);
   }
 }
