@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Nexum Content Hub",
-  description: "CMS SaaS para administrar contenido dinamico por proyecto.",
+  description: "CMS SaaS para administrar contenido dinámico por proyecto.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },

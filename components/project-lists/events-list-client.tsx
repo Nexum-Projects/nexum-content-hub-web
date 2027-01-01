@@ -112,7 +112,7 @@ export function EventsListClient({
       <ListEmptyState
         actionHref={createHref}
         actionLabel="Crear primer evento"
-        description="Programa eventos y muestralos en tu sitio."
+        description="Programa eventos y muéstralos en tu sitio."
         icon={CalendarRange}
         title="Aún no hay registros"
       />
@@ -165,7 +165,7 @@ export function EventsListClient({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos</SelectItem>
-                    <SelectItem value="upcoming">Proximos</SelectItem>
+                    <SelectItem value="upcoming">Próximos</SelectItem>
                     <SelectItem value="past">Pasados</SelectItem>
                     <SelectItem value="cancelled">Cancelados</SelectItem>
                   </SelectContent>

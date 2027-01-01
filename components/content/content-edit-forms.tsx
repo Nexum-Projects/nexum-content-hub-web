@@ -365,7 +365,7 @@ function CurrentImage({ imageUrl, title }: { imageUrl?: string | null; title: st
     <div className="overflow-hidden rounded-xl border bg-card">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img alt={title} className="h-56 w-full object-cover" src={imageUrl} />
-      <div className="p-3 text-xs text-muted-foreground">Imagen actual. Al subir una nueva se reemplazara al guardar.</div>
+      <div className="p-3 text-xs text-muted-foreground">Imagen actual. Al subir una nueva se reemplazará al guardar.</div>
     </div>
   );
 }
@@ -655,8 +655,8 @@ export function BannerEditForm({ banner, projectId }: { banner: Banner; projectI
                     <div className="space-y-2">
                       <label className="text-sm font-medium">Abrir en</label>
                       <Select {...form.register(`buttons.${index}.target`)}>
-                        <option value="_self">Misma pestana</option>
-                        <option value="_blank">Nueva pestana</option>
+                        <option value="_self">Misma pestaña</option>
+                        <option value="_blank">Nueva pestaña</option>
                       </Select>
                     </div>
                   </CardContent>

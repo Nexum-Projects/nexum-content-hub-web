@@ -221,7 +221,7 @@ export function CategoryForm({
                 <div className="flex items-start justify-between gap-4 rounded-xl border p-4">
                   <div>
                     <p className="text-sm font-medium">Publicada</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Visible en el listado publico.</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Visible en el listado público.</p>
                   </div>
                   <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
                 </div>

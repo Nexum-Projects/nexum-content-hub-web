@@ -85,7 +85,7 @@ function UserCombobox({
         </div>
         <div className="max-h-64 overflow-y-auto p-1">
           {filteredUsers.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">Sin coincidencias con la busqueda.</p>
+            <p className="px-3 py-6 text-center text-sm text-muted-foreground">Sin coincidencias con la búsqueda.</p>
           ) : (
             filteredUsers.map((user) => {
               const isSelected = user.id === value;

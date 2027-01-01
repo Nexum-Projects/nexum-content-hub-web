@@ -228,7 +228,7 @@ export function CategoriesListClient({
       </div>
 
       <ListPaginationFooter
-        entityLabel="categorias"
+        entityLabel="categorías"
         isPending={isPending}
         meta={meta}
         onLimitChange={(n) => pushParams({ limit: String(n), page: "1" })}

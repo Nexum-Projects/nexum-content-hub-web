@@ -1,10 +1,10 @@
 import { Calendar, Clock, ExternalLink, ImagePlus, Trophy, Utensils } from "lucide-react";
 
 import { getProjectContent, getProjectDashboardSummary } from "@/app/actions/content";
-import type { DashboardData } from "@/app/actions/content";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ListDateTimeGT } from "@/components/resource-lists/list-datetime-gt";
+import { recentActivity, siteUrl } from "@/lib/project-overview";
 
 function StatCard({ icon: Icon, label, value, tone }: { icon: typeof ImagePlus; label: string; value: number; tone: string }) {
   return (
@@ -23,41 +23,6 @@ function StatCard({ icon: Icon, label, value, tone }: { icon: typeof ImagePlus; 
   );
 }
 
-type ActivityItem = { id: string; text: string; at: string };
-
-/** Últimos registros modificados, con su fecha real. */
-function recentActivity(data: DashboardData | null): ActivityItem[] {
-  if (!data) {
-    return [];
-  }
-
-  const entries = [
-    ...data.products.map((item) => ({ kind: "Producto", name: item.name, item })),
-    ...data.events.map((item) => ({ kind: "Evento", name: item.title, item })),
-    ...data.banners.map((item) => ({ kind: "Banner", name: item.title, item })),
-    ...data.awards.map((item) => ({ kind: "Logro", name: item.title, item })),
-  ];
-
-  return entries
-    .flatMap(({ kind, name, item }) => {
-      const at = item.updatedAt ?? item.createdAt;
-      return at ? [{ id: `${kind}-${item.id}`, text: `${kind}: ${name}`, at }] : [];
-    })
-    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
-    .slice(0, 5);
-}
-
-/** El dominio se guarda como texto libre («ejemplo.com»): solo se enlaza si da una URL http(s) válida. */
-function siteUrl(domain?: string | null) {
-  const value = domain?.trim();
-  if (!value) {
-    return null;
-  }
-
-  const url = /^https?:\/\//i.test(value) ? value : `https://${value}`;
-  return URL.canParse(url) ? url : null;
-}
-
 export default async function ProjectOverviewPage({
   params,
 }: {
@@ -74,10 +39,10 @@ export default async function ProjectOverviewPage({
     summaryResult.status === "success"
       ? summaryResult.data
       : {
-          banners: data?.banners.length ?? 0,
-          products: data?.products.length ?? 0,
-          events: data?.events.length ?? 0,
-          awards: data?.awards.length ?? 0,
+          banners: data?.banners.filter((item) => item.isPublished).length ?? 0,
+          products: data?.products.filter((item) => item.isPublished).length ?? 0,
+          events: data?.events.filter((item) => item.isPublished).length ?? 0,
+          awards: data?.awards.filter((item) => item.isPublished).length ?? 0,
         };
   const activity = recentActivity(data);
   const publicUrl = siteUrl(project?.domain);
@@ -118,7 +83,7 @@ export default async function ProjectOverviewPage({
             <CardDescription>Últimos cambios del proyecto.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {activity.length === 0 && (
+            {data && activity.length === 0 && (
               <p className="text-sm text-muted-foreground">Todavía no hay cambios que mostrar.</p>
             )}
             {activity.map((item) => (
@@ -151,7 +116,7 @@ export default async function ProjectOverviewPage({
                   </a>
                 </Button>
               ) : (
-                <p className="mt-5 text-sm text-white/80">Este proyecto no tiene un dominio configurado.</p>
+                project && <p className="mt-5 text-sm text-white/80">Este proyecto no tiene un dominio válido configurado.</p>
               )}
             </div>
           </CardContent>

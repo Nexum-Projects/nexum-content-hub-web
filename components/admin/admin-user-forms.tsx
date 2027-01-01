@@ -279,7 +279,7 @@ function ProjectMembershipsSection({
         {fields.length === 0 ? (
           <div className="rounded-xl border border-dashed bg-muted/20 p-6 text-center">
             <p className="text-sm font-medium">Este usuario aún no tiene acceso a ningún proyecto.</p>
-            <p className="mt-1 text-sm text-muted-foreground">Agrega una membresia cuando quieras darle acceso puntual.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Agrega una membresía cuando quieras darle acceso puntual.</p>
             <Button className="mt-4" onClick={() => append({ projectId: "", role: "MARKETING" })} type="button">
               <Plus className="h-4 w-4" />
               Agregar proyecto

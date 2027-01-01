@@ -210,7 +210,7 @@ export function AwardForm({ projectId }: { projectId: string }) {
             <CardContent className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <label className="text-sm font-medium" htmlFor="sourceName">Fuente</label>
-                <Input id="sourceName" placeholder="Ej. Revista Gastronomica" {...register("sourceName")} />
+                <Input id="sourceName" placeholder="Ej. Revista Gastronómica" {...register("sourceName")} />
                 <FieldError message={errors.sourceName?.message} />
               </div>
               <div className="space-y-2">

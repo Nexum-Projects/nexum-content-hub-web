@@ -536,7 +536,7 @@ export function LocationsListClient({
 
               <Alert>
                 <Navigation className="h-4 w-4" />
-                <AlertTitle>Orden automatico</AlertTitle>
+                <AlertTitle>Orden automático</AlertTitle>
                 <AlertDescription>Las nuevas ubicaciones se agregan al final de la lista. Puedes reordenarlas desde la pantalla de ordenamiento.</AlertDescription>
               </Alert>
 

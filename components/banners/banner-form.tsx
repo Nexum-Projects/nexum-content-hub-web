@@ -541,8 +541,8 @@ function SortableButtonCard({
           <div className="space-y-2">
             <label className="text-sm font-medium">Abrir en</label>
             <Select {...register(`buttons.${index}.target`)}>
-              <option value="_self">Misma pestana</option>
-              <option value="_blank">Nueva pestana</option>
+              <option value="_self">Misma pestaña</option>
+              <option value="_blank">Nueva pestaña</option>
             </Select>
           </div>
         </div>
