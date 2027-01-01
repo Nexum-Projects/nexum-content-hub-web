@@ -33,7 +33,7 @@ import { USERNAME_HINT, usernameSchema } from "@/lib/username";
 import { humanizePlatformRole, humanizeProjectMemberRole } from "@/utils/helpers/humanize-enum";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ACCEPTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 const optionalAvatarFileSchema = z
   .custom<File | undefined>((v) => v === undefined || v instanceof File)
@@ -42,7 +42,7 @@ const optionalAvatarFileSchema = z
     if (!file) {
       return;
     }
-    if (!ACCEPTED_TYPES.includes(file.type)) {
+    if (!ACCEPTED_TYPES.has(file.type)) {
       ctx.addIssue({ code: "custom", message: "Usa JPG, PNG o WEBP" });
     }
     if (file.size > MAX_FILE_SIZE) {
@@ -76,7 +76,7 @@ function uniqueProjectMemberships<T extends { projectMemberships?: Array<{ proje
 const createUserFormSchema = z
   .object({
     name: usernameSchema,
-    email: z.string().email("Correo no válido"),
+    email: z.email("Correo no válido"),
     password: z.string().min(6, "Mínimo 6 caracteres"),
     platformRole: z.enum(["USER", "SUPER_ADMIN"]),
     avatarFile: optionalAvatarFileSchema,
@@ -141,12 +141,12 @@ function ProjectCombobox({
   onChange,
   projects,
   value,
-}: {
+}: Readonly<{
   disabledProjectIds: string[];
   onChange: (value: string) => void;
   projects: Project[];
   value?: string;
-}) {
+}>) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const selectedProject = findProject(projects, value);
@@ -220,7 +220,7 @@ function ProjectCombobox({
   );
 }
 
-function RoleSelect({ onChange, value }: { onChange: (value: ProjectMemberRole) => void; value: ProjectMemberRole }) {
+function RoleSelect({ onChange, value }: Readonly<{ onChange: (value: ProjectMemberRole) => void; value: ProjectMemberRole }>) {
   return (
     <RadixSelect onValueChange={(next) => onChange(next as ProjectMemberRole)} value={value}>
       <SelectTrigger>
@@ -252,11 +252,11 @@ function ProjectMembershipsSection({
   control,
   errors,
   projects,
-}: {
+}: Readonly<{
   control: Control<ProjectMembershipFormModel>;
   errors: unknown;
   projects: Project[];
-}) {
+}>) {
   const { append, fields, remove } = useFieldArray({
     control,
     name: "projectMemberships",
@@ -312,7 +312,7 @@ function ProjectMembershipsSection({
                       name={`projectMemberships.${index}.projectId`}
                       render={({ field: projectField }) => (
                         <div className="space-y-2">
-                          <label className="text-sm font-medium">Proyecto</label>
+                          <p className="text-sm font-medium">Proyecto</p>
                           <ProjectCombobox
                             disabledProjectIds={selectedProjectIds}
                             onChange={projectField.onChange}
@@ -328,7 +328,7 @@ function ProjectMembershipsSection({
                       name={`projectMemberships.${index}.role`}
                       render={({ field: roleField }) => (
                         <div className="space-y-2">
-                          <label className="text-sm font-medium">Rol</label>
+                          <p className="text-sm font-medium">Rol</p>
                           <RoleSelect onChange={roleField.onChange} value={roleField.value ?? "MARKETING"} />
                           <FieldError message={projectMembershipFieldError(errors, index, "role")} />
                         </div>
@@ -359,10 +359,10 @@ function ProjectMembershipsSection({
 export function AdminUserCreateForm({
   projects = [],
   showProjectAssignment = false,
-}: {
+}: Readonly<{
   projects?: Project[];
   showProjectAssignment?: boolean;
-}) {
+}>) {
   const router = useRouter();
   const {
     control,
@@ -518,7 +518,7 @@ export function AdminUserCreateForm({
 
 const editUserFormSchema = z.object({
   name: usernameSchema,
-  email: z.string().email("Correo no válido"),
+  email: z.email("Correo no válido"),
   password: z.string().refine((val) => !val || val.length >= 6, "Mínimo 6 caracteres si cambias la contraseña"),
   platformRole: z.enum(["USER", "SUPER_ADMIN"]),
   avatarFile: optionalAvatarFileSchema,
@@ -534,13 +534,13 @@ export function AdminUserEditForm({
   initialProjectMemberships = [],
   projects = [],
   showProjectAssignment = false,
-}: {
+}: Readonly<{
   user: User;
   existingAvatarUrl: string | null;
   initialProjectMemberships?: ExistingUserProjectMembership[];
   projects?: Project[];
   showProjectAssignment?: boolean;
-}) {
+}>) {
   const router = useRouter();
   const {
     control,

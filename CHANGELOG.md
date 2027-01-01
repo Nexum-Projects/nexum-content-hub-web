@@ -18,6 +18,12 @@ Los cambios anteriores a este archivo están en el historial de git.
   - Horario de atención: los días se ordenan de lunes a domingo.
   - Textos: tildes y eñes corregidas en la interfaz.
 
+- **Formularios de contenido**:
+  - La zona para subir imágenes se puede usar con el teclado.
+  - Si el archivo no es válido, se explica el motivo junto a la imagen. Antes, en varios formularios, no pasaba nada.
+  - Los botones del editor de texto tienen nombre para lectores de pantalla y se marcan según la posición del cursor.
+  - Las etiquetas de los formularios de edición llevan a su campo.
+
 ### Changed
 
 - **Calidad del código (SonarQube)**:
@@ -25,6 +31,8 @@ Los cambios anteriores a este archivo están en el historial de git.
   - Los permisos de un miembro se cargan en `MemberPermissionsSection`.
   - Acciones del servidor: los errores de la API (`actionError`), los formularios, el orden y los listados con filtros
     usan una sola función cada uno.
+  - Productos y banners usan el editor de texto y la subida de imágenes comunes, en lugar de copias propias.
+  - El aviso de cambios sin guardar sale de `useUnsavedWarning`.
 
 ### Removed
 

@@ -57,7 +57,7 @@ import { humanizeBannerButtonVariant } from "@/utils/helpers/humanize-enum";
 import { SafeHtml } from "@/components/content/safe-html";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ACCEPTED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 const optionalImageFile = z
   .custom<File | undefined>(
@@ -70,7 +70,7 @@ const optionalImageFile = z
       return;
     }
 
-    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+    if (!ACCEPTED_IMAGE_TYPES.has(file.type)) {
       ctx.addIssue({ code: "custom", message: "Usa una imagen JPG, PNG o WEBP." });
     }
 
@@ -318,11 +318,11 @@ function SaveFooter({
   cancelHref,
   isSubmitting,
   label,
-}: {
+}: Readonly<{
   cancelHref: string;
   isSubmitting: boolean;
   label: string;
-}) {
+}>) {
   return (
     <CardFooter className="flex flex-col-reverse gap-3 border-t p-5 sm:flex-row sm:justify-end">
       <FormSaveActions cancelHref={cancelHref} isSubmitting={isSubmitting} stackOnSmallScreens submitLabel={label} />
@@ -330,7 +330,7 @@ function SaveFooter({
   );
 }
 
-function HeaderActions({ backHref, title }: { backHref: string; title: string }) {
+function HeaderActions({ backHref, title }: Readonly<{ backHref: string; title: string }>) {
   return (
     <header className="space-y-4">
       <Button asChild className="rounded-lg" variant="outline">
@@ -350,7 +350,7 @@ function HeaderActions({ backHref, title }: { backHref: string; title: string })
   );
 }
 
-function CurrentImage({ imageUrl, title }: { imageUrl?: string | null; title: string }) {
+function CurrentImage({ imageUrl, title }: Readonly<{ imageUrl?: string | null; title: string }>) {
   if (!imageUrl) {
     return (
       <div className="grid min-h-44 place-items-center rounded-xl border bg-muted/30 p-6 text-center text-muted-foreground">
@@ -375,11 +375,11 @@ function PublicationSwitches<T extends FieldValues & { isPublished: boolean; isF
   control,
   disabled,
   featured,
-}: {
+}: Readonly<{
   control: Control<T>;
   disabled: boolean;
   featured?: boolean;
-}) {
+}>) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Controller
@@ -421,14 +421,14 @@ function PreviewCard({
   imageUrl,
   published,
   title,
-}: {
+}: Readonly<{
   badge: string;
   buttons?: Array<{ label: string; variant?: "PRIMARY" | "SECONDARY" }>;
   description?: string;
   imageUrl?: string | null;
   published?: boolean;
   title: string;
-}) {
+}>) {
 
   return (
     <Card className="sticky top-24 h-fit self-start rounded-xl border shadow-sm">
@@ -479,7 +479,7 @@ function PreviewCard({
   );
 }
 
-export function BannerEditForm({ banner, projectId }: { banner: Banner; projectId: string }) {
+export function BannerEditForm({ banner, projectId }: Readonly<{ banner: Banner; projectId: string }>) {
   const router = useRouter();
   const [previewUrl, setPreviewUrl] = useStateOrCurrent(banner.imageUrl);
   const form = useForm<BannerEditValues>({
@@ -554,7 +554,7 @@ export function BannerEditForm({ banner, projectId }: { banner: Banner; projectI
                 <FieldError message={form.formState.errors.title?.message} />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Descripción</label>
+                <p className="text-sm font-medium">Descripción</p>
                 <Controller
                   control={form.control}
                   name="description"
@@ -632,25 +632,25 @@ export function BannerEditForm({ banner, projectId }: { banner: Banner; projectI
                   <Separator />
                   <CardContent className="grid gap-4 p-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <label className="text-sm font-medium">Texto</label>
-                      <Input placeholder="Ej. Ver menú" {...form.register(`buttons.${index}.label`)} />
+                      <label className="text-sm font-medium" htmlFor={`buttons.${index}.label`}>Texto</label>
+                      <Input id={`buttons.${index}.label`} placeholder="Ej. Ver menú" {...form.register(`buttons.${index}.label`)} />
                       <FieldError message={form.formState.errors.buttons?.[index]?.label?.message} />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm font-medium">URL destino</label>
-                      <Input placeholder="Ej. /menu" {...form.register(`buttons.${index}.url`)} />
+                      <label className="text-sm font-medium" htmlFor={`buttons.${index}.url`}>URL destino</label>
+                      <Input id={`buttons.${index}.url`} placeholder="Ej. /menu" {...form.register(`buttons.${index}.url`)} />
                       <FieldError message={form.formState.errors.buttons?.[index]?.url?.message} />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm font-medium">Variante</label>
-                      <Select {...form.register(`buttons.${index}.variant`)}>
+                      <label className="text-sm font-medium" htmlFor={`buttons.${index}.variant`}>Variante</label>
+                      <Select id={`buttons.${index}.variant`} {...form.register(`buttons.${index}.variant`)}>
                         <option value="PRIMARY">Principal</option>
                         <option value="SECONDARY">Secundario</option>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm font-medium">Abrir en</label>
-                      <Select {...form.register(`buttons.${index}.target`)}>
+                      <label className="text-sm font-medium" htmlFor={`buttons.${index}.target`}>Abrir en</label>
+                      <Select id={`buttons.${index}.target`} {...form.register(`buttons.${index}.target`)}>
                         <option value="_self">Misma pestaña</option>
                         <option value="_blank">Nueva pestaña</option>
                       </Select>
@@ -680,11 +680,11 @@ export function ProductEditForm({
   product,
   projectId,
   categories,
-}: {
+}: Readonly<{
   product: MenuProduct;
   projectId: string;
   categories: ProductCategory[];
-}) {
+}>) {
   const router = useRouter();
   const [previewUrl, setPreviewUrl] = useStateOrCurrent(product.imageUrl);
   const form = useForm<ProductEditValues>({
@@ -791,8 +791,8 @@ export function ProductEditForm({
     >
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
-          <label className="text-sm font-medium">Tipo</label>
-          <Select {...form.register("type")}>
+          <label className="text-sm font-medium" htmlFor="type">Tipo</label>
+          <Select id="type" {...form.register("type")}>
             {MENU_PRODUCT_TYPES.map((t) => (
               <option key={t} value={t}>
                 {humanizeMenuProductType(t)}
@@ -802,7 +802,7 @@ export function ProductEditForm({
         </div>
         {showCategoryField ? (
           <div className="space-y-2">
-            <label className="text-sm font-medium">
+            <label className="text-sm font-medium" htmlFor="categoryId">
               Categoría
               {typeNeedsCategory(values.type) ? (
                 <>
@@ -820,7 +820,7 @@ export function ProductEditForm({
                 .
               </p>
             ) : (
-              <Select {...form.register("categoryId")}>
+              <Select id="categoryId" {...form.register("categoryId")}>
                 <option value="">
                   {typeNeedsCategory(values.type) ? "Selecciona una categoría" : "Sin categoría"}
                 </option>
@@ -853,13 +853,13 @@ export function ProductEditForm({
           {values.hasMeasurement ? (
             <div className="grid gap-3 pt-1 sm:grid-cols-[1fr_160px]">
               <div className="space-y-2">
-                <label className="text-sm font-medium">Cantidad</label>
-                <Input inputMode="decimal" placeholder="Ej. 340" {...form.register("measurementValue")} />
+                <label className="text-sm font-medium" htmlFor="measurementValue">Cantidad</label>
+                <Input id="measurementValue" inputMode="decimal" placeholder="Ej. 340" {...form.register("measurementValue")} />
                 <FieldError message={form.formState.errors.measurementValue?.message} />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Unidad</label>
-                <Select {...form.register("measurementUnit")}>
+                <label className="text-sm font-medium" htmlFor="measurementUnit">Unidad</label>
+                <Select id="measurementUnit" {...form.register("measurementUnit")}>
                   {PRODUCT_MEASUREMENT_UNITS.map((unit) => (
                     <option key={unit} value={unit}>
                       {humanizeProductMeasurementUnit(unit)}
@@ -893,8 +893,8 @@ export function ProductEditForm({
           />
           {values.hasPrice ? (
             <div className="space-y-2 pt-1">
-              <label className="text-sm font-medium">Precio</label>
-              <Input inputMode="decimal" placeholder="Ej. 35.00" {...form.register("price")} />
+              <label className="text-sm font-medium" htmlFor="price">Precio</label>
+              <Input id="price" inputMode="decimal" placeholder="Ej. 35.00" {...form.register("price")} />
               <FieldError message={form.formState.errors.price?.message} />
             </div>
           ) : (
@@ -909,7 +909,7 @@ export function ProductEditForm({
   );
 }
 
-export function EventEditForm({ event, projectId }: { event: EventItem; projectId: string }) {
+export function EventEditForm({ event, projectId }: Readonly<{ event: EventItem; projectId: string }>) {
   const router = useRouter();
   const [previewUrl, setPreviewUrl] = useStateOrCurrent(event.imageUrl);
   const initialLocation = eventLocationValue(event);
@@ -1077,8 +1077,8 @@ export function EventEditForm({ event, projectId }: { event: EventItem; projectI
           <FieldError message={form.formState.errors.location?.message} />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Estado</label>
-          <Select {...form.register("status")}>
+          <label className="text-sm font-medium" htmlFor="status">Estado</label>
+          <Select id="status" {...form.register("status")}>
             <option value="ACTIVE">Activo</option>
             <option value="CANCELLED">Cancelado</option>
             <option value="FINISHED">Finalizado</option>
@@ -1102,8 +1102,8 @@ export function EventEditForm({ event, projectId }: { event: EventItem; projectI
           />
           {values.hasCapacity ? (
             <div className="space-y-2 pt-1">
-              <label className="text-sm font-medium">Capacidad</label>
-              <Input inputMode="numeric" placeholder="Ej. 80" {...form.register("capacity")} />
+              <label className="text-sm font-medium" htmlFor="capacity">Capacidad</label>
+              <Input id="capacity" inputMode="numeric" placeholder="Ej. 80" {...form.register("capacity")} />
               <FieldError message={form.formState.errors.capacity?.message} />
             </div>
           ) : (
@@ -1130,8 +1130,8 @@ export function EventEditForm({ event, projectId }: { event: EventItem; projectI
           />
           {values.hasPrice ? (
             <div className="space-y-2 pt-1">
-              <label className="text-sm font-medium">Precio</label>
-              <Input inputMode="decimal" placeholder="Ej. 125.00" {...form.register("price")} />
+              <label className="text-sm font-medium" htmlFor="price">Precio</label>
+              <Input id="price" inputMode="decimal" placeholder="Ej. 125.00" {...form.register("price")} />
               <FieldError message={form.formState.errors.price?.message} />
             </div>
           ) : (
@@ -1146,7 +1146,7 @@ export function EventEditForm({ event, projectId }: { event: EventItem; projectI
   );
 }
 
-export function AwardEditForm({ award, projectId }: { award: Award; projectId: string }) {
+export function AwardEditForm({ award, projectId }: Readonly<{ award: Award; projectId: string }>) {
   const router = useRouter();
   const [previewUrl, setPreviewUrl] = useStateOrCurrent(award.imageUrl);
   const form = useForm<AwardEditValues>({
@@ -1211,13 +1211,13 @@ export function AwardEditForm({ award, projectId }: { award: Award; projectId: s
     >
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
-          <label className="text-sm font-medium">Fuente</label>
-          <Input placeholder="Ej. Revista especializada" {...form.register("sourceName")} />
+          <label className="text-sm font-medium" htmlFor="sourceName">Fuente</label>
+          <Input id="sourceName" placeholder="Ej. Revista especializada" {...form.register("sourceName")} />
           <FieldError message={form.formState.errors.sourceName?.message} />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">URL fuente</label>
-          <Input placeholder="https://..." {...form.register("sourceUrl")} />
+          <label className="text-sm font-medium" htmlFor="sourceUrl">URL fuente</label>
+          <Input id="sourceUrl" placeholder="https://..." {...form.register("sourceUrl")} />
           <FieldError message={form.formState.errors.sourceUrl?.message} />
         </div>
         <div className="space-y-2 md:col-span-2">
@@ -1279,7 +1279,7 @@ function ContentEntityForm<T extends CommonEditValues>({
   imageRemoved = false,
   onRemoveCurrentImage,
   onImageFileChange,
-}: {
+}: Readonly<{
   detailHref: string;
   listHref: string;
   badge: string;
@@ -1301,7 +1301,7 @@ function ContentEntityForm<T extends CommonEditValues>({
   imageRemoved?: boolean;
   onRemoveCurrentImage?: () => void;
   onImageFileChange?: (file: File | undefined) => void;
-}) {
+}>) {
   const visibleCurrentImageUrl = imageRemoved && !imageFile ? null : currentImageUrl;
   const remotePreviewUrl = imageRemoved || imageFile ? null : (currentImageUrl ?? null);
 
@@ -1317,12 +1317,12 @@ function ContentEntityForm<T extends CommonEditValues>({
             </CardHeader>
             <CardContent className="space-y-5">
               <div className="space-y-2">
-                <label className="text-sm font-medium">{titlePath === "name" ? "Nombre" : "Título"}</label>
-                <Input placeholder={titlePath === "name" ? "Ej. Latte de vainilla" : "Ej. Noche de jazz"} {...form.register(titlePath)} />
+                <label className="text-sm font-medium" htmlFor={titlePath}>{titlePath === "name" ? "Nombre" : "Título"}</label>
+                <Input id={titlePath} placeholder={titlePath === "name" ? "Ej. Latte de vainilla" : "Ej. Noche de jazz"} {...form.register(titlePath)} />
                 <FieldError message={getFormError(form.formState.errors, titlePath)} />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Descripción</label>
+                <p className="text-sm font-medium">Descripción</p>
                 <Controller
                   control={form.control}
                   name={"description" as Path<T>}
