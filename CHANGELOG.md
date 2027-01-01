@@ -7,6 +7,8 @@ Los cambios anteriores a este archivo están en el historial de git.
 
 ### Fixed
 
+- **Planes con reservas y tienda**: los planes y los permisos de miembros aceptan los recursos `RESERVATIONS` y `STORE`. Sin
+  ellos, guardar un plan con esas casillas no hacía nada ni mostraba un error.
 - **Confianza y usabilidad del panel**:
   - Dashboard del proyecto: «Actividad reciente» muestra los últimos registros modificados con su fecha real, sin horarios
     ni contenido de ejemplo.
