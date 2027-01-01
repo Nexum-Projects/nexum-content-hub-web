@@ -2,6 +2,14 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  plugins: [
+    {
+      // La cobertura pide las rutas con corchetes (`[projectId]`) codificadas y sin esto las omite.
+      name: "decode-bracket-paths",
+      enforce: "pre",
+      resolveId: (id) => (id.includes("%5B") ? decodeURIComponent(id) : undefined),
+    },
+  ],
   resolve: { alias: { "@": fileURLToPath(new URL(".", import.meta.url)).replace(/\/$/, "") } },
   esbuild: { jsx: "automatic" },
   test: {

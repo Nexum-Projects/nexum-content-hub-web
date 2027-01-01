@@ -21,7 +21,9 @@
 ## Decisiones
 
 - La cobertura usa `experimentalAstAwareRemapping`: sin esa opción, V8 cuenta cada línea de JSX como instrucción.
-- El color de las miniaturas sin imagen sale de un hash de 32 bits. El test lo compara con el cálculo anterior.
+- El color de las miniaturas sin imagen conserva su cálculo: con `codePointAt`, como sugiere la regla, cambiaría el color
+  de los títulos con emoji.
+- Vitest 3.2 omite de la cobertura los archivos sin tests con corchetes en la ruta. `vitest.config.mts` lo corrige.
 
 ## Cómo analizar
 

@@ -39,7 +39,7 @@ function isNextRedirectError(err: unknown) {
   );
 }
 
-function logoFileError(logo?: File) {
+export function logoFileError(logo?: File) {
   if (!(logo instanceof File) || logo.size === 0) {
     return null;
   }
@@ -50,7 +50,7 @@ function logoFileError(logo?: File) {
   return isRaster ? null : "El logo debe ser JPG, PNG o WEBP";
 }
 
-function iconFileError(icon?: File) {
+export function iconFileError(icon?: File) {
   if (!(icon instanceof File) || icon.size === 0) {
     return null;
   }
@@ -58,7 +58,8 @@ function iconFileError(icon?: File) {
     return "El icono no debe superar 2MB";
   }
   const isSvg =
-    icon.name.toLowerCase().endsWith(".svg") && ["", "image/svg+xml", "application/octet-stream"].includes(icon.type);
+    icon.name.split(".").pop()?.toLowerCase() === "svg" &&
+    ["", "image/svg+xml", "application/octet-stream"].includes(icon.type);
   return isSvg ? null : "El icono solo puede ser un archivo SVG";
 }
 

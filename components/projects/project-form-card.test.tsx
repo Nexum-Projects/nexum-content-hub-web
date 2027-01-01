@@ -9,7 +9,7 @@ vi.mock("@/app/actions/content", () => actions);
 vi.mock("sonner", () => ({ toast }));
 
 import type { Plan, Project } from "@/app/actions/content/types";
-import { ProjectFormPage } from "./project-form-card";
+import { iconFileError, logoFileError, ProjectFormPage } from "./project-form-card";
 
 const plans = [{ id: "plan-1", name: "Básico" }] as Plan[];
 const texts = {
@@ -82,4 +82,21 @@ it.each([
 
   expect(await screen.findByText(message)).toBeTruthy();
   expect(actions.createProject).not.toHaveBeenCalled();
+});
+
+const NO_LOGO = "El logo debe ser JPG, PNG o WEBP";
+const NO_ICON = "El icono solo puede ser un archivo SVG";
+
+it.each([
+  [logoFileError, "logo.webp", "image/webp", null],
+  [logoFileError, "logo.JPG", "", null],
+  [logoFileError, "logo.gif", "image/gif", NO_LOGO],
+  [logoFileError, "logo.gif", "", NO_LOGO],
+  [iconFileError, "icono.SVG", "", null],
+  [iconFileError, "icono.svg", "application/octet-stream", null],
+  [iconFileError, "svg", "image/svg+xml", null],
+  [iconFileError, "icono.txt", "", NO_ICON],
+  [iconFileError, "icono.svg", "image/png", NO_ICON],
+])("%o valida el formato de %s (%s)", (validate, name, type, message) => {
+  expect(validate(new File(["x"], name, { type }))).toBe(message);
 });

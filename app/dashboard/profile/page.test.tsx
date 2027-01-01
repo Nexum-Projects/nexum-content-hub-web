@@ -43,5 +43,7 @@ it("muestra los datos de la API antes que los de la sesión", async () => {
 
   expect(screen.getByRole("heading", { level: 1, name: "Ana María" })).toBeTruthy();
   expect(screen.getByText("Acceso suspendido")).toBeTruthy();
+  expect(screen.getAllByText("Inactivo")).toHaveLength(2);
+  expect(screen.queryByText("Activo")).toBeNull();
   expect(screen.queryByRole("link", { name: "Editar perfil" })).toBeNull();
 });
