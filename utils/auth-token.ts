@@ -19,7 +19,7 @@ export type SessionClaims = {
 };
 
 function decodeBase64Url(input: string) {
-  const base64 = input.replace(/-/g, "+").replace(/_/g, "/");
+  const base64 = input.replaceAll("-", "+").replaceAll("_", "/");
   const padded = base64 + "===".slice((base64.length + 3) % 4);
 
   if (typeof atob === "function") {

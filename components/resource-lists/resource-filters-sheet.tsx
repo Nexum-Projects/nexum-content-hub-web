@@ -29,7 +29,7 @@ export function ResourceFiltersSheet({
   children,
   title = "Filtros",
   description = "Ajusta la vista del listado. Los cambios se reflejan en la URL.",
-}: ResourceFiltersSheetProps) {
+}: Readonly<ResourceFiltersSheetProps>) {
   const [open, setOpen] = useState(false);
 
   return (

@@ -6,7 +6,7 @@ import { LocationsReorderClient } from "@/components/reorder/locations-reorder-c
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
-export default async function LocationsOrderPage({ params }: { params: Promise<{ projectId: string }> }) {
+export default async function LocationsOrderPage({ params }: Readonly<{ params: Promise<{ projectId: string }> }>) {
   const { projectId } = await params;
   const [projectResult, locationsResult] = await Promise.all([
     getProjectSummary(projectId),

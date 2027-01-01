@@ -32,13 +32,13 @@ export function MemberPermissionsForm({
   memberId,
   planResources,
   initialPermissions,
-}: {
+}: Readonly<{
   projectId: string;
   memberId: string;
   /** Recursos del plan vigente del proyecto. */
   planResources: CmsResource[];
   initialPermissions: ResourcePermissions;
-}) {
+}>) {
   const router = useRouter();
   const [permissions, setPermissions] = useState<ResourcePermissions>(initialPermissions);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -56,7 +56,7 @@ export function MemberPermissionsForm({
     });
   }
 
-  async function onSubmit(event: React.FormEvent) {
+  async function onSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setIsSubmitting(true);
     const result = await replaceMemberPermissions(projectId, memberId, permissions);

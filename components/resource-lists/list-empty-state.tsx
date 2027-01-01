@@ -13,13 +13,13 @@ export function ListEmptyState({
   description,
   actionHref,
   actionLabel,
-}: {
+}: Readonly<{
   icon: LucideIcon;
   title: string;
   description: string;
   actionHref: string;
   actionLabel: string;
-}) {
+}>) {
   return (
     <Card className="mx-auto max-w-md rounded-xl border border-dashed border-border bg-muted/15">
       <CardContent className="flex flex-col items-center gap-4 px-6 py-12 text-center">

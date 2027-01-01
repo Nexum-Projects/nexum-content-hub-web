@@ -11,5 +11,5 @@ export function composeDateTime(date?: string, time?: string) {
   if (!date) {
     return "";
   }
-  return `${date}T${time && time.trim() ? time : "00:00"}`;
+  return `${date}T${time?.trim() ? time : "00:00"}`;
 }

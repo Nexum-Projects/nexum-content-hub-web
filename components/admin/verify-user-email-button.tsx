@@ -22,10 +22,10 @@ import { cn } from "@/lib/utils";
 export function VerifyUserEmailButton({
   userId,
   userEmail,
-}: {
+}: Readonly<{
   userId: string;
   userEmail: string;
-}) {
+}>) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();

@@ -4,11 +4,11 @@ export function DataTable({
   headers,
   children,
   minWidth = 720,
-}: {
+}: Readonly<{
   headers: string[];
   children: ReactNode;
   minWidth?: number;
-}) {
+}>) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm" style={{ minWidth }}>

@@ -3,13 +3,13 @@
 import * as React from "react";
 import type { VariantProps } from "class-variance-authority";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { DayPicker, type DayButtonProps, getDefaultClassNames } from "react-day-picker";
+import { DayPicker, type ChevronProps, type DayButtonProps, type RootProps, getDefaultClassNames } from "react-day-picker";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
-  buttonVariant?: VariantProps<typeof buttonVariants>["variant"];
+  buttonVariant?: NonNullable<VariantProps<typeof buttonVariants>["variant"]>;
 };
 
 function CalendarDayButton({ className, day, modifiers, ...props }: DayButtonProps) {
@@ -45,6 +45,17 @@ function CalendarDayButton({ className, day, modifiers, ...props }: DayButtonPro
   );
 }
 
+function CalendarRoot({ className, rootRef, ...props }: Readonly<RootProps>) {
+  return <div className={cn(className)} data-slot="calendar" ref={rootRef} {...props} />;
+}
+
+const CHEVRON_ICONS = { left: ChevronLeftIcon, right: ChevronRightIcon, up: ChevronDownIcon, down: ChevronDownIcon };
+
+function CalendarChevron({ className, orientation = "down", ...props }: Readonly<ChevronProps>) {
+  const Icon = CHEVRON_ICONS[orientation];
+  return <Icon className={cn("size-4 shrink-0 text-muted-foreground", className)} {...props} />;
+}
+
 export function Calendar({
   className,
   classNames,
@@ -63,8 +74,8 @@ export function Calendar({
       captionLayout={captionLayout}
       className={cn(
         "bg-popover p-3 [--cell-size:2.25rem] group/calendar in-data-[slot=popover-content]:bg-transparent",
-        String.raw`rtl:**:[.rdp-button_next>svg]:rotate-180`,
-        String.raw`rtl:**:[.rdp-button_previous>svg]:rotate-180`,
+        "rtl:**:[.rdp-button_next>svg]:rotate-180",
+        "rtl:**:[.rdp-button_previous>svg]:rotate-180",
         "[&_.rdp-caption_label]:leading-none",
         "[&_td.rdp-selected]:text-sm [&_td.rdp-selected]:font-normal [&_td.rdp-selected]:leading-none",
         className,
@@ -140,24 +151,8 @@ export function Calendar({
         ...classNames,
       }}
       components={{
-        Root: ({ className: rootClassName, rootRef, ...rootProps }) => (
-          <div className={cn(rootClassName)} data-slot="calendar" ref={rootRef} {...rootProps} />
-        ),
-        Chevron: ({ className: chevronClassName, orientation, ...chevronProps }) => {
-          if (orientation === "left") {
-            return (
-              <ChevronLeftIcon className={cn("size-4 shrink-0 text-muted-foreground", chevronClassName)} {...chevronProps} />
-            );
-          }
-          if (orientation === "right") {
-            return (
-              <ChevronRightIcon className={cn("size-4 shrink-0 text-muted-foreground", chevronClassName)} {...chevronProps} />
-            );
-          }
-          return (
-            <ChevronDownIcon className={cn("size-4 shrink-0 text-muted-foreground", chevronClassName)} {...chevronProps} />
-          );
-        },
+        Root: CalendarRoot,
+        Chevron: CalendarChevron,
         DayButton: CalendarDayButton,
         ...components,
       }}

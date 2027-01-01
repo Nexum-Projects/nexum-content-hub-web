@@ -24,6 +24,27 @@ type ProfileSource = User | (Pick<User, "id" | "name" | "email"> & {
   updatedAt?: string;
 });
 
+function profileFromSession(
+  session: NonNullable<Awaited<ReturnType<typeof getSession>>>,
+  userId: string | null | undefined,
+): ProfileSource {
+  return {
+    id: userId ?? "—",
+    name: session.name ?? "—",
+    email: session.email ?? "—",
+    platformRole: session.platformRole,
+    isActive: session.isActive !== false,
+    avatarUrl: session.avatarUrl ?? null,
+    avatar_url: session.avatar_url ?? null,
+    emailVerifiedAt: null,
+    createdAt: undefined,
+  };
+}
+
+function ActiveBadge({ isActive }: Readonly<{ isActive: boolean }>) {
+  return isActive ? <Badge variant="success">Activo</Badge> : <Badge variant="destructive">Inactivo</Badge>;
+}
+
 export default async function ProfilePage() {
   const session = await getSession();
   if (!session) {
@@ -42,19 +63,7 @@ export default async function ProfilePage() {
     }
   }
 
-  const merged: ProfileSource =
-    user ??
-    ({
-      id: userId ?? "—",
-      name: session.name ?? "—",
-      email: session.email ?? "—",
-      platformRole: session.platformRole,
-      isActive: session.isActive !== false,
-      avatarUrl: session.avatarUrl ?? null,
-      avatar_url: session.avatar_url ?? null,
-      emailVerifiedAt: null,
-      createdAt: undefined,
-    } as ProfileSource);
+  const merged = user ?? profileFromSession(session, userId);
 
   const avatar = resolveAvatarUrl(merged);
   const isActive = merged.isActive !== false;
@@ -160,11 +169,7 @@ export default async function ProfilePage() {
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Estado</p>
                 <div className="mt-2">
-                  {isActive ? (
-                    <Badge variant="success">Activo</Badge>
-                  ) : (
-                    <Badge variant="destructive">Inactivo</Badge>
-                  )}
+                  <ActiveBadge isActive={isActive} />
                 </div>
               </div>
               <div>
@@ -207,7 +212,7 @@ export default async function ProfilePage() {
                 <p className="mt-1 text-center text-sm text-muted-foreground">{merged.email}</p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
                   <Badge variant={adminBadge ? "default" : "secondary"}>{roleLabel}</Badge>
-                  {isActive ? <Badge variant="success">Activo</Badge> : <Badge variant="destructive">Inactivo</Badge>}
+                  <ActiveBadge isActive={isActive} />
                 </div>
               </div>
 

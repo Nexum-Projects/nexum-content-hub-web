@@ -12,7 +12,7 @@ import { CMS_RESOURCE_LABELS, canRead, canWrite, routeAccess, type CmsResource, 
 /** `null`: no se pudieron cargar los permisos; la UI no oculta nada y el API responde 403 donde toque. */
 const PermissionsContext = createContext<ResourcePermissions | null>(null);
 
-function NoAccessCard({ projectId, resource, needsWrite }: { projectId: string; resource: CmsResource; needsWrite: boolean }) {
+function NoAccessCard({ projectId, resource, needsWrite }: Readonly<{ projectId: string; resource: CmsResource; needsWrite: boolean }>) {
   const label = CMS_RESOURCE_LABELS[resource];
 
   return (
@@ -42,11 +42,11 @@ export function ProjectPermissionsProvider({
   projectId,
   permissions,
   children,
-}: {
+}: Readonly<{
   projectId: string;
   permissions: ResourcePermissions | null;
   children: React.ReactNode;
-}) {
+}>) {
   const route = routeAccess(usePathname());
   const denied =
     permissions && route && !(route.needsWrite ? canWrite(permissions, route.resource) : canRead(permissions, route.resource));
@@ -65,6 +65,6 @@ export function useCanWrite() {
   return !permissions || !route || canWrite(permissions, route.resource);
 }
 
-export function WriteOnly({ children }: { children: React.ReactNode }) {
+export function WriteOnly({ children }: Readonly<{ children: React.ReactNode }>) {
   return useCanWrite() ? children : null;
 }

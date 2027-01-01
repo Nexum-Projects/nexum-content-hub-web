@@ -61,7 +61,7 @@ function roleBadgeVariant(role: ProjectMember["role"]): "default" | "secondary" 
   }
 }
 
-export function ProjectMembersListClient({ projectId, rows }: { projectId: string; rows: ProjectMemberRow[] }) {
+export function ProjectMembersListClient({ projectId, rows }: Readonly<{ projectId: string; rows: ProjectMemberRow[] }>) {
   const basePath = `/dashboard/projects/${projectId}/members`;
   const { pushParams, isPending, searchParams } = useProjectListNavigation(basePath);
 
@@ -73,7 +73,7 @@ export function ProjectMembersListClient({ projectId, rows }: { projectId: strin
   const caretRef = useRef<number | null>(null);
   const orderBy = safeOrderBy(searchParams.get("orderBy"));
   const order = searchParams.get("order")?.toUpperCase() === "DESC" ? "DESC" : "ASC";
-  const page = Math.max(1, parseInt(searchParams.get("page") ?? "1", 10) || 1);
+  const page = Math.max(1, Number.parseInt(searchParams.get("page") ?? "1", 10) || 1);
   const limit = coerceListLimit(searchParams.get("limit") ?? undefined);
 
   useEffect(() => {

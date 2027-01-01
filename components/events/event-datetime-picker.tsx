@@ -106,7 +106,7 @@ export function EventDateTimePicker({
   onChange,
   hint,
   variant = "datetime",
-}: EventDateTimePickerProps) {
+}: Readonly<EventDateTimePickerProps>) {
   const [open, setOpen] = React.useState(false);
   const selectedDate = parseLocalDateTime(value, variant);
   const selectedHour = selectedDate ? selectedDate.getHours() : undefined;
