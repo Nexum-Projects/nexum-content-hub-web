@@ -21,7 +21,7 @@
 
 ## Validación
 
-- Tests: PASS (82, 20 de este cambio)
+- Tests: PASS (83, 21 de este cambio)
 - Lint, tipos y build: PASS
 - Navegador, build de producción con API simulada y contenido local: PASS (14 comprobaciones)
 - Guardado real contra el API: NOT RUN

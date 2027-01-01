@@ -32,6 +32,7 @@ export function siteUrl(domain?: string | null) {
     return null;
   }
 
+  // `URL` convierte «123» en la IP 0.0.0.123: la última parte del host no puede empezar por un número.
   const { hostname, username, password } = new URL(url);
-  return /^[^.]+(\.[^.]+)+$/.test(hostname) && !username && !password ? url : null;
+  return /^([^.]+\.)+[^.\d][^.]*$/.test(hostname) && !username && !password ? url : null;
 }

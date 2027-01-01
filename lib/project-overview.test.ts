@@ -46,6 +46,7 @@ describe("siteUrl", () => {
     "  ",
     "pendiente",
     "N/A",
+    "123",
     "no es un dominio",
     "info@ejemplo.com",
     "https://usuario:clave@ejemplo.com",
