@@ -30,13 +30,17 @@ export type StoreProduct = {
 
 export type VariantDetails = { name: string; sku?: string; priceCents: number };
 
+/** Sin respuesta del API, o con un 5xx, el texto puede venir de un proxy: no se muestra. */
+const UNAVAILABLE = { title: "El servicio no responde", description: "Intenta nuevamente en unos segundos." };
+
 async function request<T>(call: () => Promise<{ data: { data: T } }>): ActionResponse<T> {
   try {
     const response = await call();
     return { status: "success", data: response.data.data };
   } catch (error) {
     const hasResponse = isAxiosError(error) && error.response;
-    const { title, description } = parseApiError(hasResponse ? hasResponse.data : error);
+    const parsed = parseApiError(hasResponse ? hasResponse.data : error);
+    const { title, description } = hasResponse && hasResponse.status < 500 ? parsed : UNAVAILABLE;
     return {
       status: "error",
       errors: [{ title, message: description, ...(hasResponse ? { statusCode: hasResponse.status } : {}) }],

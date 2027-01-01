@@ -116,7 +116,7 @@ export function StoreProductsClient({ products, projectId }: Readonly<{ products
     });
   }
 
-  if (products.length === 0) {
+  if (products.length === 0 && !dialog) {
     return (
       <ListEmptyState
         actionHref={`/dashboard/projects/${projectId}/products`}
@@ -202,7 +202,10 @@ export function StoreProductsClient({ products, projectId }: Readonly<{ products
 
       <Dialog onOpenChange={(isOpen) => !isOpen && !saving && setDialog(null)} open={dialog !== null}>
         {dialog ? (
-          <DialogContent onCloseAutoFocus={(event) => restoreFocus(event, dialog)}>
+          <DialogContent
+            onCloseAutoFocus={(event) => restoreFocus(event, dialog)}
+            onInteractOutside={(event) => event.preventDefault()}
+          >
             <form className="space-y-4" onSubmit={submit}>
               <DialogHeader>
                 <DialogTitle>{TITLES[dialog.kind]}</DialogTitle>

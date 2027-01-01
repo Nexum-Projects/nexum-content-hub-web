@@ -111,7 +111,7 @@ const knownMessages: Record<string, HumanizedError> = {
   },
   "stock is not enough": {
     title: "Existencias insuficientes",
-    description: "No puedes retirar más unidades de las que hay. Recarga la página para ver las existencias actuales.",
+    description: "No puedes retirar más unidades de las que hay ahora.",
   },
   "User not found": {
     title: "Usuario no encontrado",

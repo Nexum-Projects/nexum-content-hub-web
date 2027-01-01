@@ -83,6 +83,22 @@ it("edita y quita una presentación", async () => {
   await choose("Quitar");
   await submit();
   expect(actions.deactivateVariant).toHaveBeenCalledWith("pr", shirt.variants[0]);
+  await vi.waitFor(() => expect(document.activeElement).toBe(button("Agregar presentación")));
+});
+
+it("conserva el formulario con un clic fuera o si la lista queda vacía", async () => {
+  await render([shirt]);
+  await click(button("Agregar presentación"));
+  field("name").value = "L / Negro";
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+  const outside = new MouseEvent("pointerdown", { bubbles: true });
+  await act(async () => void document.body.dispatchEvent(outside));
+  await click(document.body);
+  await render([]);
+
+  expect(field("name").value).toBe("L / Negro");
+  await press(document, "Escape");
+  expect(document.body.textContent).toContain("Aún no hay productos para vender");
 });
 
 it("muestra el error en el formulario y conserva lo escrito, también si falla la conexión", async () => {

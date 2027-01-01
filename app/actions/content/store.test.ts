@@ -57,6 +57,14 @@ it.each([
   expect(revalidatePath).toHaveBeenCalledTimes(times);
 });
 
+it.each([undefined, 502])("con un fallo %s no muestra el texto del proxy", async (status) => {
+  api.post.mockRejectedValue(failure(status, "<!DOCTYPE html>Bad Gateway"));
+
+  const result = await adjustVariantStock("pr", variant, 1);
+
+  expect(result).toMatchObject({ errors: [{ title: "El servicio no responde", message: "Intenta nuevamente en unos segundos." }] });
+});
+
 it.each([
   [400, "variant name already exists in this product", "Nombre en uso"],
   [400, "sku already exists in this project", "SKU en uso"],
