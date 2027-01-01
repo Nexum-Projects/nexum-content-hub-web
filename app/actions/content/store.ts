@@ -1,0 +1,80 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { isAxiosError } from "axios";
+
+import baseAxios from "../baseAxios";
+import type { ActionResponse } from "../types";
+import type { MenuProductType } from "@/lib/menu-product-type";
+import { parseApiError } from "@/utils/helpers/parse-api-error";
+
+export type ProductVariant = {
+  id: string;
+  productId: string;
+  name: string;
+  sku?: string | null;
+  priceCents: number;
+  stock: number;
+  sortOrder: number;
+};
+
+export type StoreProduct = {
+  id: string;
+  name: string;
+  imageUrl?: string | null;
+  type: MenuProductType;
+  isPublished: boolean;
+  isAvailable: boolean;
+  variants: ProductVariant[];
+};
+
+export type VariantDetails = { name: string; sku?: string; priceCents: number };
+
+async function request<T>(call: () => Promise<{ data: { data: T } }>): ActionResponse<T> {
+  try {
+    const response = await call();
+    return { status: "success", data: response.data.data };
+  } catch (error) {
+    const hasResponse = isAxiosError(error) && error.response;
+    const { title, description } = parseApiError(hasResponse ? hasResponse.data : error);
+    return {
+      status: "error",
+      errors: [{ title, message: description, ...(hasResponse ? { statusCode: hasResponse.status } : {}) }],
+    };
+  }
+}
+
+async function mutate<T>(projectId: string, call: () => Promise<{ data: { data: T } }>): ActionResponse<T> {
+  const result = await request(call);
+  revalidatePath(`/dashboard/projects/${projectId}/store`);
+  return result;
+}
+
+const productsUrl = (projectId: string) => `/admin/projects/${projectId}/store/products`;
+const variantsUrl = (projectId: string, productId: string) => `${productsUrl(projectId)}/${productId}/variants`;
+
+export async function fetchStoreProducts(projectId: string): ActionResponse<StoreProduct[]> {
+  return request(() => baseAxios.get(productsUrl(projectId)));
+}
+
+export async function createVariant(
+  projectId: string,
+  productId: string,
+  payload: VariantDetails & { stock: number },
+): ActionResponse<ProductVariant> {
+  return mutate(projectId, () => baseAxios.post(variantsUrl(projectId, productId), payload));
+}
+
+export async function updateVariant(projectId: string, variant: ProductVariant, payload: VariantDetails): ActionResponse<ProductVariant> {
+  return mutate(projectId, () => baseAxios.put(`${variantsUrl(projectId, variant.productId)}/${variant.id}`, payload));
+}
+
+export async function adjustVariantStock(projectId: string, variant: ProductVariant, delta: number): ActionResponse<ProductVariant> {
+  return mutate(projectId, () =>
+    baseAxios.post(`${variantsUrl(projectId, variant.productId)}/${variant.id}/stock-adjustments`, { delta }),
+  );
+}
+
+export async function deactivateVariant(projectId: string, variant: ProductVariant): ActionResponse<ProductVariant> {
+  return mutate(projectId, () => baseAxios.delete(`${variantsUrl(projectId, variant.productId)}/${variant.id}`));
+}
