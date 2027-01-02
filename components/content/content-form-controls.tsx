@@ -104,11 +104,14 @@ function useHydrated() {
 
 export function RichTextEditor({
   error,
+  label = "Descripción",
   onChange,
   placeholder = "Describe el contenido...",
   value,
 }: Readonly<{
   error?: string;
+  /** Nombre del campo para lectores de pantalla. */
+  label?: string;
   onChange: (value: string) => void;
   placeholder?: string;
   value?: string;
@@ -119,7 +122,7 @@ export function RichTextEditor({
     return <RichTextEditorFallback error={error} placeholder={placeholder} />;
   }
 
-  return <RichTextEditorInner error={error} onChange={onChange} placeholder={placeholder} value={value} />;
+  return <RichTextEditorInner error={error} label={label} onChange={onChange} placeholder={placeholder} value={value} />;
 }
 
 function RichTextEditorFallback({ error, placeholder }: Readonly<{ error?: string; placeholder: string }>) {
@@ -140,11 +143,13 @@ function RichTextEditorFallback({ error, placeholder }: Readonly<{ error?: strin
 
 function RichTextEditorInner({
   error,
+  label,
   onChange,
   placeholder,
   value,
 }: Readonly<{
   error?: string;
+  label: string;
   onChange: (value: string) => void;
   placeholder: string;
   value?: string;
@@ -171,7 +176,7 @@ function RichTextEditorInner({
     content: value ?? "",
     editorProps: {
       attributes: {
-        "aria-label": "Descripción",
+        "aria-label": label,
         class:
           "min-h-40 rounded-b-xl bg-background px-3 py-3 text-sm leading-6 outline-none [&_a]:text-primary [&_a]:underline [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:text-xl [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5",
       },

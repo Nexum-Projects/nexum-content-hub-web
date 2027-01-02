@@ -97,6 +97,26 @@ const knownMessages: Record<string, HumanizedError> = {
     title: "Módulo no disponible",
     description: "Este módulo todavía está en desarrollo y no se puede encender.",
   },
+  "Reservation is already cancelled": {
+    title: "Ya estaba cancelada",
+    description: "Alguien canceló esta reserva antes. Recarga la página.",
+  },
+  "Only reservations that need attention can be confirmed": {
+    title: "No se puede confirmar",
+    description: "La reserva ya no está pendiente de revisión. Recarga la página.",
+  },
+  "Only confirmed reservations have a confirmation email": {
+    title: "No se puede enviar",
+    description: "El correo de confirmación solo existe para reservas confirmadas.",
+  },
+  "Email could not be sent": {
+    title: "El correo no salió",
+    description: "El servicio de correo no responde. Intenta de nuevo en unos minutos.",
+  },
+  "Payment gateway is not available": {
+    title: "Recurrente no responde",
+    description: "No se pudo consultar el pago. Intenta de nuevo en unos minutos.",
+  },
   "Project not found": {
     title: "Proyecto no encontrado",
     description: "El proyecto no existe o fue desactivado.",
@@ -113,6 +133,8 @@ const moduleSettings: Record<string, string> = {
   slots: "horarios",
   terms: "condiciones",
   paymentGateway: "cobro en línea",
+  antibot: "verificación contra bots",
+  email: "envío de correos",
 };
 
 export function parseApiError(error: unknown): HumanizedError {

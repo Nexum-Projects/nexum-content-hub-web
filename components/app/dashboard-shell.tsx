@@ -6,6 +6,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
+  CalendarCheck,
   ChevronDown,
   ChevronRight,
   Clock,
@@ -402,6 +403,7 @@ export function DashboardShell({
       { label: "Ubicaciones", href: `${base}/locations`, icon: MapPin },
       { label: "Horario de atención", href: `${base}/opening-hours`, icon: Clock },
       { label: "Botones de acción", href: `${base}/action-buttons`, icon: MousePointerClick },
+      { label: "Reservas", href: `${base}/reservations`, icon: CalendarCheck },
     ];
 
     const loaded = navPermissions?.projectId === projectId ? navPermissions : null;

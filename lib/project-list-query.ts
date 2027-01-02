@@ -27,6 +27,7 @@ export function parsePublishFilter(raw: RawSearchParams, key = "pub"): PublishFi
 
 import { isActionButtonType, type ActionButtonType } from "@/lib/action-button-type";
 import { isMenuProductType, type MenuProductType } from "@/lib/menu-product-type";
+import { RESERVATION_STATUSES } from "@/lib/reservations";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -284,6 +285,32 @@ export function parseLocationListQuery(raw: RawSearchParams) {
     orderBy: pickOrderBy(spFirst(raw, "orderBy"), LOCATION_SORT_FIELDS, "sortOrder"),
     order: rawOrder ? parseOrder(rawOrder) : "ASC",
     publish: parsePublishFilter(raw),
+  };
+}
+
+export const RESERVATION_SORT_FIELDS = ["date", "createdAt"] as const;
+
+function previousDay(date: string): string {
+  const day = new Date(`${date}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() - 1);
+  return day.toISOString().slice(0, 10);
+}
+
+/** Reservas: `day` es una fecha concreta y gana a `when` (sin valor: de hoy en adelante; `past`; `any`). */
+export function parseReservationListQuery(raw: RawSearchParams, today: string) {
+  const day = spFirst(raw, "day");
+  const exactDay = day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : undefined;
+  const when = spFirst(raw, "when");
+  const status = spFirst(raw, "status")?.toUpperCase();
+  return {
+    page: parsePositiveInt(spFirst(raw, "page"), 1),
+    limit: coerceListLimit(spFirst(raw, "limit")),
+    query: (spFirst(raw, "query") ?? "").trim() || undefined,
+    orderBy: pickOrderBy(spFirst(raw, "orderBy"), RESERVATION_SORT_FIELDS, "date"),
+    order: parseOrder(spFirst(raw, "order")),
+    from: exactDay ?? (when === "past" || when === "any" ? undefined : today),
+    to: exactDay ?? (when === "past" ? previousDay(today) : undefined),
+    status: RESERVATION_STATUSES.find((value) => value === status),
   };
 }
 

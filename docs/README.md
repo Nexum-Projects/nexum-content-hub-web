@@ -1,6 +1,6 @@
 # Documentación técnica — nexum-content-hub-front
 
-**Versión:** `v1.4`  
+**Versión:** `v1.5`  
 **Fecha:** 2027-01-01  
 **Dirigido a:** equipo de desarrollo Content Hub
 
@@ -25,12 +25,25 @@ módulo; si uno encendido sale del plan, queda oculto y se puede apagar. Contrat
 Para agregar un módulo: `lib/cms-resources.ts`, `lib/project-modules.ts` y su descripción en
 `components/project-modules/project-modules-form.tsx`.
 
+## Reservas
+
+| Ruta, dentro de `/dashboard/projects/{id}` | Qué hace |
+|---|---|
+| `/reservations` | Lista desde hoy, con filtros por periodo, día y estado |
+| `/reservations/{reservationId}` | Detalle con alergias y pago; cancelar, aceptar, consultar el pago y reenviar el correo |
+| `/reservations/settings` | Precio, personas, horas, fechas bloqueadas, plazos, textos y correo interno |
+
+- Necesitan el recurso `RESERVATIONS`. Con permiso de solo lectura no se muestran las acciones ni se puede guardar.
+- Cancelar no devuelve el dinero: la devolución se hace en el panel de Recurrente, y la pantalla lo avisa.
+- Las fechas son de `America/Guatemala`. Reglas y estados: `docs/arquitectura/reservas.md` de `content-hub-api`.
+
 ---
 
 ## Changelog
 
 | Versión | Fecha | Cambio |
 |---------|-------|--------|
+| `v1.5` | 2027-01-01 | Pantallas de reservas |
 | `v1.4` | 2027-01-01 | Pantalla de módulos del proyecto |
 | `v1.3` | 2027-01-01 | Carpeta `docs/bitacora/` y `CHANGELOG.md` en la raíz |
 | `v1.2` | 2026-09-27 | Plan de planes y permisos por recurso |
