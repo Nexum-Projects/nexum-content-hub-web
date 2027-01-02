@@ -15,9 +15,9 @@ import { SafeHtml } from "@/components/content/safe-html";
 
 export default async function BannerDetailPage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ projectId: string; bannerId: string }>;
-}) {
+}>) {
   const { projectId, bannerId } = await params;
   const res = await getBannerDetail(projectId, bannerId);
   if (res.status === "error") {

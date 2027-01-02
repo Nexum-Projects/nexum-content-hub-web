@@ -30,7 +30,7 @@ type ItemProps = {
   variant?: "default" | "destructive";
 } & (ButtonAction | LinkAction);
 
-function Item({ children, disabled, isLoading, variant, ...props }: PropsWithChildren<ItemProps>) {
+function Item({ children, disabled, isLoading, variant, ...props }: Readonly<PropsWithChildren<ItemProps>>) {
   if (props.type === "link") {
     const { href, target } = props;
 
@@ -52,7 +52,7 @@ function Item({ children, disabled, isLoading, variant, ...props }: PropsWithChi
   );
 }
 
-export function DataTableRowActions({ children }: PropsWithChildren) {
+export function DataTableRowActions({ children }: Readonly<PropsWithChildren>) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

@@ -10,7 +10,7 @@ import { reorderEvents } from "@/app/actions/content";
 import { Badge } from "@/components/ui/badge";
 import { ReorderableList } from "./reorderable-list";
 
-export function EventsReorderClient({ items, projectId }: { items: EventItem[]; projectId: string }) {
+export function EventsReorderClient({ items, projectId }: Readonly<{ items: EventItem[]; projectId: string }>) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
 

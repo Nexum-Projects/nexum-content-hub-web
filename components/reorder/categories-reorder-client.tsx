@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { humanizeMenuProductType } from "@/lib/menu-product-type";
 import { ReorderableList } from "./reorderable-list";
 
-export function CategoriesReorderClient({ items, projectId }: { items: ProductCategory[]; projectId: string }) {
+export function CategoriesReorderClient({ items, projectId }: Readonly<{ items: ProductCategory[]; projectId: string }>) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
 

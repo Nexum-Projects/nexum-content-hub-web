@@ -1,56 +1,49 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Copy,
-  Eye,
-  Film,
-  ImageIcon,
-  LayoutGrid,
-  PanelLeft,
-  Power,
-  Search,
-  Trash2,
-} from "lucide-react";
+import { useState } from "react";
+import { ChevronLeft, ChevronRight, Copy, Eye, Film, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
 
 import type { MediaItem } from "@/app/actions/content";
-import type { PaginatedPayload } from "@/app/actions/content/paginated-list-types";
 import { deactivateMedia, publishMedia, unpublishMedia } from "@/app/actions/content";
+import type { PaginatedPayload } from "@/app/actions/content/paginated-list-types";
 import { WriteOnly } from "@/components/app/project-permissions";
+import { DataTableRowActions } from "@/components/resource-lists/data-table-row-actions";
+import { publishBadge } from "@/components/resource-lists/entity-badges";
+import { ListDateTimeGT } from "@/components/resource-lists/list-datetime-gt";
+import { ListThumbnail, listPlaceholderGradientClass } from "@/components/resource-lists/list-thumbnail";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/radix-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { cn } from "@/lib/utils";
 import { MEDIA_SORT_FIELDS } from "@/lib/project-list-query";
-import { DataTableRowActions } from "@/components/resource-lists/data-table-row-actions";
-import { ListDateTimeGT } from "@/components/resource-lists/list-datetime-gt";
-import { ListPaginationFooter } from "@/components/resource-lists/list-pagination-footer";
-import { ListThumbnail, listPlaceholderGradientClass } from "@/components/resource-lists/list-thumbnail";
-import { ResourceFiltersSheet } from "@/components/resource-lists/resource-filters-sheet";
-import { publishBadge } from "@/components/resource-lists/entity-badges";
-import { SortHeaderButton } from "./sort-header-button";
-import { useProjectListNavigation } from "./use-project-list-navigation";
+import { cn } from "@/lib/utils";
 
-const DEFAULT_ORDER_BY = "sortOrder";
+import { DeactivateDialog, PublishMenuItems } from "./entity-dialogs";
+import {
+  EmptyRow,
+  FilterSelect,
+  ListError,
+  ListFooter,
+  ListToolbar,
+  ListViews,
+  PUBLISH_OPTIONS,
+  SortableHead,
+  TableFrame,
+} from "./list-controls";
+import { useEntityAction } from "./use-entity-action";
+import { useListFilters } from "./use-list-filters";
+
+const TYPE_OPTIONS = [
+  ["IMAGE", "Imágenes"],
+  ["VIDEO", "Videos"],
+] as const;
+
+function copyUrl(url: string) {
+  void navigator.clipboard.writeText(url);
+  toast.success("URL copiada");
+}
 
 function mediaLabel(type: MediaItem["type"]) {
   return type === "IMAGE" ? "Imagen" : "Video";
@@ -70,78 +63,20 @@ export function MediaListClient({
   meta,
   listError,
   projectId,
-}: {
+}: Readonly<{
   media: MediaItem[];
   meta: PaginatedPayload<MediaItem>["meta"];
   listError?: string | null;
   projectId: string;
-}) {
-  const basePath = `/dashboard/projects/${projectId}/media`;
-  const { pushParams, isPending, searchParams } = useProjectListNavigation(basePath);
+}>) {
+  const list = useListFilters({
+    basePath: `/dashboard/projects/${projectId}/media`,
+    filters: { pub: null, mtype: null },
+    sortFields: MEDIA_SORT_FIELDS,
+  });
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
-  const query = searchParams.get("query") ?? "";
-  const pub = searchParams.get("pub") ?? "all";
-  const mediaType = searchParams.get("mtype") ?? "all";
-  const [searchDraft, setSearchDraft] = useState(query);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const caretRef = useRef<number | null>(null);
-
-  const currentOrderBy = searchParams.get("orderBy") ?? DEFAULT_ORDER_BY;
-  const safeOrderBy = (MEDIA_SORT_FIELDS as readonly string[]).includes(currentOrderBy)
-    ? currentOrderBy
-    : DEFAULT_ORDER_BY;
-  const currentOrder = searchParams.get("order")?.toUpperCase() === "DESC" ? "DESC" : "ASC";
-
-  useEffect(() => {
-    const timeout = setTimeout(() => setSearchDraft(query), 0);
-    return () => clearTimeout(timeout);
-  }, [query]);
-
-  const applySearch = useCallback(() => {
-    const next = searchDraft.trim();
-    const current = query.trim();
-    if (next === current) {
-      return;
-    }
-    pushParams({ query: next ? searchDraft : null });
-  }, [pushParams, query, searchDraft]);
-
-  useEffect(() => {
-    const next = searchDraft.trim();
-    const current = query.trim();
-    if (next === current) {
-      return;
-    }
-    const timeout = setTimeout(() => {
-      applySearch();
-    }, 250);
-    return () => clearTimeout(timeout);
-  }, [applySearch, query, searchDraft]);
-
-  useEffect(() => {
-    if (document.activeElement !== searchInputRef.current) {
-      searchInputRef.current?.focus({ preventScroll: true });
-      const pos = caretRef.current;
-      if (typeof pos === "number") {
-        searchInputRef.current?.setSelectionRange(pos, pos);
-      }
-    }
-  }, [query]);
-
-  const handleSort = (field: string) => {
-    const newOrder = safeOrderBy === field && currentOrder === "ASC" ? "DESC" : "ASC";
-    pushParams({ orderBy: field, order: newOrder });
-  };
-
-  const clearFilters = () => {
-    pushParams({ query: null, pub: null, mtype: null, page: "1" });
-  };
-
-  const isFiltered = Boolean(query.trim()) || pub !== "all" || mediaType !== "all";
-  const activeFiltersCount = (query.trim() ? 1 : 0) + (pub !== "all" ? 1 : 0) + (mediaType !== "all" ? 1 : 0);
-
-  if (!listError && meta.totalObjects === 0 && !isFiltered) {
+  if (!listError && meta.totalObjects === 0 && list.activeFiltersCount === 0) {
     return (
       <Card className="mx-auto max-w-md rounded-xl border border-dashed border-border bg-muted/15">
         <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
@@ -159,154 +94,69 @@ export function MediaListClient({
     );
   }
 
+  const grid = (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {media.length === 0 ? (
+        <p className="col-span-full py-8 text-center text-sm text-muted-foreground">Sin resultados.</p>
+      ) : null}
+      {media.map((item, index) => (
+        <MediaCard item={item} key={item.id} onOpen={() => setViewerIndex(index)} projectId={projectId} />
+      ))}
+    </div>
+  );
+
+  const table = (
+    <TableFrame>
+      <Table>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="w-[100px]">Vista</TableHead>
+            <SortableHead field="type" label="Tipo" list={list} />
+            <TableHead>Estado</TableHead>
+            <SortableHead field="createdAt" label="Creación" list={list} />
+            <TableHead className="w-[120px] text-right">Acciones</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {media.length === 0 ? <EmptyRow colSpan={5} /> : null}
+          {media.map((item, index) => (
+            <TableRow className="text-sm" key={item.id}>
+              <TableCell>
+                <button aria-label="Ver medio" className="text-left" onClick={() => setViewerIndex(index)} type="button">
+                  <MediaThumbnail item={item} />
+                </button>
+              </TableCell>
+              <TableCell>{mediaBadge(item.type)}</TableCell>
+              <TableCell>{publishBadge(item.isPublic)}</TableCell>
+              <TableCell>
+                <ListDateTimeGT value={item.createdAt} />
+              </TableCell>
+              <TableCell className="text-right">
+                <MediaActions item={item} onOpen={() => setViewerIndex(index)} projectId={projectId} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableFrame>
+  );
+
   return (
     <div className="space-y-4">
-      {listError ? (
-        <p className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          {listError}
-        </p>
-      ) : null}
+      <ListError message={listError} />
+      <ListToolbar list={list} placeholder="Buscar medios…">
+        <FilterSelect label="Tipo" list={list} name="mtype" options={TYPE_OPTIONS} />
+        <FilterSelect label="Publicación" list={list} name="pub" options={PUBLISH_OPTIONS} />
+      </ListToolbar>
 
-      <Card className="rounded-xl border border-border bg-card p-4 shadow-sm">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="relative max-w-md flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              className="h-9 rounded-lg pl-9 text-sm"
-              onChange={(event) => {
-                caretRef.current = event.currentTarget.selectionStart;
-                setSearchDraft(event.target.value);
-              }}
-              placeholder="Buscar medios…"
-              ref={searchInputRef}
-              value={searchDraft}
-            />
-          </div>
-          <ResourceFiltersSheet activeFiltersCount={activeFiltersCount} onClear={clearFilters}>
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Tipo</p>
-              <Select
-                disabled={isPending}
-                onValueChange={(value) => pushParams({ mtype: value === "all" ? null : value, page: "1" })}
-                value={mediaType}
-              >
-                <SelectTrigger className="h-9 rounded-lg text-sm">
-                  <SelectValue placeholder="Todos" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos</SelectItem>
-                  <SelectItem value="IMAGE">Imágenes</SelectItem>
-                  <SelectItem value="VIDEO">Videos</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Publicación</p>
-              <Select disabled={isPending} onValueChange={(value) => pushParams({ pub: value === "all" ? null : value, page: "1" })} value={pub}>
-                <SelectTrigger className="h-9 rounded-lg text-sm">
-                  <SelectValue placeholder="Todos" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos</SelectItem>
-                  <SelectItem value="published">Publicado</SelectItem>
-                  <SelectItem value="draft">Borrador</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </ResourceFiltersSheet>
-        </div>
-      </Card>
-
-      <Tabs className="w-full" defaultValue="grid">
-        <TabsList className="h-9 rounded-lg bg-muted/80 p-1">
-          <TabsTrigger className="gap-1.5 rounded-md text-sm" value="grid">
-            <LayoutGrid className="h-3.5 w-3.5" />
-            Galería
-          </TabsTrigger>
-          <TabsTrigger className="gap-1.5 rounded-md text-sm" value="table">
-            <PanelLeft className="h-3.5 w-3.5" />
-            Tabla
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent className="mt-4" value="grid">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {media.length === 0 ? (
-              <p className="col-span-full py-8 text-center text-sm text-muted-foreground">Sin resultados.</p>
-            ) : (
-              media.map((item, index) => (
-                <MediaCard
-                  item={item}
-                  key={item.id}
-                  onOpen={() => setViewerIndex(index)}
-                  projectId={projectId}
-                />
-              ))
-            )}
-          </div>
-        </TabsContent>
-
-        <TabsContent className="mt-4" value="table">
-          <div className="overflow-x-auto rounded-xl border border-border">
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead className="w-[100px]">Vista</TableHead>
-                  <TableHead>
-                    <SortHeaderButton currentOrder={currentOrder} currentOrderBy={safeOrderBy} field="type" label="Tipo" onSort={handleSort} />
-                  </TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead>
-                    <SortHeaderButton
-                      currentOrder={currentOrder}
-                      currentOrderBy={safeOrderBy}
-                      field="createdAt"
-                      label="Creación"
-                      onSort={handleSort}
-                    />
-                  </TableHead>
-                  <TableHead className="w-[120px] text-right">Acciones</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {media.length === 0 ? (
-                  <TableRow>
-                    <TableCell className="h-28 text-center text-muted-foreground" colSpan={5}>
-                      Sin resultados con los filtros actuales.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  media.map((item, index) => (
-                    <TableRow className="text-sm" key={item.id}>
-                      <TableCell>
-                        <button className="text-left" onClick={() => setViewerIndex(index)} type="button">
-                          <MediaThumbnail item={item} />
-                        </button>
-                      </TableCell>
-                      <TableCell>{mediaBadge(item.type)}</TableCell>
-                      <TableCell>{publishBadge(item.isPublic)}</TableCell>
-                      <TableCell>
-                        <ListDateTimeGT value={item.createdAt} />
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <MediaActions item={item} onOpen={() => setViewerIndex(index)} projectId={projectId} />
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </TabsContent>
-      </Tabs>
-
-      <ListPaginationFooter
-        entityLabel="medios"
-        isPending={isPending}
-        meta={meta}
-        onLimitChange={(limit) => pushParams({ limit: String(limit), page: "1" })}
-        onPageChange={(page) => pushParams({ page: String(page) })}
+      <ListViews
+        views={[
+          ["grid", grid],
+          ["table", table],
+        ]}
       />
+
+      <ListFooter entityLabel="medios" list={list} meta={meta} />
 
       <MediaViewerDialog
         items={media}
@@ -318,7 +168,7 @@ export function MediaListClient({
   );
 }
 
-function MediaThumbnail({ item, className }: { item: MediaItem; className?: string }) {
+function MediaThumbnail({ item, className }: Readonly<{ item: MediaItem; className?: string }>) {
   if (item.type === "IMAGE") {
     return <ListThumbnail alt="Medio" className={className} seed={item.id} src={item.value} />;
   }
@@ -330,7 +180,7 @@ function MediaThumbnail({ item, className }: { item: MediaItem; className?: stri
   );
 }
 
-function MediaCard({ item, onOpen, projectId }: { item: MediaItem; onOpen: () => void; projectId: string }) {
+function MediaCard({ item, onOpen, projectId }: Readonly<{ item: MediaItem; onOpen: () => void; projectId: string }>) {
   return (
     <Card className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm">
       <button
@@ -365,24 +215,9 @@ function MediaCard({ item, onOpen, projectId }: { item: MediaItem; onOpen: () =>
   );
 }
 
-function MediaActions({ item, onOpen, projectId }: { item: MediaItem; onOpen: () => void; projectId: string }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
+function MediaActions({ item, onOpen, projectId }: Readonly<{ item: MediaItem; onOpen: () => void; projectId: string }>) {
+  const { pending, runAction } = useEntityAction();
   const [confirmDeactivate, setConfirmDeactivate] = useState(false);
-
-  function runAction(action: () => Promise<{ status: "success" } | { status: "error"; errors: { title: string; message: string }[] }>, success: string) {
-    startTransition(async () => {
-      const result = await action();
-      if (result.status === "error") {
-        toast.error(result.errors[0]?.title ?? "No se pudo completar la acción", {
-          description: result.errors[0]?.message,
-        });
-        return;
-      }
-      toast.success(success);
-      router.refresh();
-    });
-  }
 
   return (
     <>
@@ -392,10 +227,7 @@ function MediaActions({ item, onOpen, projectId }: { item: MediaItem; onOpen: ()
           Ver
         </DataTableRowActions.Item>
         <DataTableRowActions.Item
-          onClick={() => {
-            void navigator.clipboard.writeText(item.value);
-            toast.success("URL copiada");
-          }}
+          onClick={() => copyUrl(item.value)}
           type="button"
         >
           <Copy className="mr-2 h-4 w-4" />
@@ -403,54 +235,27 @@ function MediaActions({ item, onOpen, projectId }: { item: MediaItem; onOpen: ()
         </DataTableRowActions.Item>
         <WriteOnly>
           <DataTableRowActions.Separator />
-          {item.isPublic ? (
-            <DataTableRowActions.Item
-              disabled={pending}
-              isLoading={pending}
-              onClick={() => runAction(() => unpublishMedia(projectId, item.id), "Medio despublicado")}
-              type="button"
-            >
-              <Power className="mr-2 h-4 w-4" />
-              Despublicar
-            </DataTableRowActions.Item>
-          ) : (
-            <DataTableRowActions.Item
-              disabled={pending}
-              isLoading={pending}
-              onClick={() => runAction(() => publishMedia(projectId, item.id), "Medio publicado")}
-              type="button"
-            >
-              <Power className="mr-2 h-4 w-4" />
-              Publicar
-            </DataTableRowActions.Item>
-          )}
-          <DataTableRowActions.Item disabled={pending} isLoading={pending} onClick={() => setConfirmDeactivate(true)} type="button" variant="destructive">
-            <Trash2 className="mr-2 h-4 w-4" />
-            Desactivar
-          </DataTableRowActions.Item>
+          <PublishMenuItems
+            disabled={pending}
+            isPublished={item.isPublic}
+            onDeactivate={() => setConfirmDeactivate(true)}
+            onTogglePublish={() =>
+              item.isPublic
+                ? runAction(() => unpublishMedia(projectId, item.id), { success: "Medio despublicado" })
+                : runAction(() => publishMedia(projectId, item.id), { success: "Medio publicado" })
+            }
+          />
         </WriteOnly>
       </DataTableRowActions>
 
-      <AlertDialog open={confirmDeactivate} onOpenChange={setConfirmDeactivate}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>¿Desactivar este medio?</AlertDialogTitle>
-            <AlertDialogDescription>
-              El medio dejará de estar disponible en la biblioteca activa. Si es una imagen del storage de Supabase, también se eliminará el archivo.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              className={cn(buttonVariants({ variant: "destructive" }))}
-              disabled={pending}
-              onClick={() => runAction(() => deactivateMedia(projectId, item.id), "Medio desactivado")}
-            >
-              Desactivar
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DeactivateDialog
+        description="El medio dejará de estar disponible en la biblioteca activa. Si es una imagen del storage de Supabase, también se eliminará el archivo."
+        disabled={pending}
+        onClose={() => setConfirmDeactivate(false)}
+        onConfirm={() => runAction(() => deactivateMedia(projectId, item.id), { success: "Medio desactivado" })}
+        open={confirmDeactivate}
+        title="¿Desactivar este medio?"
+      />
     </>
   );
 }
@@ -460,12 +265,12 @@ function MediaViewerDialog({
   onIndexChange,
   open,
   selectedIndex,
-}: {
+}: Readonly<{
   items: MediaItem[];
   onIndexChange: (index: number | null) => void;
   open: boolean;
   selectedIndex: number;
-}) {
+}>) {
   const safeIndex = Math.min(Math.max(selectedIndex, 0), Math.max(items.length - 1, 0));
   const item = items[safeIndex];
   const canMove = items.length > 1;
@@ -517,10 +322,7 @@ function MediaViewerDialog({
               </div>
               <Button
                 className="w-full"
-                onClick={() => {
-                  void navigator.clipboard.writeText(item.value);
-                  toast.success("URL copiada");
-                }}
+                onClick={() => copyUrl(item.value)}
                 type="button"
                 variant="outline"
               >

@@ -38,10 +38,8 @@ const ComboboxInput = React.forwardRef<
 ));
 ComboboxInput.displayName = ComboboxPrimitive.Input.displayName;
 
-type ComboboxContentProps = React.ComponentPropsWithoutRef<typeof ComboboxPrimitive.Popup> & {
-  align?: React.ComponentPropsWithoutRef<typeof ComboboxPrimitive.Positioner>["align"];
-  sideOffset?: React.ComponentPropsWithoutRef<typeof ComboboxPrimitive.Positioner>["sideOffset"];
-};
+type ComboboxContentProps = React.ComponentPropsWithoutRef<typeof ComboboxPrimitive.Popup> &
+  Pick<React.ComponentPropsWithoutRef<typeof ComboboxPrimitive.Positioner>, "align" | "sideOffset">;
 
 const ComboboxContent = React.forwardRef<React.ComponentRef<typeof ComboboxPrimitive.Popup>, ComboboxContentProps>(
   ({ className, align = "start", children, sideOffset = 6, ...props }, ref) => (

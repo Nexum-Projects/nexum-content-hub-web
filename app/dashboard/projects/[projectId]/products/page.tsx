@@ -28,10 +28,10 @@ function emptyMeta() {
 export default async function ProductsPage({
   params,
   searchParams,
-}: {
+}: Readonly<{
   params: Promise<{ projectId: string }>;
   searchParams: Promise<RawSearchParams>;
-}) {
+}>) {
   const { projectId } = await params;
   const sp = await searchParams;
 

@@ -15,9 +15,9 @@ import { SafeHtml } from "@/components/content/safe-html";
 
 export default async function ProductDetailPage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ projectId: string; productId: string }>;
-}) {
+}>) {
   const { projectId, productId } = await params;
   const res = await getMenuProductDetail(projectId, productId);
   if (res.status === "error") {

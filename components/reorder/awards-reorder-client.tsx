@@ -10,7 +10,7 @@ import { reorderAwards } from "@/app/actions/content";
 import { Badge } from "@/components/ui/badge";
 import { ReorderableList } from "./reorderable-list";
 
-export function AwardsReorderClient({ items, projectId }: { items: Award[]; projectId: string }) {
+export function AwardsReorderClient({ items, projectId }: Readonly<{ items: Award[]; projectId: string }>) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
 

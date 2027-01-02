@@ -29,7 +29,11 @@ const planSchema = z.object({
 
 type PlanFormValues = z.infer<typeof planSchema>;
 
-export function PlanForm({ plan, resources }: { plan?: Plan; resources: CmsResource[] }) {
+function toggled(resources: CmsResource[], resource: CmsResource) {
+  return resources.includes(resource) ? resources.filter((current) => current !== resource) : [...resources, resource];
+}
+
+export function PlanForm({ plan, resources }: Readonly<{ plan?: Plan; resources: CmsResource[] }>) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isEdit = Boolean(plan);
@@ -120,11 +124,7 @@ export function PlanForm({ plan, resources }: { plan?: Plan; resources: CmsResou
                       <input
                         checked={field.value.includes(resource)}
                         className="h-4 w-4 accent-primary"
-                        onChange={(event) =>
-                          field.onChange(
-                            event.target.checked ? [...field.value, resource] : field.value.filter((r) => r !== resource),
-                          )
-                        }
+                        onChange={() => field.onChange(toggled(field.value, resource))}
                         type="checkbox"
                       />
                       {CMS_RESOURCE_LABELS[resource] ?? resource}

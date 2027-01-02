@@ -36,6 +36,12 @@
 
 - Los tests de crear productos y banners pasan también sobre el código anterior a unificar sus controles.
 
+- El HTML inicial de los 11 listados se comparó con el del código anterior: solo cambian el espaciado, el orden de algunas
+  clases y el nombre accesible del botón «Ver medio».
+
+- Revisión independiente de los listados: los diálogos de medios y de asignar miembro no tenían nombre accesible en tres
+  campos. Los tests buscan ahora los campos por su nombre y comprueban la redirección al caducar la sesión.
+
 ## Cómo analizar
 
 ```bash
