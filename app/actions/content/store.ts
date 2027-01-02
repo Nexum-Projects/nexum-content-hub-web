@@ -45,7 +45,7 @@ async function request<T>(call: () => Promise<{ data: { data: T } }>): ActionRes
     const { title, description } = fromApi ? parseApiError(response.data) : UNAVAILABLE;
     return {
       status: "error",
-      errors: [{ title, message: description, ...(response ? { statusCode: response.status } : {}) }],
+      errors: [{ title, message: description, ...(fromApi ? { statusCode: response.status } : {}) }],
     };
   }
 }

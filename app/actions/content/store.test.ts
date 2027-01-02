@@ -64,12 +64,20 @@ it("deja pasar la redirección de una sesión caducada", async () => {
   await expect(adjustVariantStock("pr", variant, 1)).rejects.toThrow("NEXT_REDIRECT");
 });
 
-it.each([undefined, 404, 502])("con un fallo %s no muestra el texto del proxy", async (status) => {
-  api.post.mockRejectedValue(failure(status, "<!DOCTYPE html>Bad Gateway"));
+const html = "<!DOCTYPE html>Bad Gateway";
+
+it.each([
+  [undefined, html],
+  [404, html],
+  [502, html],
+  [500, { message: "Internal server error" }],
+])("con un fallo %s que no es un rechazo del API muestra un mensaje fijo y no refresca", async (status, body) => {
+  api.post.mockRejectedValue(failure(status, body));
 
   const result = await adjustVariantStock("pr", variant, 1);
 
   expect(result).toMatchObject({ errors: [{ title: "El servicio no responde", message: "Intenta nuevamente en unos segundos." }] });
+  expect(revalidatePath).not.toHaveBeenCalled();
 });
 
 it.each([
