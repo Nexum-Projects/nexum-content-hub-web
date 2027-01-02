@@ -348,7 +348,7 @@ export function ContentImageUpload({
                   src={displayPreview}
                 />
                 {hasLocalSelection ? (
-                  <Button className="absolute right-2 top-2" onClick={removeFile} size="icon" type="button" variant="secondary">
+                  <Button aria-label="Quitar archivo" className="absolute right-2 top-2" onClick={removeFile} size="icon" type="button" variant="secondary">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 ) : null}

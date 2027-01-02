@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { configure, render, screen, waitFor, within } from "@testing-library/react";
+import { configure, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -32,7 +32,7 @@ const OLD = "https://cdn.test/actual.png";
 const photo = new File(["x"], "nueva.png", { type: "image/png" });
 const click = (name: string) => user.click(screen.getByRole("button", { name }));
 const toggle = (text: string) =>
-  user.click(within(screen.getByText(text).closest(".justify-between") as HTMLElement).getByRole("switch"));
+  user.click(screen.getByRole("switch", { name: text }));
 const upload = () => user.upload(document.querySelector('input[type="file"]') as HTMLInputElement, photo);
 const sent = (action: ReturnType<typeof vi.fn>, call = 0) => Object.fromEntries(action.mock.calls[call][2]);
 
@@ -112,7 +112,7 @@ it.each([
   expect(screen.getByText("nueva.png")).toBeTruthy();
   expect(revoked).not.toHaveBeenCalled();
 
-  await user.click(screen.getByAltText("Vista previa del archivo").parentElement!.querySelector("button")!);
+  await click("Quitar archivo");
   expect(shown()).toBe(OLD);
   expect(chosen()).toBe(0);
 });

@@ -405,7 +405,7 @@ export function ProductForm({ projectId, categories }: Readonly<{ projectId: str
                           Úsalo para bolsas de café, unidades o presentaciones con medida.
                         </p>
                       </div>
-                      <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
+                      <Switch aria-label="Definir medida o cantidad" checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
                     </div>
                   )}
                 />
@@ -460,7 +460,7 @@ export function ProductForm({ projectId, categories }: Readonly<{ projectId: str
                           Activa esta opción solo si quieres guardar un precio para el producto.
                         </p>
                       </div>
-                      <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
+                      <Switch aria-label="Definir precio" checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
                     </div>
                   )}
                 />
@@ -544,7 +544,7 @@ export function ProductForm({ projectId, categories }: Readonly<{ projectId: str
                       <p className="text-sm font-medium">Publicado</p>
                       <p className="mt-1 text-xs text-muted-foreground">Visible en la landing page.</p>
                     </div>
-                    <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
+                    <Switch aria-label="Publicado" checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
                   </div>
                 )}
               />
@@ -558,7 +558,7 @@ export function ProductForm({ projectId, categories }: Readonly<{ projectId: str
                       <p className="text-sm font-medium">Destacado</p>
                       <p className="mt-1 text-xs text-muted-foreground">Resalta el producto en la vista pública.</p>
                     </div>
-                    <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
+                    <Switch aria-label="Destacado" checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
                   </div>
                 )}
               />

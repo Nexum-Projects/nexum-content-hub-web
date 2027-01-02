@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { configure, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 
@@ -39,7 +39,7 @@ const photo = new File(["x"], "foto.png", { type: "image/png" });
 const title = () => screen.getByLabelText(/^(Título|Nombre)/, { selector: "input" });
 const click = (name: string | RegExp) => user.click(screen.getByRole("button", { name }));
 const toggle = (text: string) =>
-  user.click(within(screen.getByText(text).closest(".justify-between") as HTMLElement).getByRole("switch"));
+  user.click(screen.getByRole("switch", { name: text }));
 const upload = () => user.upload(document.querySelector('input[type="file"]') as HTMLInputElement, photo);
 const type = (id: string, value: string) => fireEvent.change(document.querySelector(id) as Element, { target: { value } });
 const date = (label: RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });

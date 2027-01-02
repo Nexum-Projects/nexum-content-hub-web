@@ -83,7 +83,7 @@ describe("nuevo medio", () => {
 
   it("registra un video sin publicar", async () => {
     await choose(screen.getAllByRole("combobox")[0], "Video");
-    await user.click(screen.getByRole("switch"));
+    await user.click(screen.getByRole("switch", { name: "Publicado" }));
     fireEvent.submit(document.querySelector("form") as HTMLFormElement);
     expect(toast.error).toHaveBeenCalledWith("URL requerida", expect.anything());
     await user.type(screen.getByLabelText("URL del video"), "https://video.test/1");

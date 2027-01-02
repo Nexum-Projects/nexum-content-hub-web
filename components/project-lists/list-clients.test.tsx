@@ -267,7 +267,7 @@ describe("búsqueda, filtros y orden", () => {
     render(LISTS.banners());
     await click("Siguiente");
     expect(visited()).toBe("/dashboard/projects/p1/banners?page=2&pub=draft");
-    await choose(screen.getByRole("combobox"), "50");
+    await choose(screen.getByRole("combobox", { name: "Filas por página" }), "50");
     expect(visited()).toBe("/dashboard/projects/p1/banners?limit=50&page=1&pub=draft");
   });
 });

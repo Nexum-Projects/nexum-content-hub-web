@@ -42,7 +42,7 @@ export function ListPaginationFooter({
         <div className="flex items-center gap-2 text-sm">
           <span className="text-muted-foreground">Filas</span>
           <Select onValueChange={(v) => onLimitChange(Number(v))} value={String(limit)}>
-            <SelectTrigger className="h-8 w-[4.75rem] rounded-lg text-sm">
+            <SelectTrigger aria-label="Filas por página" className="h-8 w-[4.75rem] rounded-lg text-sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

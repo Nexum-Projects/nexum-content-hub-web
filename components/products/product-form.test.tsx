@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { configure, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 
@@ -24,7 +24,7 @@ configure({ defaultHidden: true });
 const user = userEvent.setup({ delay: null });
 const save = () => user.click(screen.getByRole("button", { name: "Crear producto" }));
 const toggle = (text: string) =>
-  user.click(within(screen.getByText(text).closest(".justify-between") as HTMLElement).getByRole("switch"));
+  user.click(screen.getByRole("switch", { name: text }));
 const photo = new File(["x"], "latte.png", { type: "image/png" });
 
 beforeEach(() => {

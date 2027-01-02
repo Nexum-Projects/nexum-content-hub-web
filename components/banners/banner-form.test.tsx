@@ -51,7 +51,7 @@ it("envía el banner con sus botones en orden", async () => {
   const { container } = render(<BannerForm projectId="p1" />);
   await user.type(screen.getByLabelText(/Título/, { selector: "input" }), "Hola");
   await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, photo);
-  await user.click(screen.getByRole("switch"));
+  await user.click(screen.getByRole("switch", { name: "Publicado" }));
   await add();
   await add();
   await add();
