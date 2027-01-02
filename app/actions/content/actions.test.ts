@@ -227,13 +227,15 @@ describe("listados con filtros", () => {
 
   it("filtra categorías y productos", async () => {
     const list = [
-      { id: "1", isPublished: true, catalogKind: "COFFEE", type: "COFFEE", categoryId: U },
-      { id: "2", isPublished: false, catalogKind: "COFFEE", type: "COFFEE", category: { id: U } },
-      { id: "3", catalogKind: "OTRO", type: "OTRO", categoryId: P },
+      { id: "1", isPublished: true, catalogKind: "MENU_ITEM", type: "MENU_ITEM", categoryId: U },
+      { id: "2", isPublished: false, catalogKind: "MENU_ITEM", type: "MENU_ITEM", category: { id: U } },
+      { id: "3", catalogKind: "MERCHANDISE", type: "MERCHANDISE", categoryId: P },
     ];
     api.get.mockResolvedValue({ data: { data: list } });
     expect(ids(await actions.fetchProductCategoriesPage(P, { pub: "draft" }))).toEqual(["2", "3"]);
     expect(ids(await actions.fetchProductCategoriesPage(P, { pub: "published" }))).toEqual(["1"]);
+    expect(ids(await actions.fetchProductCategoriesPage(P, { ptype: "MENU_ITEM" }))).toEqual(["1", "2"]);
+    expect(ids(await actions.fetchMenuProductsPage(P, { ptype: "MERCHANDISE" }))).toEqual(["3"]);
     expect(ids(await actions.fetchMenuProductsPage(P, { pcat: U }))).toEqual(["1", "2"]);
     expect(ids(await actions.fetchMenuProductsPage(P, { pcat: U, pub: "draft" }))).toEqual(["2"]);
     expect(ids(await actions.fetchMenuProductsPage(P, { pub: "published" }))).toEqual(["1"]);
@@ -400,6 +402,9 @@ describe("proyectos y usuarios", () => {
     expect(await actions.createProjectMember({ projectId: "x", userId: U, role: "ADMIN" })).toEqual({
       status: "error",
       errors: [{ title: "Datos inválidos", message: "Identificador de proyecto inválido" }],
+    });
+    expect(await actions.createProjectMember({ projectId: P, userId: "x", role: "ADMIN" })).toMatchObject({
+      errors: [{ message: "Identificador de usuario inválido" }],
     });
     api.post.mockResolvedValue({ data: {} });
     expect(await actions.createProjectMember({ projectId: P, userId: U, role: "ADMIN" })).toMatchObject({ errors: [{ title: "Respuesta inválida" }] });

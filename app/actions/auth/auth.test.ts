@@ -33,7 +33,9 @@ describe("login", () => {
   });
 
   it("no llama a la API con un correo inválido", async () => {
-    expect(await login({ email: "ana", password: "x" })).toMatchObject({ status: "error" });
+    const invalidEmail = { status: "error", errors: [{ message: expect.stringContaining("Ingresa un correo válido") }] };
+    expect(await login({ email: "ana", password: "x" })).toMatchObject(invalidEmail);
+    expect(await register({ name: "ana", email: "ana", password: "secreto" })).toMatchObject(invalidEmail);
     expect(api.post).not.toHaveBeenCalled();
   });
 });
