@@ -178,6 +178,11 @@ function loadGoogleMaps(apiKey: string) {
     };
     document.head.appendChild(script);
   });
+  /** Un fallo no se guarda: al reabrir el selector se vuelve a descargar. */
+  googleMapsScriptPromise.catch(() => {
+    googleMapsScriptPromise = null;
+    document.querySelector("script[data-google-maps-script='true']")?.remove();
+  });
 
   return googleMapsScriptPromise;
 }

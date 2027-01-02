@@ -92,12 +92,13 @@ it("logro: muestra el error de la API y luego guarda", async () => {
   fireEvent.change(title(), { target: { value: "Premio" } });
   await upload();
   await toggle("Publicado");
+  await toggle("Destacado");
   await click("Crear logro");
   await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Sin permiso", { description: "No" }));
   await click("Crear logro");
   await waitFor(() => expect(router.push).toHaveBeenCalledWith("/dashboard/projects/p1/awards"));
   expect(Object.fromEntries(actions.createAwardFromForm.mock.calls[1][1])).toEqual({
-    title: "Premio", description: "", imageFile: photo, isPublished: "on",
+    title: "Premio", description: "", imageFile: photo, isPublished: "on", isFeatured: "on",
   });
 });
 

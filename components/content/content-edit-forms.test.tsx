@@ -203,16 +203,18 @@ describe("evento", () => {
   });
 });
 
-it("logro: guarda la fuente y el destacado", async () => {
+it("logro: guarda la fuente, la publicación y el destacado", async () => {
   actions.updateAwardFromForm.mockResolvedValueOnce({ status: "error", errors: [] });
-  render(<AwardEditForm award={{ id: "a", title: "Premio", awardedAt: "2027-01-10T06:00:00Z" }} projectId="p1" />);
+  render(<AwardEditForm award={{ id: "a", title: "Premio", awardedAt: "2027-01-10T06:00:00Z", isPublished: true }} projectId="p1" />);
   await user.type(screen.getByLabelText("Fuente"), "Revista");
   await user.type(screen.getByLabelText("URL fuente"), "https://r.test");
   await toggle("Destacado");
+  await toggle("Publicado");
   await click("Guardar logro");
   await waitFor(() => expect(toast.error).toHaveBeenCalledWith("No se pudo guardar el logro."));
   await click("Guardar logro");
   await waitFor(() => expect(router.push).toHaveBeenCalledWith("/dashboard/projects/p1/awards"));
+  expect(sent(actions.updateAwardFromForm, 1)).not.toHaveProperty("isPublished");
   expect(sent(actions.updateAwardFromForm, 1)).toMatchObject({
     title: "Premio", sourceName: "Revista", sourceUrl: "https://r.test", isFeatured: "on", awardedAt: "2027-01-10T00:00",
   });

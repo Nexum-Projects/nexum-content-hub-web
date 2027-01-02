@@ -249,6 +249,15 @@ describe("selector de ubicación", () => {
     await act(async () => void script()?.dispatchEvent(new Event("error")));
     expect(await screen.findByText(/No se pudo cargar el mapa/)).toBeTruthy();
     expect(toast.error).toHaveBeenCalledExactlyOnceWith("No se pudo cargar Google Maps.");
+    expect(script()).toBeNull();
+
+    await click("Cancelar");
+    await click("Cambiar ubicación");
+    await waitFor(() => expect(script()).not.toBeNull());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 5)));
+    expect(toast.error).toHaveBeenCalledTimes(1);
+    await act(async () => void script()?.dispatchEvent(new Event("error")));
+    expect(toast.error).toHaveBeenCalledTimes(2);
 
     await click("Cancelar");
     window.google = { maps: { Map } } as never;
