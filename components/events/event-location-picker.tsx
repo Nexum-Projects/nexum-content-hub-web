@@ -254,7 +254,9 @@ export function EventLocationPicker({ disabled, onChange, value }: Readonly<Prop
         }
         setLoadedContainer(mapContainer);
       })
-      .catch(fail);
+      .catch(() => {
+        if (!cancelled) fail();
+      });
 
     return () => {
       cancelled = true;

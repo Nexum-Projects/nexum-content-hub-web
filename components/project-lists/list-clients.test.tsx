@@ -253,13 +253,13 @@ describe("búsqueda, filtros y orden", () => {
   });
 
   it("media: ordena desde la tabla y abre la galería", async () => {
-    render(LISTS.media());
+    render(LISTS.media({ media: [...media, { ...(media[0] as object), id: "c" }] }));
     await click("Ver");
-    expect(await screen.findByText("1 de 2")).toBeTruthy();
+    expect(await screen.findByText("1 de 3")).toBeTruthy();
     await click("Archivo siguiente");
-    expect(screen.getByText("2 de 2")).toBeTruthy();
+    expect(screen.getByText("2 de 3")).toBeTruthy();
     await click("Archivo anterior");
-    expect(screen.getByText("1 de 2")).toBeTruthy();
+    expect(screen.getByText("1 de 3")).toBeTruthy();
     await user.keyboard("{Escape}");
     await user.click(screen.getByRole("tab", { name: "Tabla" }));
     await click("Tipo");

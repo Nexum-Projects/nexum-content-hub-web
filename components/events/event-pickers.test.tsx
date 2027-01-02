@@ -244,15 +244,15 @@ describe("selector de ubicación", () => {
 
   it("avisa si Google Maps no se descarga y retira el aviso cuando por fin carga", async () => {
     delete window.google;
-    await open();
+    await open(saved);
     await waitFor(() => expect(script()).not.toBeNull());
     await act(async () => void script()?.dispatchEvent(new Event("error")));
     expect(await screen.findByText(/No se pudo cargar el mapa/)).toBeTruthy();
-    expect(toast.error).toHaveBeenCalledWith("No se pudo cargar Google Maps.");
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith("No se pudo cargar Google Maps.");
 
     await click("Cancelar");
     window.google = { maps: { Map } } as never;
-    await click("Buscar ubicación");
+    await click("Cambiar ubicación");
     await waitFor(() => expect(Map).toHaveBeenCalled());
     await waitFor(() => expect(screen.queryByText(/No se pudo cargar el mapa/)).toBeNull());
   });
