@@ -29,6 +29,16 @@ Los cambios anteriores a este archivo están en el historial de git.
   - Si la sesión caduca al guardar una ubicación o un medio, se abre el inicio de sesión en lugar de mostrar un error.
   - Los fallos de red en botones de acción, horarios y medios muestran un aviso.
   - Los filtros, los interruptores y los campos de los diálogos tienen nombre para lectores de pantalla.
+- **Formularios y listados**: los interruptores, los botones de quitar, los del visor de medios y el selector de filas por
+  página tienen nombre para lectores de pantalla.
+- **Selector de ubicación**:
+  - El mapa aparece al abrirlo sin una ubicación guardada. Antes quedaba en blanco hasta buscar una dirección.
+  - Si falta la clave de Google Maps o no se puede consultar, se indica. Antes giraba un indicador de carga sin fin.
+  - Si falla la descarga del mapa, al reabrir el selector se vuelve a intentar.
+  - El motivo del fallo del mapa se ve junto al resultado de la búsqueda, que antes lo tapaba.
+  - Si Google rechaza la clave con el mapa ya cargado, se muestra un aviso.
+- **Editar producto, evento y logro**: la imagen elegida se ve antes de guardar y se puede quitar. Antes la vista previa salía
+  rota.
 
 ### Changed
 
@@ -40,6 +50,7 @@ Los cambios anteriores a este archivo están en el historial de git.
   - Productos y banners usan el editor de texto y la subida de imágenes comunes, en lugar de copias propias.
   - El aviso de cambios sin guardar sale de `useUnsavedWarning`.
   - Los 11 listados comparten filtros, orden, tabla, tarjetas y diálogos, con pequeños ajustes de espaciado.
+  - Tests de las páginas del panel, el acceso, el orden, los permisos y los diálogos. La cobertura supera el 80 %.
 
 ### Removed
 

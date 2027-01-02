@@ -249,7 +249,7 @@ export function AwardForm({ projectId }: Readonly<{ projectId: string }>) {
                       <p className="text-sm font-medium">Publicado</p>
                       <p className="mt-1 text-xs text-muted-foreground">Visible en la landing page.</p>
                     </div>
-                    <Switch checked={field.value} onClick={() => field.onChange(!field.value)} />
+                    <Switch aria-label="Publicado" checked={field.value} onClick={() => field.onChange(!field.value)} />
                   </div>
                 )}
               />
@@ -262,7 +262,7 @@ export function AwardForm({ projectId }: Readonly<{ projectId: string }>) {
                       <p className="text-sm font-medium">Destacado</p>
                       <p className="mt-1 text-xs text-muted-foreground">Resalta este reconocimiento.</p>
                     </div>
-                    <Switch checked={field.value} onClick={() => field.onChange(!field.value)} />
+                    <Switch aria-label="Destacado" checked={field.value} onClick={() => field.onChange(!field.value)} />
                   </div>
                 )}
               />

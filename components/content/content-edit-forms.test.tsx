@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { configure, render, screen, waitFor, within } from "@testing-library/react";
+import { configure, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -32,7 +32,7 @@ const OLD = "https://cdn.test/actual.png";
 const photo = new File(["x"], "nueva.png", { type: "image/png" });
 const click = (name: string) => user.click(screen.getByRole("button", { name }));
 const toggle = (text: string) =>
-  user.click(within(screen.getByText(text).closest(".justify-between") as HTMLElement).getByRole("switch"));
+  user.click(screen.getByRole("switch", { name: text }));
 const upload = () => user.upload(document.querySelector('input[type="file"]') as HTMLInputElement, photo);
 const sent = (action: ReturnType<typeof vi.fn>, call = 0) => Object.fromEntries(action.mock.calls[call][2]);
 
@@ -95,6 +95,30 @@ describe("producto", () => {
   });
 });
 
+it.each([
+  ["producto", <ProductEditForm categories={[]} key="p" product={{ id: "x", name: "Latte", type: "OTHER", imageUrl: OLD }} projectId="p1" />],
+  ["evento", <EventEditForm event={{ id: "e", title: "Cata", imageUrl: OLD, startDate: "2027-01-02T12:00:00Z" }} key="e" projectId="p1" />],
+  ["logro", <AwardEditForm award={{ id: "a", title: "Oro", imageUrl: OLD }} key="a" projectId="p1" />],
+])("%s: muestra la imagen elegida y al quitarla vuelve la actual", async (_name, form) => {
+  const revoked = vi.fn();
+  URL.revokeObjectURL = revoked;
+  render(form);
+  const shown = () => screen.getByAltText("Vista previa del archivo").getAttribute("src");
+  const count = (src: string) => [...document.querySelectorAll("img")].filter((img) => img.getAttribute("src") === src).length;
+  const before = count(OLD);
+  expect(shown()).toBe(OLD);
+  await upload();
+  expect(shown()).toBe("blob:nueva");
+  expect(count("blob:nueva")).toBe(2);
+  expect(screen.getByText("nueva.png")).toBeTruthy();
+  expect(revoked).not.toHaveBeenCalled();
+
+  await click("Quitar archivo");
+  expect(shown()).toBe(OLD);
+  expect(count("blob:nueva")).toBe(0);
+  expect(count(OLD)).toBe(before);
+});
+
 describe("banner", () => {
   const banner = {
     id: "b", title: "Hola", imageUrl: OLD,
@@ -115,6 +139,12 @@ describe("banner", () => {
       { ...common, label: "Menú", url: "/menu", variant: "SECONDARY", sortOrder: 0 },
       { ...common, label: "Mapa", url: "/lugar", variant: "PRIMARY", sortOrder: 1 },
     ]);
+  });
+
+  it("quita un botón", async () => {
+    render(<BannerEditForm banner={banner} projectId="p1" />);
+    await user.click(screen.getAllByRole("button", { name: "Eliminar botón" })[0]);
+    expect(screen.getAllByLabelText("URL destino")).toHaveLength(1);
   });
 
   it("exige una imagen si no tenía", async () => {
@@ -173,16 +203,18 @@ describe("evento", () => {
   });
 });
 
-it("logro: guarda la fuente y el destacado", async () => {
+it("logro: guarda la fuente, la publicación y el destacado", async () => {
   actions.updateAwardFromForm.mockResolvedValueOnce({ status: "error", errors: [] });
-  render(<AwardEditForm award={{ id: "a", title: "Premio", awardedAt: "2027-01-10T06:00:00Z" }} projectId="p1" />);
+  render(<AwardEditForm award={{ id: "a", title: "Premio", awardedAt: "2027-01-10T06:00:00Z", isPublished: true }} projectId="p1" />);
   await user.type(screen.getByLabelText("Fuente"), "Revista");
   await user.type(screen.getByLabelText("URL fuente"), "https://r.test");
   await toggle("Destacado");
+  await toggle("Publicado");
   await click("Guardar logro");
   await waitFor(() => expect(toast.error).toHaveBeenCalledWith("No se pudo guardar el logro."));
   await click("Guardar logro");
   await waitFor(() => expect(router.push).toHaveBeenCalledWith("/dashboard/projects/p1/awards"));
+  expect(sent(actions.updateAwardFromForm, 1)).not.toHaveProperty("isPublished");
   expect(sent(actions.updateAwardFromForm, 1)).toMatchObject({
     title: "Premio", sourceName: "Revista", sourceUrl: "https://r.test", isFeatured: "on", awardedAt: "2027-01-10T00:00",
   });

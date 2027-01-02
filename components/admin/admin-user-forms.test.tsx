@@ -41,6 +41,9 @@ it("crea el usuario con sus proyectos y avisa de los que fallan", async () => {
   await user.selectOptions(screen.getByLabelText("Rol de plataforma"), "SUPER_ADMIN");
 
   await click("Agregar proyecto");
+  await click("Quitar proyecto");
+  expect(screen.queryByText("Seleccionar proyecto...")).toBeNull();
+  await click("Agregar proyecto");
   await click("Crear usuario");
   expect(await screen.findByText("Selecciona un proyecto")).toBeTruthy();
   expect(actions.createUser).not.toHaveBeenCalled();
@@ -73,7 +76,7 @@ it("edita sin cambiar la contraseña y envía los proyectos que ya tenía", asyn
   );
   expect(screen.getByRole("combobox", { name: /^Proyecto: / })).toBeTruthy();
   expect(screen.getByRole("combobox", { name: "Rol" })).toBeTruthy();
-  await user.click(screen.getByRole("switch"));
+  await user.click(screen.getByRole("switch", { name: "Usuario activo" }));
   await user.upload(
     document.querySelector('input[type="file"]') as HTMLInputElement,
     new File(["x"], "ana.png", { type: "image/png" }),

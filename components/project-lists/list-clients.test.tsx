@@ -253,9 +253,13 @@ describe("búsqueda, filtros y orden", () => {
   });
 
   it("media: ordena desde la tabla y abre la galería", async () => {
-    render(LISTS.media());
+    render(LISTS.media({ media: [...media, { ...(media[0] as object), id: "c" }] }));
     await click("Ver");
-    expect(await screen.findByText("1 de 2")).toBeTruthy();
+    expect(await screen.findByText("1 de 3")).toBeTruthy();
+    await click("Archivo siguiente");
+    expect(screen.getByText("2 de 3")).toBeTruthy();
+    await click("Archivo anterior");
+    expect(screen.getByText("1 de 3")).toBeTruthy();
     await user.keyboard("{Escape}");
     await user.click(screen.getByRole("tab", { name: "Tabla" }));
     await click("Tipo");
@@ -267,7 +271,7 @@ describe("búsqueda, filtros y orden", () => {
     render(LISTS.banners());
     await click("Siguiente");
     expect(visited()).toBe("/dashboard/projects/p1/banners?page=2&pub=draft");
-    await choose(screen.getByRole("combobox"), "50");
+    await choose(screen.getByRole("combobox", { name: "Filas por página" }), "50");
     expect(visited()).toBe("/dashboard/projects/p1/banners?limit=50&page=1&pub=draft");
   });
 });

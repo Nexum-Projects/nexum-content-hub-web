@@ -73,7 +73,12 @@ const DEFAULT_CENTER = {
   lng: -90.506882,
 };
 
+const MAP_LOAD_ERROR =
+  "No se pudo cargar el mapa. Revisa que Maps JavaScript API este habilitada y que la key permita http://localhost:3000/*.";
+
 let googleMapsScriptPromise: Promise<void> | null = null;
+/** El rechazo de la clave vale para toda la página: al reabrir el selector, el aviso debe seguir. */
+let googleMapsKeyRejected = false;
 
 function toMapCenter(value?: EventLocationValue | null): GoogleLatLng {
   if (!value) {
@@ -158,11 +163,6 @@ function loadGoogleMaps(apiKey: string) {
       reject(new Error("Google Maps script timeout"));
     }, 12000);
 
-    window.gm_authFailure = () => {
-      window.clearTimeout(timeout);
-      reject(new Error("Google Maps authentication failed"));
-    };
-
     const script = document.createElement("script");
     script.async = true;
     script.defer = true;
@@ -170,13 +170,19 @@ function loadGoogleMaps(apiKey: string) {
     script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&language=es`;
     script.onload = () => {
       window.clearTimeout(timeout);
-      resolve();
+      if (window.google?.maps) resolve();
+      else reject(new Error("Google Maps script is empty"));
     };
     script.onerror = () => {
       window.clearTimeout(timeout);
       reject(new Error("Google Maps script failed"));
     };
     document.head.appendChild(script);
+  });
+  /** Un fallo no se guarda: al reabrir el selector se vuelve a descargar. */
+  googleMapsScriptPromise.catch(() => {
+    googleMapsScriptPromise = null;
+    document.querySelector("script[data-google-maps-script='true']")?.remove();
   });
 
   return googleMapsScriptPromise;
@@ -187,41 +193,52 @@ export function EventLocationPicker({ disabled, onChange, value }: Readonly<Prop
   const [query, setQuery] = useState(value?.fullAddress ?? "");
   const [apiKey, setApiKey] = useState("");
   const [center, setCenter] = useState<GoogleLatLng>(toMapCenter(value));
-  const [isMapLoading, setIsMapLoading] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [mapError, setMapError] = useState<string | null>(null);
   const [results, setResults] = useState<GoogleMapsLocationResult[]>([]);
   const [selectedLocation, setSelectedLocation] = useState<EventLocationValue | null>(value ?? null);
-  const mapContainerRef = useRef<HTMLDivElement>(null);
+  /** En estado y no en una ref: el diálogo monta su contenido después de abrirse, y el efecto debe volver a ejecutarse. */
+  const [mapContainer, setMapContainer] = useState<HTMLDivElement | null>(null);
+  const [loadedContainer, setLoadedContainer] = useState<HTMLDivElement | null>(null);
   const mapRef = useRef<InstanceType<GoogleMapsApi["maps"]["Map"]> | null>(null);
   const searchRequestRef = useRef(0);
 
   useEffect(() => {
-    void getGoogleMapsKey().then((key) => {
-      setApiKey(key);
-      if (!key) {
-        setMapError("Falta configurar GOOGLE_MAPS_KEY para poder cargar el mapa.");
-      }
-    });
+    getGoogleMapsKey()
+      .then((key) => {
+        setApiKey(key);
+        if (!key) {
+          setMapError("Falta configurar GOOGLE_MAPS_KEY para poder cargar el mapa.");
+        }
+      })
+      .catch(() => setMapError("No se pudo cargar el mapa. Revisa tu conexión y recarga la página."));
   }, []);
 
   useEffect(() => {
-    if (!open || !apiKey || !mapContainerRef.current) {
+    if (!open || !apiKey || !mapContainer) {
       return;
     }
 
     let cancelled = false;
-    setIsMapLoading(true);
-    setMapError(null);
+    const fail = () => {
+      setMapError(MAP_LOAD_ERROR);
+      toast.error("No se pudo cargar Google Maps.");
+    };
+    /** Google avisa de una clave rechazada con esta función global, después de cargar el script. */
+    window.gm_authFailure = () => {
+      googleMapsKeyRejected = true;
+      fail();
+    };
     loadGoogleMaps(apiKey)
       .then(() => {
-        if (cancelled || !window.google?.maps || !mapContainerRef.current) {
+        if (cancelled || !window.google?.maps) {
           return;
         }
 
         if (!mapRef.current) {
-          mapRef.current = new window.google.maps.Map(mapContainerRef.current, {
+          setMapError(googleMapsKeyRejected ? MAP_LOAD_ERROR : null);
+          mapRef.current = new window.google.maps.Map(mapContainer, {
             center,
             disableDefaultUI: true,
             fullscreenControl: true,
@@ -241,23 +258,16 @@ export function EventLocationPicker({ disabled, onChange, value }: Readonly<Prop
         } else {
           mapRef.current.setCenter(center);
         }
+        setLoadedContainer(mapContainer);
       })
       .catch(() => {
-        setMapError(
-          "No se pudo cargar el mapa. Revisa que Maps JavaScript API este habilitada y que la key permita http://localhost:3000/*.",
-        );
-        toast.error("No se pudo cargar Google Maps.");
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setIsMapLoading(false);
-        }
+        if (!cancelled) fail();
       });
 
     return () => {
       cancelled = true;
     };
-  }, [apiKey, center, open, value]);
+  }, [apiKey, center, mapContainer, open, value]);
 
   useEffect(() => {
     if (open) {
@@ -267,7 +277,6 @@ export function EventLocationPicker({ disabled, onChange, value }: Readonly<Prop
         setQuery(value?.fullAddress ?? "");
         setResults([]);
         setFeedback(null);
-        setMapError(null);
         setSelectedLocation(value ?? null);
         mapRef.current?.setCenter(nextCenter);
         mapRef.current?.setZoom(value ? 17 : 14);
@@ -489,8 +498,8 @@ export function EventLocationPicker({ disabled, onChange, value }: Readonly<Prop
           </DialogHeader>
 
           <div className="relative min-h-[420px] overflow-hidden bg-muted" style={{ height: "min(70vh, 560px)" }}>
-            <div className="absolute inset-0" ref={mapContainerRef} />
-            {(isMapLoading || !apiKey) && (
+            <div className="absolute inset-0" ref={setMapContainer} />
+            {!mapError && loadedContainer !== mapContainer && (
               <div className="absolute inset-0 grid place-items-center bg-background/70">
                 <Loader2 className="h-7 w-7 animate-spin text-primary" />
               </div>
@@ -532,8 +541,9 @@ export function EventLocationPicker({ disabled, onChange, value }: Readonly<Prop
               </div>
 
               {(feedback || mapError) && (
-                <div className="rounded-2xl border bg-background/95 px-4 py-3 text-sm text-muted-foreground shadow-lg backdrop-blur">
-                  {feedback ?? mapError}
+                <div className="space-y-1 rounded-2xl border bg-background/95 px-4 py-3 text-sm text-muted-foreground shadow-lg backdrop-blur">
+                  {mapError && <p>{mapError}</p>}
+                  {feedback && <p>{feedback}</p>}
                 </div>
               )}
 

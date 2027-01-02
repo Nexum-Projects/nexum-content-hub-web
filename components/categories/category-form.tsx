@@ -215,7 +215,7 @@ export function CategoryForm({
                     <p className="text-sm font-medium">Publicada</p>
                     <p className="mt-1 text-xs text-muted-foreground">Visible en el listado público.</p>
                   </div>
-                  <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
+                  <Switch aria-label="Publicada" checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
                 </div>
               )}
             />

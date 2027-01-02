@@ -380,7 +380,7 @@ export function EventForm({ projectId }: Readonly<{ projectId: string }>) {
                           Activa esta opción para guardar una dirección con coordenadas.
                         </p>
                       </div>
-                      <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
+                      <Switch aria-label="Definir ubicación" checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
                     </div>
                   )}
                 />
@@ -412,7 +412,7 @@ export function EventForm({ projectId }: Readonly<{ projectId: string }>) {
                           Activa esta opción solo si quieres guardar un cupo máximo.
                         </p>
                       </div>
-                      <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
+                      <Switch aria-label="Definir cupo máximo" checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
                     </div>
                   )}
                 />
@@ -451,7 +451,7 @@ export function EventForm({ projectId }: Readonly<{ projectId: string }>) {
                           Activa esta opción solo si quieres guardar un precio de entrada.
                         </p>
                       </div>
-                      <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
+                      <Switch aria-label="Definir precio de entrada" checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
                     </div>
                   )}
                 />
@@ -499,7 +499,7 @@ export function EventForm({ projectId }: Readonly<{ projectId: string }>) {
                       <p className="text-sm font-medium">Publicado</p>
                       <p className="mt-1 text-xs text-muted-foreground">Visible en la landing page.</p>
                     </div>
-                    <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
+                    <Switch aria-label="Publicado" checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
                   </div>
                 )}
               />
@@ -512,7 +512,7 @@ export function EventForm({ projectId }: Readonly<{ projectId: string }>) {
                       <p className="text-sm font-medium">Destacado</p>
                       <p className="mt-1 text-xs text-muted-foreground">Resalta este evento.</p>
                     </div>
-                    <Switch checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
+                    <Switch aria-label="Destacado" checked={field.value} onClick={() => field.onChange(!field.value)} type="button" />
                   </div>
                 )}
               />

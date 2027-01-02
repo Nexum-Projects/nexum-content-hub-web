@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { configure, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 
@@ -39,7 +39,7 @@ const photo = new File(["x"], "foto.png", { type: "image/png" });
 const title = () => screen.getByLabelText(/^(Título|Nombre)/, { selector: "input" });
 const click = (name: string | RegExp) => user.click(screen.getByRole("button", { name }));
 const toggle = (text: string) =>
-  user.click(within(screen.getByText(text).closest(".justify-between") as HTMLElement).getByRole("switch"));
+  user.click(screen.getByRole("switch", { name: text }));
 const upload = () => user.upload(document.querySelector('input[type="file"]') as HTMLInputElement, photo);
 const type = (id: string, value: string) => fireEvent.change(document.querySelector(id) as Element, { target: { value } });
 const date = (label: RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -92,12 +92,13 @@ it("logro: muestra el error de la API y luego guarda", async () => {
   fireEvent.change(title(), { target: { value: "Premio" } });
   await upload();
   await toggle("Publicado");
+  await toggle("Destacado");
   await click("Crear logro");
   await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Sin permiso", { description: "No" }));
   await click("Crear logro");
   await waitFor(() => expect(router.push).toHaveBeenCalledWith("/dashboard/projects/p1/awards"));
   expect(Object.fromEntries(actions.createAwardFromForm.mock.calls[1][1])).toEqual({
-    title: "Premio", description: "", imageFile: photo, isPublished: "on",
+    title: "Premio", description: "", imageFile: photo, isPublished: "on", isFeatured: "on",
   });
 });
 
@@ -135,9 +136,10 @@ it("categoría: crea con sección y edita sin ella", async () => {
 
   actions.updateProductCategory.mockResolvedValueOnce({ status: "error", errors: [] });
   render(<CategoryForm category={{ id: "c1", name: "Tazas", catalogKind: "MERCHANDISE", isPublished: true }} projectId="p1" />);
+  await toggle("Publicada");
   await click(/^(Crear|Guardar)/);
   await waitFor(() => expect(toast.error).toHaveBeenCalledWith("No se pudo guardar la categoría", { description: undefined }));
   expect(actions.updateProductCategory).toHaveBeenCalledWith("p1", "c1", {
-    name: "Tazas", catalogKind: "MERCHANDISE", menuSection: null, description: null, isPublished: true,
+    name: "Tazas", catalogKind: "MERCHANDISE", menuSection: null, description: null, isPublished: false,
   });
 });

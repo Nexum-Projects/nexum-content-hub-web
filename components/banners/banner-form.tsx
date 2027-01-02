@@ -381,7 +381,7 @@ export function BannerForm({ projectId }: Readonly<{ projectId: string }>) {
                       <p className="text-sm font-medium">Publicado</p>
                       <p className="mt-1 text-xs text-muted-foreground">El banner será visible en la landing page.</p>
                     </div>
-                    <Switch checked={field.value} onClick={() => field.onChange(!field.value)} />
+                    <Switch aria-label="Publicado" checked={field.value} onClick={() => field.onChange(!field.value)} />
                   </div>
                 )}
               />

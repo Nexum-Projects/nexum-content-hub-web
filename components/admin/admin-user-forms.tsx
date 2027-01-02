@@ -302,7 +302,7 @@ function ProjectMembershipsSection({
                       </div>
                       <CardDescription>{meta.description}</CardDescription>
                     </div>
-                    <Button className="absolute right-3 top-3" onClick={() => remove(index)} size="icon" type="button" variant="ghost">
+                    <Button aria-label="Quitar proyecto" className="absolute right-3 top-3" onClick={() => remove(index)} size="icon" type="button" variant="ghost">
                       <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
                   </CardHeader>
@@ -668,6 +668,7 @@ export function AdminUserEditForm({
                   </p>
                 </div>
                 <Switch
+                  aria-label="Usuario activo"
                   checked={field.value}
                   disabled={isSubmitting}
                   onClick={() => field.onChange(!field.value)}

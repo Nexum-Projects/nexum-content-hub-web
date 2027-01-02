@@ -391,7 +391,7 @@ function PublicationSwitches<T extends FieldValues & { isPublished: boolean; isF
               <p className="font-medium">Publicado</p>
               <p className="text-sm text-muted-foreground">Visible en la landing page.</p>
             </div>
-            <Switch checked={Boolean(field.value)} disabled={disabled} onClick={() => field.onChange(!field.value)} />
+            <Switch aria-label="Publicado" checked={Boolean(field.value)} disabled={disabled} onClick={() => field.onChange(!field.value)} />
           </div>
         )}
       />
@@ -405,7 +405,7 @@ function PublicationSwitches<T extends FieldValues & { isPublished: boolean; isF
                 <p className="font-medium">Destacado</p>
                 <p className="text-sm text-muted-foreground">Aparece con prioridad visual.</p>
               </div>
-              <Switch checked={Boolean(field.value)} disabled={disabled} onClick={() => field.onChange(!field.value)} />
+              <Switch aria-label="Destacado" checked={Boolean(field.value)} disabled={disabled} onClick={() => field.onChange(!field.value)} />
             </div>
           )}
         />
@@ -625,7 +625,7 @@ export function BannerEditForm({ banner, projectId }: Readonly<{ banner: Banner;
                       </div>
                       <CardDescription className="truncate">{values.buttons?.[index]?.url || "Sin URL"}</CardDescription>
                     </div>
-                    <Button onClick={() => remove(index)} size="icon" type="button" variant="ghost">
+                    <Button aria-label="Eliminar botón" onClick={() => remove(index)} size="icon" type="button" variant="ghost">
                       <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
                   </CardHeader>
@@ -846,7 +846,7 @@ export function ProductEditForm({
                     Úsalo para bolsas de café, unidades o presentaciones con medida.
                   </p>
                 </div>
-                <Switch checked={field.value} disabled={form.formState.isSubmitting} onClick={() => field.onChange(!field.value)} type="button" />
+                <Switch aria-label="Definir medida o cantidad" checked={field.value} disabled={form.formState.isSubmitting} onClick={() => field.onChange(!field.value)} type="button" />
               </div>
             )}
           />
@@ -887,7 +887,7 @@ export function ProductEditForm({
                     Desactívalo para guardar el producto sin precio.
                   </p>
                 </div>
-                <Switch checked={field.value} disabled={form.formState.isSubmitting} onClick={() => field.onChange(!field.value)} type="button" />
+                <Switch aria-label="Definir precio" checked={field.value} disabled={form.formState.isSubmitting} onClick={() => field.onChange(!field.value)} type="button" />
               </div>
             )}
           />
@@ -1053,7 +1053,7 @@ export function EventEditForm({ event, projectId }: Readonly<{ event: EventItem;
                     Desactívalo para remover la ubicación del evento.
                   </p>
                 </div>
-                <Switch checked={field.value} disabled={form.formState.isSubmitting} onClick={() => field.onChange(!field.value)} type="button" />
+                <Switch aria-label="Definir ubicación" checked={field.value} disabled={form.formState.isSubmitting} onClick={() => field.onChange(!field.value)} type="button" />
               </div>
             )}
           />
@@ -1096,7 +1096,7 @@ export function EventEditForm({ event, projectId }: Readonly<{ event: EventItem;
                     Desactívalo para guardar el evento sin capacidad definida.
                   </p>
                 </div>
-                <Switch checked={field.value} disabled={form.formState.isSubmitting} onClick={() => field.onChange(!field.value)} type="button" />
+                <Switch aria-label="Definir cupo máximo" checked={field.value} disabled={form.formState.isSubmitting} onClick={() => field.onChange(!field.value)} type="button" />
               </div>
             )}
           />
@@ -1124,7 +1124,7 @@ export function EventEditForm({ event, projectId }: Readonly<{ event: EventItem;
                     Desactívalo para guardar el evento sin precio.
                   </p>
                 </div>
-                <Switch checked={field.value} disabled={form.formState.isSubmitting} onClick={() => field.onChange(!field.value)} type="button" />
+                <Switch aria-label="Definir precio de entrada" checked={field.value} disabled={form.formState.isSubmitting} onClick={() => field.onChange(!field.value)} type="button" />
               </div>
             )}
           />
@@ -1303,7 +1303,7 @@ function ContentEntityForm<T extends CommonEditValues>({
   onImageFileChange?: (file: File | undefined) => void;
 }>) {
   const visibleCurrentImageUrl = imageRemoved && !imageFile ? null : currentImageUrl;
-  const remotePreviewUrl = imageRemoved || imageFile ? null : (currentImageUrl ?? null);
+  const remotePreviewUrl = imageRemoved ? null : (currentImageUrl ?? null);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -1354,12 +1354,11 @@ function ContentEntityForm<T extends CommonEditValues>({
                 emptyLabel="Selecciona una imagen nueva si deseas cambiar la actual."
                 error={getFormError(form.formState.errors, "imageFile" as Path<T>)}
                 file={imageFile}
-                key={`${titlePath}-${imageRemoved ? "removed" : "current"}-${imageFile?.name ?? "none"}`}
                 onChange={(file) => {
                   form.setValue("imageFile" as Path<T>, file as T[Path<T>], { shouldDirty: true, shouldValidate: true });
                   onImageFileChange?.(file);
                 }}
-                onPreviewUrlChange={(url) => onImagePreviewChange(url ?? remotePreviewUrl ?? null)}
+                onPreviewUrlChange={onImagePreviewChange}
                 remotePreviewUrl={remotePreviewUrl}
               />
               {allowRemoveImage && currentImageUrl && !imageRemoved && !imageFile ? (
