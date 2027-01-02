@@ -1303,7 +1303,7 @@ function ContentEntityForm<T extends CommonEditValues>({
   onImageFileChange?: (file: File | undefined) => void;
 }>) {
   const visibleCurrentImageUrl = imageRemoved && !imageFile ? null : currentImageUrl;
-  const remotePreviewUrl = imageRemoved || imageFile ? null : (currentImageUrl ?? null);
+  const remotePreviewUrl = imageRemoved ? null : (currentImageUrl ?? null);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -1354,12 +1354,11 @@ function ContentEntityForm<T extends CommonEditValues>({
                 emptyLabel="Selecciona una imagen nueva si deseas cambiar la actual."
                 error={getFormError(form.formState.errors, "imageFile" as Path<T>)}
                 file={imageFile}
-                key={`${titlePath}-${imageRemoved ? "removed" : "current"}-${imageFile?.name ?? "none"}`}
                 onChange={(file) => {
                   form.setValue("imageFile" as Path<T>, file as T[Path<T>], { shouldDirty: true, shouldValidate: true });
                   onImageFileChange?.(file);
                 }}
-                onPreviewUrlChange={(url) => onImagePreviewChange(url ?? remotePreviewUrl ?? null)}
+                onPreviewUrlChange={onImagePreviewChange}
                 remotePreviewUrl={remotePreviewUrl}
               />
               {allowRemoveImage && currentImageUrl && !imageRemoved && !imageFile ? (

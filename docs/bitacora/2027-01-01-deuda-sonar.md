@@ -41,6 +41,13 @@
 
 - Revisión independiente de los listados: los diálogos de medios y de asignar miembro no tenían nombre accesible en tres
   campos. Los tests buscan ahora los campos por su nombre y comprueban la redirección al caducar la sesión.
+- Los tests de las páginas simulan solo la API (`baseAxios`), no las acciones, así que también comprueban las direcciones que
+  se piden. Una página nueva hace fallar el test hasta añadirla a la tabla.
+
+- Al escribir los tests aparecieron dos fallos anteriores, comprobados en Chrome: el mapa en blanco al elegir una ubicación
+  nueva y la vista previa rota al editar una imagen.
+
+- Se eliminaron cinco componentes de `components/ui` sin uso y las dependencias que solo usaban ellos.
 
 ## Cómo analizar
 

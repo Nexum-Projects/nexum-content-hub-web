@@ -95,6 +95,28 @@ describe("producto", () => {
   });
 });
 
+it.each([
+  ["producto", <ProductEditForm categories={[]} key="p" product={{ id: "x", name: "Latte", type: "OTHER", imageUrl: OLD }} projectId="p1" />],
+  ["evento", <EventEditForm event={{ id: "e", title: "Cata", imageUrl: OLD, startDate: "2027-01-02T12:00:00Z" }} key="e" projectId="p1" />],
+  ["logro", <AwardEditForm award={{ id: "a", title: "Oro", imageUrl: OLD }} key="a" projectId="p1" />],
+])("%s: muestra la imagen elegida y al quitarla vuelve la actual", async (_name, form) => {
+  const revoked = vi.fn();
+  URL.revokeObjectURL = revoked;
+  render(form);
+  const shown = () => screen.getByAltText("Vista previa del archivo").getAttribute("src");
+  const chosen = () => [...document.querySelectorAll("img")].filter((img) => img.getAttribute("src") === "blob:nueva").length;
+  expect(shown()).toBe(OLD);
+  await upload();
+  expect(shown()).toBe("blob:nueva");
+  expect(chosen()).toBe(2);
+  expect(screen.getByText("nueva.png")).toBeTruthy();
+  expect(revoked).not.toHaveBeenCalled();
+
+  await user.click(screen.getByAltText("Vista previa del archivo").parentElement!.querySelector("button")!);
+  expect(shown()).toBe(OLD);
+  expect(chosen()).toBe(0);
+});
+
 describe("banner", () => {
   const banner = {
     id: "b", title: "Hola", imageUrl: OLD,
