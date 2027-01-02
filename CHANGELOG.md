@@ -26,6 +26,9 @@ Los cambios anteriores a este archivo están en el historial de git.
 
 ### Added
 
+- **Módulos del proyecto**:
+  - Pantalla «Módulos»: el propietario enciende o apaga reservas y tienda. Las dos nacen apagadas.
+  - Errores: los avisos de falta de permiso sobre el proyecto se muestran en español.
 - `yarn test:coverage` y `sonar-project.properties`, para medir la cobertura en SonarQube.
 
 ## [1.13.1] - 2027-01-01

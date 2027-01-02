@@ -25,6 +25,7 @@ import {
   Shield,
   Sun,
   Tags,
+  ToggleRight,
   Trophy,
   User,
   Users,
@@ -417,7 +418,10 @@ export function DashboardShell({
       : items;
 
     if (showMembersNav) {
-      visible.push({ label: "Miembros", href: `${base}/members`, icon: Contact });
+      visible.push(
+        { label: "Miembros", href: `${base}/members`, icon: Contact },
+        { label: "Módulos", href: `${base}/modules`, icon: ToggleRight },
+      );
     }
 
     return visible;

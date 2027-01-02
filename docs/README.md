@@ -1,6 +1,6 @@
 # Documentación técnica — nexum-content-hub-front
 
-**Versión:** `v1.3`  
+**Versión:** `v1.4`  
 **Fecha:** 2027-01-01  
 **Dirigido a:** equipo de desarrollo Content Hub
 
@@ -15,12 +15,23 @@
 
 Los planes se nombran `YYYY-MM-DD-<tema>.md`. Llevan versión y changelog.
 
+## Módulos del proyecto
+
+`/dashboard/projects/{id}/modules` enciende o apaga las funciones públicas del proyecto (reservas y tienda). Solo la ven el
+propietario y los super administradores. Nacen apagadas, y no se pueden encender mientras el plan del proyecto no incluya el
+módulo; si uno encendido sale del plan, queda oculto y se puede apagar. Contrato: `GET` y
+`PUT /api/admin/projects/{id}/modules`, en `content-hub-api`.
+
+Para agregar un módulo: `lib/cms-resources.ts`, `lib/project-modules.ts` y su descripción en
+`components/project-modules/project-modules-form.tsx`.
+
 ---
 
 ## Changelog
 
 | Versión | Fecha | Cambio |
 |---------|-------|--------|
+| `v1.4` | 2027-01-01 | Pantalla de módulos del proyecto |
 | `v1.3` | 2027-01-01 | Carpeta `docs/bitacora/` y `CHANGELOG.md` en la raíz |
 | `v1.2` | 2026-09-27 | Plan de planes y permisos por recurso |
 | `v1.1` | 2026-09-13 | Plan de username slug |
