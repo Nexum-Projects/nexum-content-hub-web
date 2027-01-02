@@ -167,9 +167,9 @@ export function MediaCreateDialog({ projectId }: Readonly<{ projectId: string }>
         <form className="space-y-5" onSubmit={submitForm}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>Tipo de medio</Label>
+              <Label htmlFor="media-type">Tipo de medio</Label>
               <Select onValueChange={(value) => handleTypeChange(value as "IMAGE" | "VIDEO")} value={type}>
-                <SelectTrigger className="h-10 rounded-lg">
+                <SelectTrigger className="h-10 rounded-lg" id="media-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -184,7 +184,7 @@ export function MediaCreateDialog({ projectId }: Readonly<{ projectId: string }>
                 <p className="text-sm font-medium">Publicado</p>
                 <p className="text-xs text-muted-foreground">Visible para la landing page.</p>
               </div>
-              <Switch checked={isPublic} onClick={() => setIsPublic((current) => !current)} />
+              <Switch aria-label="Publicado" checked={isPublic} onClick={() => setIsPublic((current) => !current)} />
             </div>
           </div>
 

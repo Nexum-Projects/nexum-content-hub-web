@@ -12,7 +12,7 @@ export function useProjectListNavigation(basePath: string) {
   const pushParams = useCallback(
     (updates: Record<string, string | null | undefined>) => {
       const next = new URLSearchParams(searchParams.toString());
-      for (const [key, value] of Object.entries({ page: "1", ...updates })) {
+      for (const [key, value] of Object.entries({ ...updates, page: updates.page ?? "1" })) {
         if (value) {
           next.set(key, value);
         } else {

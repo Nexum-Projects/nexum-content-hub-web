@@ -60,6 +60,7 @@ function UserCombobox({
       <PopoverTrigger asChild>
         <Button
           aria-expanded={open}
+          aria-label="Usuario"
           className="h-10 w-full justify-between rounded-lg border-input bg-background px-3 font-normal text-foreground hover:bg-background"
           disabled={disabled}
           role="combobox"

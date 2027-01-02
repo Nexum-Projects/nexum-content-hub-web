@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { act, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { redirect } from "next/navigation";
+import { Component, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { actions, deletions, toast, router, nav } = vi.hoisted(() => {
@@ -10,7 +12,7 @@ const { actions, deletions, toast, router, nav } = vi.hoisted(() => {
       "createActionButton updateActionButton publishActionButton unpublishActionButton deactivateActionButton " +
         "createOpeningHour updateOpeningHour publishOpeningHour unpublishOpeningHour deactivateOpeningHour " +
         "createLocationFromForm updateLocationFromForm publishLocation unpublishLocation deactivateLocation " +
-        "publishMedia unpublishMedia deactivateMedia",
+        "publishMedia unpublishMedia deactivateMedia createMediaFromForm",
     ),
     deletions: mocks(
       "deleteAward deleteBanner deleteEvent deleteMenuProduct deleteProductCategory deleteUser deleteProjectMember",
@@ -23,8 +25,8 @@ const { actions, deletions, toast, router, nav } = vi.hoisted(() => {
 vi.mock("@/app/actions/content", () => actions);
 vi.mock("@/app/actions/content/delete-entities", () => deletions);
 vi.mock("sonner", () => ({ toast }));
-vi.mock("next/navigation", () => ({
-  unstable_rethrow: () => {},
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
   usePathname: () => "/",
   useRouter: () => router,
   useSearchParams: () => nav.params,
@@ -32,9 +34,9 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/components/content/content-form-controls", () => ({
   ContentImageUpload: ({ onChange, onValidationError }: Record<string, (value: unknown) => void>) => (
     <>
-      <button onClick={() => onChange(new File(["x"], "foto.png", { type: "image/png" }))}>Elegir foto</button>
-      <button onClick={() => onValidationError("Muy grande")}>Foto mala</button>
-      <button onClick={() => onChange(undefined)}>Quitar foto</button>
+      <button type="button" onClick={() => onChange(new File(["x"], "foto.png", { type: "image/png" }))}>Elegir foto</button>
+      <button type="button" onClick={() => onValidationError("Muy grande")}>Foto mala</button>
+      <button type="button" onClick={() => onChange(undefined)}>Quitar foto</button>
     </>
   ),
   FieldError: ({ message }: { message?: string }) => message ?? null,
@@ -48,6 +50,7 @@ vi.mock("@/components/events/event-location-picker", () => ({
   ),
 }));
 
+import { AssignProjectMemberDialog } from "@/components/project-members/assign-project-member-dialog";
 import { ProjectMembersListClient } from "@/components/project-members/project-members-list-client";
 import { AdminUsersListClient } from "@/components/resource-lists/admin-users-list-client";
 
@@ -57,6 +60,7 @@ import { BannersListClient } from "./banners-list-client";
 import { CategoriesListClient } from "./categories-list-client";
 import { EventsListClient } from "./events-list-client";
 import { LocationsListClient } from "./locations-list-client";
+import { MediaCreateDialog } from "./media-create-dialog";
 import { MediaListClient } from "./media-list-client";
 import { OpeningHoursListClient } from "./opening-hours-list-client";
 import { ProductsListClient } from "./products-list-client";
@@ -75,9 +79,10 @@ const menu = async (item: string, index = 0) => {
   await user.click(screen.getAllByRole("button", { name: "Abrir menú" })[index]);
   await user.click(await screen.findByRole("menuitem", { name: item }));
 };
+const rawVisited = (): string => router.replace.mock.lastCall?.[0] ?? "";
 /** Última dirección pedida, con los parámetros en orden alfabético. */
 const visited = () => {
-  const [path, params] = (router.replace.mock.lastCall?.[0] ?? "").split("?");
+  const [path, params] = rawVisited().split("?");
   return `${path}?${decodeURIComponent(params).split("&").sort().join("&")}`;
 };
 const open = (params: string) => (nav.params = new URLSearchParams(params));
@@ -181,14 +186,14 @@ describe("búsqueda, filtros y orden", () => {
     const { rerender } = render(LISTS[name]());
     await click(/^Filtros/);
     const dialog = await screen.findByRole("dialog");
-    const field = within(dialog).getByText(label).parentElement as HTMLElement;
-    await choose(within(field).getByRole("combobox"), option);
+    const field = within(dialog).getByRole("combobox", { name: label });
+    await choose(field, option);
     expect(visited()).toBe(`/dashboard/projects/p1/${name}?${["limit=20", "page=1", param].sort().join("&")}`);
 
     open(param);
     rerender(LISTS[name]());
     expect(button(/^Filtros/).textContent).toBe("Filtros1");
-    await choose(within(field).getByRole("combobox"), /categoría/i.test(label) ? "Todas" : "Todos");
+    await choose(field, /categoría/i.test(label) ? "Todas" : "Todos");
     expect(visited()).toBe(`/dashboard/projects/p1/${name}?page=1`);
     await click("Limpiar filtros");
     expect(visited()).toBe(`/dashboard/projects/p1/${name}?page=1`);
@@ -234,6 +239,17 @@ describe("búsqueda, filtros y orden", () => {
     rerender(LISTS[name]());
     await click(label);
     expect(visited()).toBe(`/dashboard/projects/p1/${name}?order=DESC&orderBy=${field}&page=1`);
+  });
+
+  it("conserva el orden de los parámetros y deja la página al final si no estaba", async () => {
+    open("pub=draft");
+    const { rerender } = render(LISTS.awards());
+    await click("Título");
+    expect(rawVisited()).toBe("/dashboard/projects/p1/awards?pub=draft&orderBy=title&order=ASC&page=1");
+    open("page=3&pub=draft");
+    rerender(LISTS.awards());
+    await click("Título");
+    expect(rawVisited()).toBe("/dashboard/projects/p1/awards?page=1&pub=draft&orderBy=title&order=ASC");
   });
 
   it("media: ordena desde la tabla y abre la galería", async () => {
@@ -371,8 +387,9 @@ describe("acciones", () => {
     await click("Nuevo botón");
     await click("Guardar");
     expect(toast.error).toHaveBeenCalledWith("Ingresa el valor del botón.");
-    await user.type(screen.getByPlaceholderText(/^https/), " https://cafe.test ");
-    await user.click(screen.getByRole("switch"));
+    expect(screen.getByRole("combobox", { name: "Tipo" })).toBeTruthy();
+    await user.type(screen.getByLabelText("Valor"), " https://cafe.test ");
+    await user.click(screen.getByRole("switch", { name: "Publicado" }));
     actions.createActionButton.mockResolvedValueOnce(failure());
     await click("Guardar");
     await waitFor(() => expect(toast.error.mock.lastCall?.[0]).toBe("No se pudo guardar"));
@@ -397,7 +414,9 @@ describe("acciones", () => {
   it("horarios: valida las horas, crea y edita", async () => {
     render(LISTS["opening-hours"]());
     await click("Nuevo horario");
-    const [start, end] = [...document.querySelectorAll('input[type="time"]')];
+    expect(screen.getByRole("combobox", { name: "Día" })).toBeTruthy();
+    const start = screen.getByLabelText("Hora de inicio");
+    const end = screen.getByLabelText("Hora de fin");
     fireEvent.change(start, { target: { value: "" } });
     await click("Guardar");
     expect(toast.error).toHaveBeenLastCalledWith("Define hora de inicio y fin.");
@@ -405,7 +424,7 @@ describe("acciones", () => {
     await click("Guardar");
     expect(toast.error).toHaveBeenLastCalledWith("La hora de fin debe ser posterior al inicio.");
     fireEvent.change(end, { target: { value: "20:00" } });
-    await user.click(screen.getByRole("switch"));
+    await user.click(screen.getByRole("switch", { name: "Publicado" }));
     await click("Guardar");
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Horario creado"));
     expect(actions.createOpeningHour.mock.lastCall).toEqual([
@@ -433,7 +452,7 @@ describe("acciones", () => {
     await user.type(screen.getByLabelText("Descripción"), "Sede");
     await click("Elegir lugar");
     await click("Elegir foto");
-    await user.click(screen.getByRole("switch"));
+    await user.click(screen.getByRole("switch", { name: "Publicado" }));
     await click("Crear ubicación");
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Ubicación creada"));
     const data = Object.fromEntries(actions.createLocationFromForm.mock.lastCall?.[1]);
@@ -467,6 +486,52 @@ describe("acciones", () => {
     expect(Object.fromEntries(data)).toMatchObject({ title: "Centro", previousImageUrl: "/l.png", removeImage: "on" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
+});
+
+describe("sesión caducada", () => {
+  /** La redirección de Next llega como un error que debe salir del componente para que el router la siga. */
+  class Boundary extends Component<{ children: ReactNode }> {
+    state = { digest: "" };
+    static getDerivedStateFromError = (error: { digest?: string }) => ({ digest: error.digest ?? "sin redirección" });
+    render = () => this.state.digest || this.props.children;
+  }
+  const expired = () => redirect("/logout?reason=session-expired");
+
+  it.each<[string, () => Promise<void>]>([
+    [
+      "ubicación",
+      async () => {
+        open("edit=a");
+        actions.updateLocationFromForm.mockImplementation(async () => expired());
+        render(<Boundary>{LISTS.locations()}</Boundary>);
+        await click("Guardar cambios");
+      },
+    ],
+    [
+      "medio",
+      async () => {
+        actions.createMediaFromForm.mockImplementation(async () => expired());
+        render(<Boundary><MediaCreateDialog projectId="p1" /></Boundary>);
+        await click("Nuevo medio");
+        expect(screen.getByRole("combobox", { name: "Tipo de medio" })).toBeTruthy();
+        expect(screen.getByRole("switch", { name: "Publicado" })).toBeTruthy();
+        await click("Elegir foto");
+        await click("Crear medio");
+      },
+    ],
+  ])("al guardar %s lleva al inicio de sesión sin mostrar un error", async (_name, save) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await save();
+    expect(await screen.findByText(/^NEXT_REDIRECT;.*\/logout\?reason=session-expired/)).toBeTruthy();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+});
+
+it("asignar miembro: los selectores tienen nombre", async () => {
+  render(<AssignProjectMemberDialog candidates={users} projectId="p1" usersLoaded />);
+  await click("Asignar miembro");
+  expect(screen.getByRole("combobox", { name: "Usuario" })).toBeTruthy();
+  expect(screen.getByRole("combobox", { name: "Rol en el proyecto" })).toBeTruthy();
 });
 
 describe("usuarios y miembros", () => {
