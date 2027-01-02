@@ -280,6 +280,23 @@ describe("selector de ubicación", () => {
     expect(screen.getByText(/No se pudo cargar el mapa/)).toBeTruthy();
   });
 
+  it("mantiene el motivo junto al resultado de la búsqueda automática", async () => {
+    await open(saved);
+    await waitFor(() => expect(Map).toHaveBeenCalled());
+    act(() => window.gm_authFailure?.());
+    expect(await screen.findByText(/No encontramos resultados/, {}, { timeout: 2000 })).toBeTruthy();
+    expect(screen.getByText(/No se pudo cargar el mapa/)).toBeTruthy();
+  });
+
+  it("avisa si el archivo de Google Maps llega vacío", async () => {
+    delete window.google;
+    await open();
+    await waitFor(() => expect(script()).not.toBeNull());
+    await act(async () => void script()?.dispatchEvent(new Event("load")));
+    expect(await screen.findByText(/No se pudo cargar el mapa/)).toBeTruthy();
+    expect(document.querySelector(".animate-spin")).toBeNull();
+  });
+
   it("avisa si no se puede consultar la clave", async () => {
     maps.getGoogleMapsKey.mockRejectedValue(new Error("red"));
     await open();

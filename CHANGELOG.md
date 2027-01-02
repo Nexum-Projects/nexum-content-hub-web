@@ -35,6 +35,7 @@ Los cambios anteriores a este archivo están en el historial de git.
   - El mapa aparece al abrirlo sin una ubicación guardada. Antes quedaba en blanco hasta buscar una dirección.
   - Si falta la clave de Google Maps o no se puede consultar, se indica. Antes giraba un indicador de carga sin fin.
   - Si falla la descarga del mapa, al reabrir el selector se vuelve a intentar.
+  - El motivo del fallo del mapa se ve junto al resultado de la búsqueda, que antes lo tapaba.
   - Si Google rechaza la clave con el mapa ya cargado, se muestra un aviso.
 - **Editar producto, evento y logro**: la imagen elegida se ve antes de guardar y se puede quitar. Antes la vista previa salía
   rota.

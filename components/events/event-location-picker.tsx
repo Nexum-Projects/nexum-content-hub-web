@@ -170,7 +170,8 @@ function loadGoogleMaps(apiKey: string) {
     script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&language=es`;
     script.onload = () => {
       window.clearTimeout(timeout);
-      resolve();
+      if (window.google?.maps) resolve();
+      else reject(new Error("Google Maps script is empty"));
     };
     script.onerror = () => {
       window.clearTimeout(timeout);
@@ -540,8 +541,9 @@ export function EventLocationPicker({ disabled, onChange, value }: Readonly<Prop
               </div>
 
               {(feedback || mapError) && (
-                <div className="rounded-2xl border bg-background/95 px-4 py-3 text-sm text-muted-foreground shadow-lg backdrop-blur">
-                  {feedback ?? mapError}
+                <div className="space-y-1 rounded-2xl border bg-background/95 px-4 py-3 text-sm text-muted-foreground shadow-lg backdrop-blur">
+                  {mapError && <p>{mapError}</p>}
+                  {feedback && <p>{feedback}</p>}
                 </div>
               )}
 
