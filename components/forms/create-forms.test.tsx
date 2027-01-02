@@ -102,6 +102,18 @@ it("logro: muestra el error de la API y luego guarda", async () => {
 });
 
 it.each([
+  ["evento", <EventForm key="e" projectId="p1" />],
+  ["logro", <AwardForm key="a" projectId="p1" />],
+  ["categoría", <CategoryForm key="c" projectId="p1" />],
+])("%s: avisa al salir con cambios sin guardar", async (_name, form) => {
+  const leave = () => !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+  render(form);
+  expect(leave()).toBe(false);
+  await user.type(title(), "Algo");
+  expect(leave()).toBe(true);
+});
+
+it.each([
   ["eventos", <EventForm key="e" projectId="p1" />, "events"],
   ["logros", <AwardForm key="a" projectId="p1" />, "awards"],
 ])("cancelar vuelve a %s", async (_name, form, path) => {

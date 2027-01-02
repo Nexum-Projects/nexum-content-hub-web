@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import type { Editor } from "@tiptap/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -45,6 +46,8 @@ describe("ContentImageUpload", () => {
     render(<Upload />);
     await user.tab();
     expect(document.activeElement).toBe(input());
+    // jsdom no aplica Tailwind: con `hidden`, el navegador sacaría el campo del teclado.
+    expect(input().className).toBe("sr-only");
   });
 
   it("explica por qué rechaza un archivo y borra el aviso con uno válido", () => {
@@ -55,6 +58,25 @@ describe("ContentImageUpload", () => {
     pick(png);
     expect(screen.queryByText("La imagen debe ser JPG, PNG o WEBP.")).toBeNull();
     expect(onChange).toHaveBeenCalledWith(png);
+  });
+
+  it("un archivo rechazado impide enviar hasta descartarlo", async () => {
+    const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <Upload />
+        <button type="submit">Guardar</button>
+      </form>,
+    );
+    pick(png);
+    pick(gif);
+    await user.click(screen.getByText("Guardar"));
+    expect(onSubmit).not.toHaveBeenCalled();
+    await user.click(screen.getByText("Descartar archivo"));
+    expect(screen.queryByText("La imagen debe ser JPG, PNG o WEBP.")).toBeNull();
+    expect(screen.getByText("foto.png")).toBeTruthy();
+    await user.click(screen.getByText("Guardar"));
+    expect(onSubmit).toHaveBeenCalledOnce();
   });
 
   it("deja el aviso al formulario si lo pide", () => {
@@ -91,6 +113,9 @@ describe("ContentImageUpload", () => {
 
 describe("RichTextEditor", () => {
   it.each([
+    ["Negrita", "<strong>Hola</strong>"],
+    ["Cursiva", "<em>Hola</em>"],
+    ["Subrayado", "<u>Hola</u>"],
     ["Título", "<h1>Hola</h1>"],
     ["Subtítulo", "<h2>Hola</h2>"],
     ["Lista", "<ul><li><p>Hola</p></li></ul>"],
@@ -100,6 +125,7 @@ describe("RichTextEditor", () => {
   ])("aplica %s", async (name, html) => {
     const change = vi.fn();
     render(<RichTextEditor onChange={change} value="<p>Hola</p>" />);
+    act(() => void (document.querySelector(".ProseMirror") as unknown as { editor: Editor }).editor.commands.setTextSelection({ from: 1, to: 5 }));
     await user.click(screen.getByRole("button", { name }));
     expect(change).toHaveBeenLastCalledWith(expect.stringContaining(html));
     expect(screen.getByRole("button", { name }).getAttribute("aria-pressed")).toBe("true");

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { configure, render, screen, waitFor } from "@testing-library/react";
+import { configure, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 
@@ -31,6 +31,17 @@ it("exige título e imagen", async () => {
   await save();
   expect(await screen.findByText("El título es requerido")).toBeTruthy();
   expect(screen.getByText("Selecciona una imagen")).toBeTruthy();
+  expect(createBannerFromForm).not.toHaveBeenCalled();
+});
+
+it("no cambia en silencio una imagen rechazada por la anterior y avisa al salir con cambios", async () => {
+  const { container } = render(<BannerForm projectId="p1" />);
+  const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+  await user.type(screen.getByLabelText(/Título/, { selector: "input" }), "Hola");
+  expect(window.dispatchEvent(new Event("beforeunload", { cancelable: true }))).toBe(false);
+  await user.upload(input, photo);
+  fireEvent.change(input, { target: { files: [new File(["x"], "otra.gif", { type: "image/gif" })] } });
+  await save();
   expect(createBannerFromForm).not.toHaveBeenCalled();
 });
 

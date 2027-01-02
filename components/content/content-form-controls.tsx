@@ -241,12 +241,13 @@ export function ContentImageUpload({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [rejection, setRejection] = useState<string>();
 
-  /** Sin `onValidationError`, el motivo del rechazo se muestra aquí. */
+  /** Sin `onValidationError`, el motivo se muestra aquí y el campo queda inválido: el navegador no envía el formulario. */
   function reportValidation(message: string | undefined) {
     if (onValidationError) {
       onValidationError(message);
     } else {
       setRejection(message);
+      inputRef.current?.setCustomValidity(message ?? "");
     }
   }
 
@@ -378,6 +379,11 @@ export function ContentImageUpload({
         </div>
       </div>
       <FieldError message={rejection ?? error} />
+      {rejection ? (
+        <Button onClick={() => reportValidation(undefined)} size="sm" type="button" variant="outline">
+          Descartar archivo
+        </Button>
+      ) : null}
     </div>
   );
 }

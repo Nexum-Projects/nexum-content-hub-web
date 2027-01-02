@@ -20,7 +20,8 @@ Los cambios anteriores a este archivo están en el historial de git.
 
 - **Formularios de contenido**:
   - La zona para subir imágenes se puede usar con el teclado.
-  - Si el archivo no es válido, se explica el motivo junto a la imagen. Antes, en varios formularios, no pasaba nada.
+  - Si el archivo no es válido, se explica el motivo junto a la imagen y no se guarda hasta elegir otro o descartarlo.
+    Antes, en varios formularios, no pasaba nada y el contenido se guardaba sin la imagen.
   - Los botones del editor de texto tienen nombre para lectores de pantalla y se marcan según la posición del cursor.
   - Las etiquetas de los formularios de edición llevan a su campo.
 

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { configure, render, screen, waitFor, within } from "@testing-library/react";
+import { configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 
@@ -62,6 +62,19 @@ it("envía todos los datos y vuelve al listado", async () => {
     isFeatured: "on",
   });
   expect(toast.success).toHaveBeenCalledOnce();
+});
+
+it("no guarda con una imagen rechazada y avisa al salir con cambios", async () => {
+  const { container } = render(<ProductForm categories={categories} projectId="p1" />);
+  const leave = () => !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+  expect(leave()).toBe(false);
+  await user.type(screen.getByLabelText(/Nombre/), "Latte");
+  expect(leave()).toBe(true);
+  const gif = new File(["x"], "latte.gif", { type: "image/gif" });
+  fireEvent.change(container.querySelector('input[type="file"]') as Element, { target: { files: [gif] } });
+  await save();
+  expect(screen.getByText("La imagen debe ser JPG, PNG o WEBP.")).toBeTruthy();
+  expect(createProductFromForm).not.toHaveBeenCalled();
 });
 
 it("pide el precio y la medida solo si están activados", async () => {

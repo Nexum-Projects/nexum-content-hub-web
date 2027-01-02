@@ -71,6 +71,8 @@ it("edita sin cambiar la contraseña y envía los proyectos que ya tenía", asyn
       user={ana}
     />,
   );
+  expect(screen.getByRole("combobox", { name: /^Proyecto: / })).toBeTruthy();
+  expect(screen.getByRole("combobox", { name: "Rol" })).toBeTruthy();
   await user.click(screen.getByRole("switch"));
   await user.upload(
     document.querySelector('input[type="file"]') as HTMLInputElement,

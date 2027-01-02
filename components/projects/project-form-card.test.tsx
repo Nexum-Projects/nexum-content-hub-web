@@ -74,6 +74,8 @@ it.each([
   URL.createObjectURL = () => "blob:vista-previa";
   URL.revokeObjectURL = () => {};
   const { container } = render(<ProjectFormPage {...texts} mode="create" plans={plans} />);
+  await userEvent.type(screen.getByLabelText(/Nombre/), "Café");
+  await userEvent.selectOptions(screen.getByRole("combobox"), "plan-1");
   const [logo, icon] = container.querySelectorAll<HTMLInputElement>('input[type="file"]');
   const file = new File(["x"], name, { type });
   Object.defineProperty(file, "size", { value: size });

@@ -28,6 +28,12 @@
 
 - Los tests de las acciones se ejecutaron también sobre el código anterior a unificarlas, con el mismo resultado.
 
+- Crear, editar, reordenar y subir imágenes se probó en Chrome contra la API local, con una base de datos de prueba y un
+  almacén de imágenes simulado. La versión de `main` y la de los formularios guardan los mismos datos.
+
+- Un archivo rechazado deja inválido el campo de imagen, así que el navegador no envía ningún formulario hasta elegir otro
+  o descartarlo.
+
 - Los tests de crear productos y banners pasan también sobre el código anterior a unificar sus controles.
 
 ## Cómo analizar

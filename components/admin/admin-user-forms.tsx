@@ -161,6 +161,7 @@ function ProjectCombobox({
       <PopoverTrigger asChild>
         <Button
           aria-expanded={open}
+          aria-label={`Proyecto: ${selectedProject?.name ?? "sin seleccionar"}`}
           className={cn("h-10 w-full justify-between px-3 font-normal", !selectedProject && "text-muted-foreground")}
           role="combobox"
           type="button"
@@ -223,7 +224,7 @@ function ProjectCombobox({
 function RoleSelect({ onChange, value }: Readonly<{ onChange: (value: ProjectMemberRole) => void; value: ProjectMemberRole }>) {
   return (
     <RadixSelect onValueChange={(next) => onChange(next as ProjectMemberRole)} value={value}>
-      <SelectTrigger>
+      <SelectTrigger aria-label="Rol">
         <SelectValue placeholder="Seleccionar rol" />
       </SelectTrigger>
       <SelectContent>
