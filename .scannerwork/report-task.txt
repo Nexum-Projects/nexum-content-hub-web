@@ -1,6 +1,0 @@
-projectKey=nexum-content-hub-web-reservations
-serverUrl=http://localhost:9000
-serverVersion=26.7.0.124771
-dashboardUrl=http://localhost:9000/dashboard?id=nexum-content-hub-web-reservations
-ceTaskId=71c81e77-e43f-46c3-8848-b639afb79b0c
-ceTaskUrl=http://localhost:9000/api/ce/task?id=71c81e77-e43f-46c3-8848-b639afb79b0c
