@@ -15,6 +15,7 @@ import { FormSaveActions } from "@/components/forms/form-save-actions";
 import { FieldError } from "@/components/content/content-form-controls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useUnsavedWarning } from "@/lib/use-unsaved-warning";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -50,10 +51,10 @@ type CategoryFormValues = z.infer<typeof categorySchema>;
 export function CategoryForm({
   projectId,
   category,
-}: {
+}: Readonly<{
   projectId: string;
   category?: ProductCategory;
-}) {
+}>) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isEdit = Boolean(category);
@@ -91,16 +92,7 @@ export function CategoryForm({
     }
   }, [setValue, values.catalogKind, values.menuSection]);
 
-  useEffect(() => {
-    const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (!isDirty || isSubmitting) {
-        return;
-      }
-      event.preventDefault();
-    };
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [isDirty, isSubmitting]);
+  useUnsavedWarning(isDirty && !isSubmitting);
 
   async function onSubmit(data: CategoryFormValues) {
     setIsSubmitting(true);

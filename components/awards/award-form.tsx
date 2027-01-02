@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Award as AwardIcon, ExternalLink, ImagePlus, Star } from "lucide-react";
@@ -17,13 +17,14 @@ import { formatDateGuatemala, guatemalaLocalInputToUtcIso } from "@/lib/datetime
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useUnsavedWarning } from "@/lib/use-unsaved-warning";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { SafeHtml } from "@/components/content/safe-html";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ACCEPTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 const optionalUrl = z
   .string()
@@ -35,7 +36,7 @@ const awardSchema = z.object({
   description: z.string().optional(),
   imageFile: z
     .custom<File>((file) => file instanceof File, "Selecciona una imagen")
-    .refine((file) => ACCEPTED_TYPES.includes(file.type), "Usa JPG, PNG o WEBP")
+    .refine((file) => ACCEPTED_TYPES.has(file.type), "Usa JPG, PNG o WEBP")
     .refine((file) => file.size <= MAX_FILE_SIZE, "La imagen no debe superar 5MB"),
   sourceName: z.string().max(180, "Máximo 180 caracteres").optional(),
   sourceUrl: optionalUrl,
@@ -55,7 +56,7 @@ function previewAwardDate(value?: string) {
   return utcIso ? formatDateGuatemala(utcIso) : "Fecha por definir";
 }
 
-export function AwardForm({ projectId }: { projectId: string }) {
+export function AwardForm({ projectId }: Readonly<{ projectId: string }>) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
@@ -82,18 +83,7 @@ export function AwardForm({ projectId }: { projectId: string }) {
   const values = useWatch({ control });
   const previewTitle = values.title?.trim() || "Título del logro";
 
-  useEffect(() => {
-    const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (!isDirty || isSubmitting) {
-        return;
-      }
-
-      event.preventDefault();
-    };
-
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [isDirty, isSubmitting]);
+  useUnsavedWarning(isDirty && !isSubmitting);
 
   function onCancel() {
     router.push(`/dashboard/projects/${projectId}/awards`);
@@ -177,7 +167,7 @@ export function AwardForm({ projectId }: { projectId: string }) {
                 name="description"
                 render={({ field }) => (
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Descripción</label>
+                    <p className="text-sm font-medium">Descripción</p>
                     <RichTextEditor error={errors.description?.message} onChange={field.onChange} placeholder="Describe el reconocimiento..." value={field.value} />
                     <p className="text-xs text-muted-foreground">El contenido se guarda como HTML para mantener el formato en la landing page.</p>
                   </div>

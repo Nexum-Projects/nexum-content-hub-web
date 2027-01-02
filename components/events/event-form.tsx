@@ -18,6 +18,7 @@ import { EventLocationPicker, type EventLocationValue } from "@/components/event
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useUnsavedWarning } from "@/lib/use-unsaved-warning";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -26,7 +27,7 @@ import { humanizeEventStatus } from "@/utils/helpers/humanize-enum";
 import { SafeHtml } from "@/components/content/safe-html";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ACCEPTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 function normalizeOptionalFiniteNumber(val: unknown): number | undefined {
   if (val === "" || val === undefined || val === null) {
@@ -69,7 +70,7 @@ const eventSchema = z
     description: z.string().optional(),
     imageFile: z
       .custom<File>((file) => file instanceof File, "Selecciona una imagen")
-      .refine((file) => ACCEPTED_TYPES.includes(file.type), "Usa JPG, PNG o WEBP")
+      .refine((file) => ACCEPTED_TYPES.has(file.type), "Usa JPG, PNG o WEBP")
       .refine((file) => file.size <= MAX_FILE_SIZE, "La imagen no debe superar 5MB"),
     startDate: z.string().min(1, "La fecha de inicio es requerida"),
     endDate: z.string().optional(),
@@ -156,7 +157,7 @@ function formatDate(value?: string) {
   return value ? value.replace("T", " ") : "Fecha por definir";
 }
 
-export function EventForm({ projectId }: { projectId: string }) {
+export function EventForm({ projectId }: Readonly<{ projectId: string }>) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
@@ -209,18 +210,7 @@ export function EventForm({ projectId }: { projectId: string }) {
 
   const previewTitle = values.title?.trim() || "Título del evento";
 
-  useEffect(() => {
-    const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (!isDirty || isSubmitting) {
-        return;
-      }
-
-      event.preventDefault();
-    };
-
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [isDirty, isSubmitting]);
+  useUnsavedWarning(isDirty && !isSubmitting);
 
   function onCancel() {
     router.push(`/dashboard/projects/${projectId}/events`);
@@ -311,7 +301,7 @@ export function EventForm({ projectId }: { projectId: string }) {
                 name="description"
                 render={({ field }) => (
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Descripción</label>
+                    <p className="text-sm font-medium">Descripción</p>
                     <RichTextEditor error={errors.description?.message} onChange={field.onChange} placeholder="Describe la experiencia del evento..." value={field.value} />
                     <p className="text-xs text-muted-foreground">El contenido se guarda como HTML para mantener el formato en la landing page.</p>
                   </div>

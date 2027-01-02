@@ -1,11 +1,11 @@
 "use client";
 
-import { ChangeEvent, DragEvent, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ChangeEvent, DragEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import LinkExtension from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import TextAlign from "@tiptap/extension-text-align";
 import Underline from "@tiptap/extension-underline";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { type Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
   AlignCenter,
@@ -19,6 +19,7 @@ import {
   Link as LinkIcon,
   List,
   ListOrdered,
+  type LucideIcon,
   Pencil,
   Trash2,
   UnderlineIcon,
@@ -29,7 +30,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatBytes, validateImageFile } from "@/lib/upload-limits";
 
-export function FieldError({ message }: { message?: string }) {
+export function FieldError({ message }: Readonly<{ message?: string }>) {
   if (!message) {
     return null;
   }
@@ -37,31 +38,58 @@ export function FieldError({ message }: { message?: string }) {
   return <p className="text-sm text-destructive">{message}</p>;
 }
 
-function fileSize(size: number) {
-  return `${(size / 1024 / 1024).toFixed(2)} MB`;
+type ToolbarAction = {
+  label: string;
+  Icon: LucideIcon;
+  isActive: (editor: Editor) => boolean;
+  run: (editor: Editor) => void;
+};
+
+function setLink(editor: Editor) {
+  const previousUrl = editor.getAttributes("link").href as string | undefined;
+  const url = window.prompt("URL del enlace", previousUrl ?? "");
+
+  if (url === null) {
+    return;
+  }
+
+  const link = editor.chain().focus().extendMarkRange("link");
+  if (url.trim()) {
+    link.setLink({ href: url }).run();
+  } else {
+    link.unsetLink().run();
+  }
 }
 
-function ToolbarButton({
-  active,
-  children,
-  disabled,
-  onClick,
-}: {
-  active?: boolean;
-  children: ReactNode;
-  disabled?: boolean;
-  onClick: () => void;
-}) {
+const TOOLBAR: ToolbarAction[] = [
+  { label: "Negrita", Icon: Bold, isActive: (e) => e.isActive("bold"), run: (e) => e.chain().focus().toggleBold().run() },
+  { label: "Cursiva", Icon: Italic, isActive: (e) => e.isActive("italic"), run: (e) => e.chain().focus().toggleItalic().run() },
+  { label: "Subrayado", Icon: UnderlineIcon, isActive: (e) => e.isActive("underline"), run: (e) => e.chain().focus().toggleUnderline().run() },
+  { label: "Título", Icon: Heading1, isActive: (e) => e.isActive("heading", { level: 1 }), run: (e) => e.chain().focus().toggleHeading({ level: 1 }).run() },
+  { label: "Subtítulo", Icon: Heading2, isActive: (e) => e.isActive("heading", { level: 2 }), run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run() },
+  { label: "Lista", Icon: List, isActive: (e) => e.isActive("bulletList"), run: (e) => e.chain().focus().toggleBulletList().run() },
+  { label: "Lista numerada", Icon: ListOrdered, isActive: (e) => e.isActive("orderedList"), run: (e) => e.chain().focus().toggleOrderedList().run() },
+  { label: "Alinear a la izquierda", Icon: AlignLeft, isActive: (e) => e.isActive({ textAlign: "left" }), run: (e) => e.chain().focus().setTextAlign("left").run() },
+  { label: "Centrar", Icon: AlignCenter, isActive: (e) => e.isActive({ textAlign: "center" }), run: (e) => e.chain().focus().setTextAlign("center").run() },
+  { label: "Alinear a la derecha", Icon: AlignRight, isActive: (e) => e.isActive({ textAlign: "right" }), run: (e) => e.chain().focus().setTextAlign("right").run() },
+  { label: "Enlace", Icon: LinkIcon, isActive: (e) => e.isActive("link"), run: setLink },
+];
+
+function ToolbarButton({ action, editor }: Readonly<{ action: ToolbarAction; editor: Editor | null }>) {
+  const active = editor ? action.isActive(editor) : false;
+
   return (
     <Button
+      aria-label={action.label}
+      aria-pressed={active}
       className={cn("h-8 w-8", active && "bg-primary text-primary-foreground hover:bg-primary/90")}
-      disabled={Boolean(disabled)}
-      onClick={onClick}
+      disabled={!editor}
+      onClick={() => editor && action.run(editor)}
       size="icon"
       type="button"
       variant={active ? "default" : "ghost"}
     >
-      {children}
+      <action.Icon className="h-4 w-4" />
     </Button>
   );
 }
@@ -79,12 +107,12 @@ export function RichTextEditor({
   onChange,
   placeholder = "Describe el contenido...",
   value,
-}: {
+}: Readonly<{
   error?: string;
   onChange: (value: string) => void;
   placeholder?: string;
   value?: string;
-}) {
+}>) {
   const mounted = useHydrated();
 
   if (!mounted) {
@@ -94,13 +122,13 @@ export function RichTextEditor({
   return <RichTextEditorInner error={error} onChange={onChange} placeholder={placeholder} value={value} />;
 }
 
-function RichTextEditorFallback({ error, placeholder }: { error?: string; placeholder: string }) {
+function RichTextEditorFallback({ error, placeholder }: Readonly<{ error?: string; placeholder: string }>) {
   return (
     <div className="space-y-2">
       <div className="overflow-hidden rounded-xl border bg-card">
         <div className="flex flex-wrap gap-1 border-b bg-muted/40 p-2">
-          {Array.from({ length: 11 }).map((_, index) => (
-            <div className="h-8 w-8 rounded-lg bg-muted" key={index} />
+          {TOOLBAR.map(({ label }) => (
+            <div className="h-8 w-8 rounded-lg bg-muted" key={label} />
           ))}
         </div>
         <div className="min-h-40 rounded-b-xl bg-background px-3 py-3 text-sm text-muted-foreground">{placeholder}</div>
@@ -115,12 +143,12 @@ function RichTextEditorInner({
   onChange,
   placeholder,
   value,
-}: {
+}: Readonly<{
   error?: string;
   onChange: (value: string) => void;
   placeholder: string;
   value?: string;
-}) {
+}>) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -143,81 +171,40 @@ function RichTextEditorInner({
     content: value ?? "",
     editorProps: {
       attributes: {
+        "aria-label": "Descripción",
         class:
           "min-h-40 rounded-b-xl bg-background px-3 py-3 text-sm leading-6 outline-none [&_a]:text-primary [&_a]:underline [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:text-xl [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5",
       },
     },
     immediatelyRender: false,
+    shouldRerenderOnTransaction: true,
     onUpdate({ editor: tiptapEditor }) {
       onChange(tiptapEditor.getHTML());
     },
   });
 
-  const toolbarDisabled = editor == null;
-
-  function setLink() {
-    if (!editor) {
-      return;
-    }
-
-    const previousUrl = editor.getAttributes("link").href as string | undefined;
-    const url = window.prompt("URL del enlace", previousUrl ?? "");
-
-    if (url === null) {
-      return;
-    }
-
-    if (!url.trim()) {
-      editor.chain().focus().extendMarkRange("link").unsetLink().run();
-      return;
-    }
-
-    editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
-  }
-
   return (
     <div className="space-y-2">
       <div className="overflow-hidden rounded-xl border bg-card">
         <div className="flex flex-wrap gap-1 border-b bg-muted/40 p-2">
-          <ToolbarButton active={editor?.isActive("bold")} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().toggleBold().run()}>
-            <Bold className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive("italic")} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().toggleItalic().run()}>
-            <Italic className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive("underline")} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().toggleUnderline().run()}>
-            <UnderlineIcon className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive("heading", { level: 1 })} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().toggleHeading({ level: 1 }).run()}>
-            <Heading1 className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive("heading", { level: 2 })} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}>
-            <Heading2 className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive("bulletList")} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().toggleBulletList().run()}>
-            <List className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive("orderedList")} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().toggleOrderedList().run()}>
-            <ListOrdered className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive({ textAlign: "left" })} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().setTextAlign("left").run()}>
-            <AlignLeft className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive({ textAlign: "center" })} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().setTextAlign("center").run()}>
-            <AlignCenter className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive({ textAlign: "right" })} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().setTextAlign("right").run()}>
-            <AlignRight className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive("link")} disabled={toolbarDisabled} onClick={setLink}>
-            <LinkIcon className="h-4 w-4" />
-          </ToolbarButton>
+          {TOOLBAR.map((action) => (
+            <ToolbarButton action={action} editor={editor} key={action.label} />
+          ))}
         </div>
         <EditorContent editor={editor} />
       </div>
       <FieldError message={error} />
     </div>
   );
+}
+
+function FileSize({ file, maxBytes, maxBytesLabel }: Readonly<{ file: File; maxBytes?: number; maxBytesLabel?: string }>) {
+  if (!maxBytes) {
+    return formatBytes(file.size);
+  }
+
+  const text = `${formatBytes(file.size)} · límite ${maxBytesLabel ?? formatBytes(maxBytes)}`;
+  return file.size > maxBytes * 0.85 ? <span className="text-amber-600 dark:text-amber-400">{text}</span> : text;
 }
 
 export function ContentImageUpload({
@@ -234,7 +221,7 @@ export function ContentImageUpload({
   maxBytes,
   maxBytesLabel,
   onValidationError,
-}: {
+}: Readonly<{
   emptyLabel?: string;
   error?: string;
   file?: File;
@@ -247,11 +234,22 @@ export function ContentImageUpload({
   maxBytes?: number;
   maxBytesLabel?: string;
   onValidationError?: (message: string | undefined) => void;
-}) {
+}>) {
   const inputRef = useRef<HTMLInputElement>(null);
   const objectUrlRef = useRef<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [rejection, setRejection] = useState<string>();
+
+  /** Sin `onValidationError`, el motivo se muestra aquí y el campo queda inválido: el navegador no envía el formulario. */
+  function reportValidation(message: string | undefined) {
+    if (onValidationError) {
+      onValidationError(message);
+    } else {
+      setRejection(message);
+      inputRef.current?.setCustomValidity(message ?? "");
+    }
+  }
 
   useEffect(() => {
     return () => {
@@ -268,14 +266,14 @@ export function ContentImageUpload({
 
     const validationMessage = validateImageFile(nextFile, { maxBytes, maxBytesLabel, accept });
     if (validationMessage) {
-      onValidationError?.(validationMessage);
+      reportValidation(validationMessage);
       if (inputRef.current) {
         inputRef.current.value = "";
       }
       return;
     }
 
-    onValidationError?.(undefined);
+    reportValidation(undefined);
 
     if (objectUrlRef.current) {
       URL.revokeObjectURL(objectUrlRef.current);
@@ -297,13 +295,13 @@ export function ContentImageUpload({
     setPreviewUrl(null);
     onPreviewUrlChange(remotePreviewUrl ?? null);
     onChange(undefined);
-    onValidationError?.(undefined);
+    reportValidation(undefined);
     if (inputRef.current) {
       inputRef.current.value = "";
     }
   }
 
-  function onDrop(event: DragEvent<HTMLDivElement>) {
+  function onDrop(event: DragEvent<HTMLLabelElement>) {
     event.preventDefault();
     setIsDragging(false);
     selectFile(event.dataTransfer.files?.[0]);
@@ -319,12 +317,11 @@ export function ContentImageUpload({
   return (
     <div className="space-y-3">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div
+        <label
           className={cn(
-            "grid min-h-44 cursor-pointer place-items-center rounded-xl border border-dashed bg-background p-6 text-center transition-colors",
+            "relative flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed bg-background p-6 text-center transition-colors focus-within:ring-2 focus-within:ring-ring",
             isDragging && "border-primary bg-primary/10",
           )}
-          onClick={() => inputRef.current?.click()}
           onDragLeave={() => setIsDragging(false)}
           onDragOver={(event) => {
             event.preventDefault();
@@ -332,17 +329,13 @@ export function ContentImageUpload({
           }}
           onDrop={onDrop}
         >
-          <input accept={accept} className="hidden" onChange={onFileChange} ref={inputRef} type="file" />
-          <div className="space-y-3">
-            <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary">
-              <UploadCloud className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="font-medium">Arrastra una imagen o haz clic para seleccionar</p>
-              <p className="text-sm text-muted-foreground">{formatDescription}</p>
-            </div>
-          </div>
-        </div>
+          <input accept={accept} className="sr-only" onChange={onFileChange} ref={inputRef} type="file" />
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary">
+            <UploadCloud className="h-6 w-6" />
+          </span>
+          <span className="mt-3 font-medium">Arrastra una imagen o haz clic para seleccionar</span>
+          <span className="text-sm text-muted-foreground">{formatDescription}</span>
+        </label>
 
         <div className="overflow-hidden rounded-xl border bg-card">
           {displayPreview ? (
@@ -366,20 +359,7 @@ export function ContentImageUpload({
                     {file?.name ?? (remotePreviewUrl ? "Imagen actual" : "")}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {file ? (
-                      maxBytes && file.size > maxBytes * 0.85 ? (
-                        <span className="text-amber-600 dark:text-amber-400">
-                          {fileSize(file.size)} · límite {maxBytesLabel ?? formatBytes(maxBytes)}
-                        </span>
-                      ) : (
-                        <>
-                          {fileSize(file.size)}
-                          {maxBytes ? ` · límite ${maxBytesLabel ?? formatBytes(maxBytes)}` : null}
-                        </>
-                      )
-                    ) : (
-                      ""
-                    )}
+                    {file ? <FileSize file={file} maxBytes={maxBytes} maxBytesLabel={maxBytesLabel} /> : null}
                   </p>
                 </div>
                 <Button onClick={() => inputRef.current?.click()} size="sm" type="button" variant="outline">
@@ -398,7 +378,12 @@ export function ContentImageUpload({
           )}
         </div>
       </div>
-      <FieldError message={error} />
+      <FieldError message={rejection ?? error} />
+      {rejection ? (
+        <Button onClick={() => reportValidation(undefined)} size="sm" type="button" variant="outline">
+          Descartar archivo
+        </Button>
+      ) : null}
     </div>
   );
 }
