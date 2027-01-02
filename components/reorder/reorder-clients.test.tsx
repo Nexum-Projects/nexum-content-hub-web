@@ -66,12 +66,16 @@ describe.each(CLIENTS)("ordenar %s", (_name, Client, action, section, first, sec
     { id: "a", sortOrder: 0, ...dates, ...first },
     { id: "b", sortOrder: 1, ...dates, ...second },
   ];
-  const show = (list: object[] = items) => render(createElement(Client as FunctionComponent<{ items: object[]; projectId: string }>, { items: list, projectId: "p1" }));
+/**Espera a que la lista reponga sus registros al montarse; si no, desharía el movimiento por su cuenta. */
+  const show = async (list: object[] = items) => {
+    render(createElement(Client as FunctionComponent<{ items: object[]; projectId: string }>, { items: list, projectId: "p1" }));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 5)));
+  };
   const swap = () => act(() => dnd.drop({ active: { id: "b" }, over: { id: "a" } }));
 
   it("guarda las posiciones nuevas y vuelve al listado", async () => {
     actions[action].mockResolvedValue({ status: "success", data: null });
-    show();
+    await show();
     expect(cards()[0]).toContain(firstText);
     expect(cards()[1]).toContain(secondText);
     expect(save().disabled).toBe(true);
@@ -84,23 +88,24 @@ describe.each(CLIENTS)("ordenar %s", (_name, Client, action, section, first, sec
       { id: "b", sortOrder: 0 },
       { id: "a", sortOrder: 1 },
     ]);
+    await waitFor(() => expect(push).toHaveBeenCalledWith(`/dashboard/projects/p1/${section}`));
     expect(toast.success).toHaveBeenCalledOnce();
-    expect(push).toHaveBeenCalledWith(`/dashboard/projects/p1/${section}`);
-    expect(save().disabled).toBe(true);
+    await waitFor(() => expect(save().disabled).toBe(true));
   });
 
   it("recupera el orden guardado si la API falla", async () => {
     actions[action].mockResolvedValue({ status: "error", errors: [] });
-    show();
+    await show();
     swap();
+    expect(cards()[0]).toContain(secondText);
     await user.click(save());
     await waitFor(() => expect(cards()[0]).toContain(firstText));
     expect(toast.error).toHaveBeenCalledWith("No se pudo guardar el orden", expect.anything());
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("avisa de que no hay nada que ordenar", () => {
-    show([]);
+  it("avisa de que no hay nada que ordenar", async () => {
+    await show([]);
     expect(screen.getByText(/^No hay .* para ordenar\.$/)).toBeTruthy();
   });
 });

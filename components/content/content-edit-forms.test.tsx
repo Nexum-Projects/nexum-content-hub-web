@@ -104,17 +104,19 @@ it.each([
   URL.revokeObjectURL = revoked;
   render(form);
   const shown = () => screen.getByAltText("Vista previa del archivo").getAttribute("src");
-  const chosen = () => [...document.querySelectorAll("img")].filter((img) => img.getAttribute("src") === "blob:nueva").length;
+  const count = (src: string) => [...document.querySelectorAll("img")].filter((img) => img.getAttribute("src") === src).length;
+  const before = count(OLD);
   expect(shown()).toBe(OLD);
   await upload();
   expect(shown()).toBe("blob:nueva");
-  expect(chosen()).toBe(2);
+  expect(count("blob:nueva")).toBe(2);
   expect(screen.getByText("nueva.png")).toBeTruthy();
   expect(revoked).not.toHaveBeenCalled();
 
   await click("Quitar archivo");
   expect(shown()).toBe(OLD);
-  expect(chosen()).toBe(0);
+  expect(count("blob:nueva")).toBe(0);
+  expect(count(OLD)).toBe(before);
 });
 
 describe("banner", () => {
@@ -137,6 +139,12 @@ describe("banner", () => {
       { ...common, label: "Menú", url: "/menu", variant: "SECONDARY", sortOrder: 0 },
       { ...common, label: "Mapa", url: "/lugar", variant: "PRIMARY", sortOrder: 1 },
     ]);
+  });
+
+  it("quita un botón", async () => {
+    render(<BannerEditForm banner={banner} projectId="p1" />);
+    await user.click(screen.getAllByRole("button", { name: "Eliminar botón" })[0]);
+    expect(screen.getAllByLabelText("URL destino")).toHaveLength(1);
   });
 
   it("exige una imagen si no tenía", async () => {

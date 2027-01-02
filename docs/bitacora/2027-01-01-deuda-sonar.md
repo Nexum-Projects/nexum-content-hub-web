@@ -50,6 +50,9 @@
 
 - Se eliminaron cinco componentes de `components/ui` sin uso y las dependencias que solo usaban ellos.
 
+- Cada test de orden, permisos y rutas se comprobó rompiendo a propósito el código que protege. Las rutas del proxy se
+  comprueban contra `config.matcher`, no solo llamando a la función.
+
 ## Cómo analizar
 
 ```bash

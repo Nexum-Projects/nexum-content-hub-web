@@ -73,6 +73,9 @@ const DEFAULT_CENTER = {
   lng: -90.506882,
 };
 
+const MAP_LOAD_ERROR =
+  "No se pudo cargar el mapa. Revisa que Maps JavaScript API este habilitada y que la key permita http://localhost:3000/*.";
+
 let googleMapsScriptPromise: Promise<void> | null = null;
 
 function toMapCenter(value?: EventLocationValue | null): GoogleLatLng {
@@ -158,11 +161,6 @@ function loadGoogleMaps(apiKey: string) {
       reject(new Error("Google Maps script timeout"));
     }, 12000);
 
-    window.gm_authFailure = () => {
-      window.clearTimeout(timeout);
-      reject(new Error("Google Maps authentication failed"));
-    };
-
     const script = document.createElement("script");
     script.async = true;
     script.defer = true;
@@ -199,12 +197,14 @@ export function EventLocationPicker({ disabled, onChange, value }: Readonly<Prop
   const searchRequestRef = useRef(0);
 
   useEffect(() => {
-    void getGoogleMapsKey().then((key) => {
-      setApiKey(key);
-      if (!key) {
-        setMapError("Falta configurar GOOGLE_MAPS_KEY para poder cargar el mapa.");
-      }
-    });
+    getGoogleMapsKey()
+      .then((key) => {
+        setApiKey(key);
+        if (!key) {
+          setMapError("Falta configurar GOOGLE_MAPS_KEY para poder cargar el mapa.");
+        }
+      })
+      .catch(() => setMapError("No se pudo cargar el mapa. Revisa tu conexión y recarga la página."));
   }, []);
 
   useEffect(() => {
@@ -213,6 +213,12 @@ export function EventLocationPicker({ disabled, onChange, value }: Readonly<Prop
     }
 
     let cancelled = false;
+    const fail = () => {
+      setMapError(MAP_LOAD_ERROR);
+      toast.error("No se pudo cargar Google Maps.");
+    };
+    /** Google avisa de una clave rechazada con esta función global, después de cargar el script. */
+    window.gm_authFailure = fail;
     loadGoogleMaps(apiKey)
       .then(() => {
         if (cancelled || !window.google?.maps) {
@@ -220,6 +226,7 @@ export function EventLocationPicker({ disabled, onChange, value }: Readonly<Prop
         }
 
         if (!mapRef.current) {
+          setMapError(null);
           mapRef.current = new window.google.maps.Map(mapContainer, {
             center,
             disableDefaultUI: true,
@@ -242,12 +249,7 @@ export function EventLocationPicker({ disabled, onChange, value }: Readonly<Prop
         }
         setLoadedContainer(mapContainer);
       })
-      .catch(() => {
-        setMapError(
-          "No se pudo cargar el mapa. Revisa que Maps JavaScript API este habilitada y que la key permita http://localhost:3000/*.",
-        );
-        toast.error("No se pudo cargar Google Maps.");
-      });
+      .catch(fail);
 
     return () => {
       cancelled = true;

@@ -135,9 +135,10 @@ it("categoría: crea con sección y edita sin ella", async () => {
 
   actions.updateProductCategory.mockResolvedValueOnce({ status: "error", errors: [] });
   render(<CategoryForm category={{ id: "c1", name: "Tazas", catalogKind: "MERCHANDISE", isPublished: true }} projectId="p1" />);
+  await toggle("Publicada");
   await click(/^(Crear|Guardar)/);
   await waitFor(() => expect(toast.error).toHaveBeenCalledWith("No se pudo guardar la categoría", { description: undefined }));
   expect(actions.updateProductCategory).toHaveBeenCalledWith("p1", "c1", {
-    name: "Tazas", catalogKind: "MERCHANDISE", menuSection: null, description: null, isPublished: true,
+    name: "Tazas", catalogKind: "MERCHANDISE", menuSection: null, description: null, isPublished: false,
   });
 });

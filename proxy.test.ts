@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { unstable_doesMiddlewareMatch as runsOn } from "next/experimental/testing/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { remove } = vi.hoisted(() => ({ remove: vi.fn() }));
@@ -6,7 +7,7 @@ vi.mock("next/headers", () => ({ cookies: async () => ({ delete: remove }) }));
 
 import { GET as logout } from "@/app/logout/route";
 
-import { proxy } from "./proxy";
+import { config, proxy } from "./proxy";
 
 const token = (claims: object) => `x.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.x`;
 const now = Math.floor(Date.now() / 1000);
@@ -16,6 +17,14 @@ const visit = (path: string, session?: string) =>
 const target = (response: Response) => response.headers.get("location");
 
 describe("rutas protegidas", () => {
+  it.each(["/", "/dashboard", "/dashboard/projects/p1/banners", "/login", "/register", "/reset-password"])("se ejecuta en %s", (url) => {
+    expect(runsOn({ config, url })).toBe(true);
+  });
+
+  it.each(["/logout", "/_next/static/app.js"])("no se ejecuta en %s", (url) => {
+    expect(runsOn({ config, url })).toBe(false);
+  });
+
   it.each(["/", "/dashboard", "/dashboard/projects/p1"])("%s pide iniciar sesión", (path) => {
     expect(target(visit(path))).toBe("https://cms.test/login");
     expect(target(visit(path, valid))).toBeNull();

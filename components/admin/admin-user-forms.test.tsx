@@ -41,6 +41,9 @@ it("crea el usuario con sus proyectos y avisa de los que fallan", async () => {
   await user.selectOptions(screen.getByLabelText("Rol de plataforma"), "SUPER_ADMIN");
 
   await click("Agregar proyecto");
+  await click("Quitar proyecto");
+  expect(screen.queryByText("Seleccionar proyecto...")).toBeNull();
+  await click("Agregar proyecto");
   await click("Crear usuario");
   expect(await screen.findByText("Selecciona un proyecto")).toBeTruthy();
   expect(actions.createUser).not.toHaveBeenCalled();

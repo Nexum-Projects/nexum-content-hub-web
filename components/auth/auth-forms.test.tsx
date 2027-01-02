@@ -129,7 +129,12 @@ describe("cambiar la contraseña con el enlace del correo", () => {
     expect(auth.confirmPasswordReset).toHaveBeenCalledWith({ token: "abc", newPassword: "secreta1" });
     expect(await screen.findByText("Detalle del fallo")).toBeTruthy();
 
+    // jsdom no navega ni deja sustituir `location`: se sustituye `window` solo para este envío.
+    const assign = vi.fn();
+    vi.stubGlobal("window", new Proxy(window, { get: (target, key) => (key === "location" ? { assign, href: "http://localhost/" } : Reflect.get(target, key)) }));
     await submit("Guardar contraseña");
+    vi.unstubAllGlobals();
+    expect(assign).toHaveBeenCalledExactlyOnceWith("/login");
     expect(toast.success).toHaveBeenCalledWith("Contraseña actualizada", {
       description: "Ya puedes iniciar sesión con tu nueva contraseña.",
     });

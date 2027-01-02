@@ -234,22 +234,42 @@ describe("selector de ubicación", () => {
     delete window.google;
     await open();
     await waitFor(() => expect(script()?.src).toContain("key=clave"));
+    expect(document.querySelector(".animate-spin")).toBeTruthy();
     window.google = { maps: { Map } } as never;
     await act(async () => script()?.dispatchEvent(new Event("load")));
     await waitFor(() => expect(Map).toHaveBeenCalledOnce());
+    await waitFor(() => expect(document.querySelector(".animate-spin")).toBeNull());
     expect(document.querySelectorAll("script[data-google-maps-script]")).toHaveLength(1);
   });
 
-  it.each([
-    ["no se descarga", () => script()?.dispatchEvent(new Event("error"))],
-    ["rechaza la clave", () => window.gm_authFailure?.()],
-  ])("avisa si Google Maps %s", async (_name, fail) => {
+  it("avisa si Google Maps no se descarga y retira el aviso cuando por fin carga", async () => {
     delete window.google;
     await open();
     await waitFor(() => expect(script()).not.toBeNull());
-    await act(async () => void fail());
+    await act(async () => void script()?.dispatchEvent(new Event("error")));
     expect(await screen.findByText(/No se pudo cargar el mapa/)).toBeTruthy();
     expect(toast.error).toHaveBeenCalledWith("No se pudo cargar Google Maps.");
+
+    await click("Cancelar");
+    window.google = { maps: { Map } } as never;
+    await click("Buscar ubicación");
+    await waitFor(() => expect(Map).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByText(/No se pudo cargar el mapa/)).toBeNull());
+  });
+
+  it("avisa si Google rechaza la clave con el mapa ya cargado", async () => {
+    await open();
+    await waitFor(() => expect(Map).toHaveBeenCalled());
+    act(() => window.gm_authFailure?.());
+    expect(screen.getByText(/No se pudo cargar el mapa/)).toBeTruthy();
+    expect(toast.error).toHaveBeenCalledWith("No se pudo cargar Google Maps.");
+  });
+
+  it("avisa si no se puede consultar la clave", async () => {
+    maps.getGoogleMapsKey.mockRejectedValue(new Error("red"));
+    await open();
+    expect(screen.getByText(/Revisa tu conexión/)).toBeTruthy();
+    expect(document.querySelector(".animate-spin")).toBeNull();
   });
 
   it("quita la ubicación guardada", async () => {

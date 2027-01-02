@@ -175,15 +175,27 @@ describe("páginas del panel", () => {
     for (const value of expected) expect(text(container)).toContain(value);
   });
 
-  it.each(ROUTES.map(([route]) => route).filter((route) => /^admin|new$|settings$/.test(route) && !route.startsWith(`${PROJECT}/`) || route.endsWith("settings")))(
-    "/%s no se abre sin ser administrador",
-    async (route) => {
-      as("USER");
-      await expect(open(route)).rejects.toThrow("redirect /dashboard");
-    },
-  );
+  const routes = ROUTES.map(([route]) => route);
+  const superAdminOnly = routes.filter((route) => /^admin\/plans|^projects\/new$|settings$/.test(route));
+  const adminOnly = routes.filter((route) => route.startsWith("admin/users"));
 
-  it.each(ROUTES.map(([route]) => route).filter((route) => /Id\](\/edit)?$/.test(route) && route !== PROJECT))(
+  it.each(superAdminOnly)("/%s solo la abre un super administrador", async (route) => {
+    for (const role of ["USER", "SYSADMIN", null]) {
+      as(role);
+      await expect(open(route)).rejects.toThrow("redirect /dashboard");
+    }
+  });
+
+  it.each(adminOnly)("/%s la abre también un administrador de sistema", async (route) => {
+    as("SYSADMIN");
+    expect(await open(route)).toBeTruthy();
+    for (const role of ["USER", null]) {
+      as(role);
+      await expect(open(route)).rejects.toThrow("redirect /dashboard");
+    }
+  });
+
+  it.each(routes.filter((route) => /Id\](\/edit)?$/.test(route) && route !== PROJECT))(
     "/%s responde 404 si la API no encuentra el registro",
     async (route) => {
       api.get.mockRejectedValue(new Error("No existe"));
@@ -191,7 +203,7 @@ describe("páginas del panel", () => {
     },
   );
 
-  it.each(ROUTES.map(([route]) => route).filter((route) => /(s|media|order)$/.test(route) && !route.endsWith("settings")))(
+  it.each(routes.filter((route) => /(s|media|order)$/.test(route) && !route.endsWith("settings")))(
     "/%s explica que no se pudo cargar",
     async (route) => {
       api.get.mockRejectedValue(new Error("connect ECONNREFUSED"));
