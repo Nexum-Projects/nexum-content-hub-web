@@ -9,6 +9,8 @@ export const CMS_RESOURCES = [
   "MENU_PRODUCTS",
   "OPENING_HOURS",
   "PRODUCT_CATEGORIES",
+  "RESERVATIONS",
+  "STORE",
 ] as const;
 
 export type CmsResource = (typeof CMS_RESOURCES)[number];
@@ -26,6 +28,8 @@ export const CMS_RESOURCE_LABELS: Record<CmsResource, string> = {
   MENU_PRODUCTS: "Menú / Productos",
   OPENING_HOURS: "Horario de atención",
   PRODUCT_CATEGORIES: "Categorías",
+  RESERVATIONS: "Reservas",
+  STORE: "Tienda",
 };
 
 /** Segmento de `/dashboard/projects/{id}/<segmento>` → recurso del API. */
