@@ -11,7 +11,7 @@ import { AssignProjectMemberDialog } from "@/components/project-members/assign-p
 import { ProjectMembersListClient } from "@/components/project-members/project-members-list-client";
 import { fallbackProjects } from "../../fallback-data";
 
-export default async function ProjectMembersPage({ params }: { params: Promise<{ projectId: string }> }) {
+export default async function ProjectMembersPage({ params }: Readonly<{ params: Promise<{ projectId: string }> }>) {
   const { projectId } = await params;
 
   const [session, projectRes, membersRes, usersRes] = await Promise.all([

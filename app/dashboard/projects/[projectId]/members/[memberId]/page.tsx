@@ -4,7 +4,7 @@ import { ArrowLeft, Pencil } from "lucide-react";
 
 import { getSession } from "@/app/actions/auth";
 import { getProjectMemberDetail, getUserDetail } from "@/app/actions/content";
-import type { ProjectMember } from "@/app/actions/content/types";
+import type { ProjectMember, User } from "@/app/actions/content/types";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,11 +25,45 @@ function roleBadgeVariant(role: ProjectMember["role"]): "default" | "secondary" 
   }
 }
 
+function PlatformUserCard({ user, userId }: Readonly<{ user: User; userId?: string }>) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Usuario de la plataforma</CardTitle>
+        <CardDescription>Datos del perfil compartidos con el resto del panel.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div>
+          <p className="text-sm font-medium text-muted-foreground">Nombre</p>
+          <p className="mt-1 text-base font-semibold">{user.name}</p>
+        </div>
+        <div>
+          <p className="text-sm font-medium text-muted-foreground">Correo</p>
+          <p className="mt-1 text-sm">{user.email}</p>
+        </div>
+        <div>
+          <p className="text-sm font-medium text-muted-foreground">Rol de plataforma</p>
+          <div className="mt-2">
+            <Badge variant={user.platformRole === "SUPER_ADMIN" ? "default" : "secondary"}>
+              {humanizePlatformRole(user.platformRole)}
+            </Badge>
+          </div>
+        </div>
+        {userId ? (
+          <Button asChild variant="outline">
+            <Link href={`/dashboard/admin/users/${userId}`}>Abrir en administración de usuarios</Link>
+          </Button>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}
+
 export default async function ProjectMemberDetailPage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ projectId: string; memberId: string }>;
-}) {
+}>) {
   const { projectId, memberId } = await params;
   const session = await getSession();
   const canAdminUsers = isAdminRole(session?.platformRole);
@@ -89,7 +123,7 @@ export default async function ProjectMemberDetailPage({
         </div>
       </header>
 
-      {canAdminUsers && userId && userRes && userRes.status === "error" ? (
+      {userRes?.status === "error" ? (
         <Alert className="border-warning/30 bg-warning/10">
           <AlertTitle>No se cargó el usuario de plataforma</AlertTitle>
           <AlertDescription>{userRes.errors[0]?.message ?? "Permisos o error del API."}</AlertDescription>
@@ -127,37 +161,7 @@ export default async function ProjectMemberDetailPage({
             </CardContent>
           </Card>
 
-          {canAdminUsers && platformUser ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>Usuario de la plataforma</CardTitle>
-                <CardDescription>Datos del perfil compartidos con el resto del panel.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Nombre</p>
-                  <p className="mt-1 text-base font-semibold">{platformUser.name}</p>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Correo</p>
-                  <p className="mt-1 text-sm">{platformUser.email}</p>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Rol de plataforma</p>
-                  <div className="mt-2">
-                    <Badge variant={platformUser.platformRole === "SUPER_ADMIN" ? "default" : "secondary"}>
-                      {humanizePlatformRole(platformUser.platformRole)}
-                    </Badge>
-                  </div>
-                </div>
-                {userId ? (
-                  <Button asChild variant="outline">
-                    <Link href={`/dashboard/admin/users/${userId}`}>Abrir en administración de usuarios</Link>
-                  </Button>
-                ) : null}
-              </CardContent>
-            </Card>
-          ) : null}
+          {platformUser ? <PlatformUserCard user={platformUser} userId={userId} /> : null}
         </div>
 
         <aside className="space-y-4 xl:sticky xl:top-24 xl:self-start">
@@ -177,7 +181,7 @@ export default async function ProjectMemberDetailPage({
                   )}
                 </div>
                 <p className="mt-4 text-center text-base font-semibold">{displayName}</p>
-                {canAdminUsers && platformUser?.email ? (
+                {platformUser?.email ? (
                   <p className="mt-1 text-center text-sm text-muted-foreground">{platformUser.email}</p>
                 ) : null}
                 <div className="mt-4 flex flex-wrap justify-center gap-2">

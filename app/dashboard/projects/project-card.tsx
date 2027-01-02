@@ -22,10 +22,10 @@ function resolveLogoUrl(project: Project): string | null {
 export function ProjectCard({
   project,
   index,
-}: {
+}: Readonly<{
   project: Project;
   index: number;
-}) {
+}>) {
   const logoSrc = resolveLogoUrl(project);
   const avatarSrc = resolveAvatarUrl(project);
   const initials = project.name

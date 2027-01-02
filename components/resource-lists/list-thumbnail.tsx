@@ -32,13 +32,13 @@ export function ListThumbnail({
   alt,
   className,
   seed,
-}: {
+}: Readonly<{
   src?: string | null;
   alt: string;
   className?: string;
   /** Para color estable del placeholder cuando no hay imagen (p. ej. id del registro). */
   seed?: string;
-}) {
+}>) {
   const key = seed ?? alt;
   const grad = PLACEHOLDER_GRADIENTS[gradientIndex(key)];
 

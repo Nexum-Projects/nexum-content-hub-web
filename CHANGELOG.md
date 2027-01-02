@@ -5,15 +5,10 @@ Los cambios anteriores a este archivo están en el historial de git.
 
 ## [Unreleased]
 
-### Added
-
-- **Módulos del proyecto**:
-  - Pantalla «Módulos»: el propietario enciende o apaga reservas y tienda. Las dos nacen apagadas.
-  - Planes y permisos de miembros: recursos «Reservas» y «Tienda».
-  - Errores: los avisos de falta de permiso sobre el proyecto se muestran en español.
-
 ### Fixed
 
+- **Planes con reservas y tienda**: los planes y los permisos de miembros aceptan los recursos `RESERVATIONS` y `STORE`. Sin
+  ellos, guardar un plan con esas casillas no hacía nada ni mostraba un error.
 - **Confianza y usabilidad del panel**:
   - Dashboard del proyecto: «Actividad reciente» muestra los últimos registros modificados con su fecha real, sin horarios
     ni contenido de ejemplo.
@@ -22,6 +17,19 @@ Los cambios anteriores a este archivo están en el historial de git.
   - Menú lateral: «Dashboard» solo se marca en su propia página.
   - Horario de atención: los días se ordenan de lunes a domingo.
   - Textos: tildes y eñes corregidas en la interfaz.
+
+### Changed
+
+- **Calidad del código (SonarQube)**:
+  - Props de solo lectura, ternarios anidados y funciones complejas simplificados, sin cambios de comportamiento.
+  - Los permisos de un miembro se cargan en `MemberPermissionsSection`.
+
+### Added
+
+- **Módulos del proyecto**:
+  - Pantalla «Módulos»: el propietario enciende o apaga reservas y tienda. Las dos nacen apagadas.
+  - Errores: los avisos de falta de permiso sobre el proyecto se muestran en español.
+- `yarn test:coverage` y `sonar-project.properties`, para medir la cobertura en SonarQube.
 
 ## [1.13.1] - 2027-01-01
 

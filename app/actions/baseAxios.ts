@@ -46,7 +46,7 @@ baseAxios.interceptors.response.use(
       redirect("/logout?reason=session-expired");
     }
 
-    return Promise.reject(error);
+    throw error;
   },
 );
 
