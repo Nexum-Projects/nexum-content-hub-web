@@ -7,6 +7,7 @@ Los cambios anteriores a este archivo están en el historial de git.
 
 ### Fixed
 
+- **Dependencias**: Next.js y `eslint-config-next` pasan de 16.2.4 a 16.4.6, con las correcciones publicadas por Next.js.
 - **Planes con reservas y tienda**: los planes y los permisos de miembros aceptan los recursos `RESERVATIONS` y `STORE`. Sin
   ellos, guardar un plan con esas casillas no hacía nada ni mostraba un error.
 - **Confianza y usabilidad del panel**:
