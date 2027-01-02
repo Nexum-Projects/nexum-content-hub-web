@@ -4,10 +4,10 @@ import { ProjectPermissionsProvider } from "@/components/app/project-permissions
 export default async function ProjectLayout({
   children,
   params,
-}: {
+}: Readonly<{
   children: React.ReactNode;
   params: Promise<{ projectId: string }>;
-}) {
+}>) {
   const { projectId } = await params;
   const result = await getMyPermissions(projectId);
 

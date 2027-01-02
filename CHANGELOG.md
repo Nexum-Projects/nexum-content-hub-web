@@ -9,10 +9,12 @@ Los cambios anteriores a este archivo están en el historial de git.
 
 - **Tienda, catálogo de venta**:
   - Página `/dashboard/projects/{projectId}/store`: presentaciones de cada producto, con precio, SKU y existencias.
-  - Recurso `STORE` («Tienda») en el menú, los planes y los permisos por miembro.
+  - Entrada «Tienda» en el menú, visible con el recurso `STORE`.
 
 ### Fixed
 
+- **Planes con reservas y tienda**: los planes y los permisos de miembros aceptan los recursos `RESERVATIONS` y `STORE`. Sin
+  ellos, guardar un plan con esas casillas no hacía nada ni mostraba un error.
 - **Confianza y usabilidad del panel**:
   - Dashboard del proyecto: «Actividad reciente» muestra los últimos registros modificados con su fecha real, sin horarios
     ni contenido de ejemplo.
@@ -21,6 +23,16 @@ Los cambios anteriores a este archivo están en el historial de git.
   - Menú lateral: «Dashboard» solo se marca en su propia página.
   - Horario de atención: los días se ordenan de lunes a domingo.
   - Textos: tildes y eñes corregidas en la interfaz.
+
+### Changed
+
+- **Calidad del código (SonarQube)**:
+  - Props de solo lectura, ternarios anidados y funciones complejas simplificados, sin cambios de comportamiento.
+  - Los permisos de un miembro se cargan en `MemberPermissionsSection`.
+
+### Added
+
+- `yarn test:coverage` y `sonar-project.properties`, para medir la cobertura en SonarQube.
 
 ## [1.13.1] - 2027-01-01
 

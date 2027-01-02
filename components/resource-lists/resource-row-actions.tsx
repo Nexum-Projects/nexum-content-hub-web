@@ -31,7 +31,7 @@ export function ResourceRowActions({
   deleteConfirmMessage = "Esta acción desactiva el elemento en el sistema.",
   deleteConfirmActionLabel = "Eliminar",
   deleteSuccessMessage = "Eliminado correctamente.",
-}: {
+}: Readonly<{
   viewHref: string;
   editHref: string;
   onDelete: () => Promise<ResourceDeleteResult>;
@@ -40,7 +40,7 @@ export function ResourceRowActions({
   /** Etiqueta del botón que confirma la acción destructiva (p. ej. "Desactivar"). */
   deleteConfirmActionLabel?: string;
   deleteSuccessMessage?: string;
-}) {
+}>) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [confirmOpen, setConfirmOpen] = useState(false);

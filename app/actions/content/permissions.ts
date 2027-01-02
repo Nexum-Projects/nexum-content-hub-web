@@ -30,7 +30,7 @@ function mutationError<T>(error: unknown): Extract<Awaited<ActionResponse<T>>, {
   };
 }
 
-/** Permisos efectivos del usuario en el proyecto; owner y super admin reciben todo el plan en `WRITE`. */
+/** Permisos efectivos del usuario en el proyecto; owner y super admin reciben el plan completo en `WRITE`. */
 export async function getMyPermissions(projectId: string): ActionResponse<ResourcePermissions> {
   try {
     const response = await baseAxios.get<{ data: ResourcePermissions }>(`/admin/projects/${projectId}/me/permissions`);

@@ -16,7 +16,7 @@ async function list<T>(url: string) {
   return response.data.data ?? [];
 }
 
-/** Las listas pueden responder 403 según el plan y los permisos del miembro: se muestran vacías en vez de fallar todo. */
+/** Las listas pueden responder 403 según el plan y los permisos del miembro: se muestran vacías para que las demás sí carguen. */
 async function listOrEmpty<T>(url: string) {
   try {
     return await list<T>(url);

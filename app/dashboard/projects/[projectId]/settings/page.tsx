@@ -7,7 +7,7 @@ import { ProjectFormPage } from "@/components/projects/project-form-card";
 
 import { isSuperAdminRole } from "../../project-components";
 
-export default async function ProjectSettingsPage({ params }: { params: Promise<{ projectId: string }> }) {
+export default async function ProjectSettingsPage({ params }: Readonly<{ params: Promise<{ projectId: string }> }>) {
   const session = await getSession();
 
   if (!isSuperAdminRole(session?.platformRole)) {

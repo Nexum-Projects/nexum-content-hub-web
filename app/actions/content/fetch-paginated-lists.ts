@@ -18,7 +18,7 @@ import type {
 } from "./types";
 import type { PaginatedPayload } from "./paginated-list-types";
 import { parseApiError } from "@/utils/helpers/parse-api-error";
-import type { AwardScopeFilter, EventWhenFilter, ProductCategoryFilter, ProductTypeFilter, PublishFilter } from "@/lib/project-list-query";
+import type { AwardScopeFilter, EventWhenFilter, ProductTypeFilter, PublishFilter } from "@/lib/project-list-query";
 import {
   parseActionButtonListQuery,
   parseAwardListQuery,
@@ -198,7 +198,7 @@ function filterProductsList(
   list: MenuProduct[],
   publish: PublishFilter,
   productType: ProductTypeFilter,
-  productCategory: ProductCategoryFilter,
+  productCategory: string,
 ): MenuProduct[] {
   let r = list;
   if (publish === "published") {

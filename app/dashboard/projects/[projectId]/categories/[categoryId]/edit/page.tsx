@@ -5,9 +5,9 @@ import { CategoryForm } from "@/components/categories/category-form";
 
 export default async function EditCategoryPage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ projectId: string; categoryId: string }>;
-}) {
+}>) {
   const { projectId, categoryId } = await params;
   const result = await getProductCategoryDetail(projectId, categoryId);
 

@@ -13,7 +13,7 @@ export function AdminUserPageHeader({
   backLabel,
   /** Por defecto el botón va a la derecha (p. ej. pantallas antiguas). */
   backAlign = "right",
-}: {
+}: Readonly<{
   title: string;
   description: string;
   breadcrumbHref: string;
@@ -22,7 +22,7 @@ export function AdminUserPageHeader({
   backHref: string;
   backLabel: string;
   backAlign?: "left" | "right";
-}) {
+}>) {
   const backButton = (
     <Button asChild className="rounded-lg" variant="outline">
       <Link href={backHref}>

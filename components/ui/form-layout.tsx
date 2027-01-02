@@ -6,11 +6,11 @@ export function Field({
   children,
   className,
   label,
-}: {
+}: Readonly<{
   children: ReactNode;
   className?: string;
   label: string;
-}) {
+}>) {
   return (
     <label className={cn("space-y-2", className)}>
       <span className="block text-sm font-medium">{label}</span>
@@ -23,11 +23,11 @@ export function CheckboxField({
   defaultChecked = false,
   label,
   name,
-}: {
+}: Readonly<{
   defaultChecked?: boolean;
   label: string;
   name: string;
-}) {
+}>) {
   return (
     <label className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
       <input className="h-4 w-4 accent-primary" defaultChecked={defaultChecked} name={name} type="checkbox" />
@@ -36,7 +36,7 @@ export function CheckboxField({
   );
 }
 
-export function Select({ children, className, ...props }: ComponentProps<"select">) {
+export function Select({ children, className, ...props }: Readonly<ComponentProps<"select">>) {
   return (
     <select
       className={cn(
@@ -50,7 +50,7 @@ export function Select({ children, className, ...props }: ComponentProps<"select
   );
 }
 
-export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function Textarea(props: Readonly<React.TextareaHTMLAttributes<HTMLTextAreaElement>>) {
   return (
     <textarea
       {...props}

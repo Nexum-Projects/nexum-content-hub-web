@@ -19,12 +19,12 @@ export function ProjectMemberEditForm({
   member,
   userName,
   userEmail,
-}: {
+}: Readonly<{
   projectId: string;
   member: ProjectMember;
   userName: string;
   userEmail?: string;
-}) {
+}>) {
   const action = useMemo(() => updateProjectMember.bind(null, projectId, member.id), [projectId, member.id]);
 
   return (

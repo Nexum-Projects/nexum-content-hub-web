@@ -45,7 +45,7 @@ function parseBoolFilter(value: string | null): "all" | "active" | "inactive" {
   return "all";
 }
 
-export function AdminUsersListClient({ users }: { users: User[] }) {
+export function AdminUsersListClient({ users }: Readonly<{ users: User[] }>) {
   const basePath = "/dashboard/admin/users";
   const { pushParams, isPending, searchParams } = useProjectListNavigation(basePath);
 
@@ -57,7 +57,7 @@ export function AdminUsersListClient({ users }: { users: User[] }) {
   const caretRef = useRef<number | null>(null);
   const orderBy = safeOrderBy(searchParams.get("orderBy"));
   const order = searchParams.get("order")?.toUpperCase() === "DESC" ? "DESC" : "ASC";
-  const page = Math.max(1, parseInt(searchParams.get("page") ?? "1", 10) || 1);
+  const page = Math.max(1, Number.parseInt(searchParams.get("page") ?? "1", 10) || 1);
   const limit = coerceListLimit(searchParams.get("limit") ?? undefined);
 
   useEffect(() => {
