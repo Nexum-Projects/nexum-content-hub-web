@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { humanizeActionButtonType } from "@/lib/action-button-type";
 import { ReorderableList } from "./reorderable-list";
 
-export function ActionButtonsReorderClient({ items, projectId }: { items: ActionButton[]; projectId: string }) {
+export function ActionButtonsReorderClient({ items, projectId }: Readonly<{ items: ActionButton[]; projectId: string }>) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
 

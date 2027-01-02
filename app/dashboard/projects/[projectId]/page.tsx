@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ListDateTimeGT } from "@/components/resource-lists/list-datetime-gt";
 import { recentActivity, siteUrl } from "@/lib/project-overview";
 
-function StatCard({ icon: Icon, label, value, tone }: { icon: typeof ImagePlus; label: string; value: number; tone: string }) {
+function StatCard({ icon: Icon, label, value, tone }: Readonly<{ icon: typeof ImagePlus; label: string; value: number; tone: string }>) {
   return (
     <Card>
       <CardContent className="flex items-center justify-between p-4">
@@ -25,9 +25,9 @@ function StatCard({ icon: Icon, label, value, tone }: { icon: typeof ImagePlus; 
 
 export default async function ProjectOverviewPage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ projectId: string }>;
-}) {
+}>) {
   const { projectId } = await params;
   const [result, summaryResult] = await Promise.all([
     getProjectContent(projectId),

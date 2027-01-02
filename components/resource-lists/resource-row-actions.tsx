@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Eye, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import type { ActionResponse } from "@/app/actions/types";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,8 +22,6 @@ import { cn } from "@/lib/utils";
 
 import { DataTableRowActions } from "./data-table-row-actions";
 
-export type ResourceDeleteResult = { status: "success" } | { status: "error"; message?: string };
-
 export function ResourceRowActions({
   viewHref,
   editHref,
@@ -34,7 +33,7 @@ export function ResourceRowActions({
 }: Readonly<{
   viewHref: string;
   editHref: string;
-  onDelete: () => Promise<ResourceDeleteResult>;
+  onDelete: () => ActionResponse<null>;
   deleteConfirmTitle?: string;
   deleteConfirmMessage?: string;
   /** Etiqueta del botón que confirma la acción destructiva (p. ej. "Desactivar"). */
@@ -50,7 +49,7 @@ export function ResourceRowActions({
     startTransition(async () => {
       const result = await onDelete();
       if (result.status === "error") {
-        toast.error(result.message ?? "No se pudo eliminar.");
+        toast.error(result.errors[0]?.message ?? "No se pudo eliminar.");
         return;
       }
       toast.success(deleteSuccessMessage);

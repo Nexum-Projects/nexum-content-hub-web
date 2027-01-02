@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 import { fallbackProjects } from "../../../fallback-data";
 
-export default async function AwardsOrderPage({ params }: { params: Promise<{ projectId: string }> }) {
+export default async function AwardsOrderPage({ params }: Readonly<{ params: Promise<{ projectId: string }> }>) {
   const { projectId } = await params;
   const [projectRes, awardsRes] = await Promise.all([
     getProjectSummary(projectId),

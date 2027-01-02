@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState, useTransition, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRef, useState, useTransition } from "react";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 
@@ -28,7 +28,7 @@ import {
   validateImageFile,
 } from "@/lib/upload-limits";
 
-export function MediaCreateDialog({ projectId }: { projectId: string }) {
+export function MediaCreateDialog({ projectId }: Readonly<{ projectId: string }>) {
   const router = useRouter();
   const videoUrlRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -71,7 +71,7 @@ export function MediaCreateDialog({ projectId }: { projectId: string }) {
     }
   }
 
-  function submitForm(event: FormEvent<HTMLFormElement>) {
+  function submitForm(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (type === "IMAGE") {
@@ -131,6 +131,7 @@ export function MediaCreateDialog({ projectId }: { projectId: string }) {
         reset();
         router.refresh();
       } catch (error) {
+        unstable_rethrow(error);
         console.error("[media-client] unexpected create error", error);
         toast.error("No se pudo crear el medio", {
           description: describeServerActionClientError(error),
@@ -166,9 +167,9 @@ export function MediaCreateDialog({ projectId }: { projectId: string }) {
         <form className="space-y-5" onSubmit={submitForm}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>Tipo de medio</Label>
+              <Label htmlFor="media-type">Tipo de medio</Label>
               <Select onValueChange={(value) => handleTypeChange(value as "IMAGE" | "VIDEO")} value={type}>
-                <SelectTrigger className="h-10 rounded-lg">
+                <SelectTrigger className="h-10 rounded-lg" id="media-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -183,7 +184,7 @@ export function MediaCreateDialog({ projectId }: { projectId: string }) {
                 <p className="text-sm font-medium">Publicado</p>
                 <p className="text-xs text-muted-foreground">Visible para la landing page.</p>
               </div>
-              <Switch checked={isPublic} onClick={() => setIsPublic((current) => !current)} />
+              <Switch aria-label="Publicado" checked={isPublic} onClick={() => setIsPublic((current) => !current)} />
             </div>
           </div>
 

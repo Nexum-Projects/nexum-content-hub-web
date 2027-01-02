@@ -1,12 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isAxiosError } from "axios";
 
 import baseAxios from "../baseAxios";
 import type { ActionResponse } from "../types";
 import { removeImageQuietly } from "@/lib/storage/with-image-upload";
-import { parseApiError } from "@/utils/helpers/parse-api-error";
+import { actionError } from "@/utils/helpers/action-error";
 
 type StorageBackedResource = {
   imageUrl?: string | null;
@@ -21,7 +20,7 @@ export async function deleteBanner(projectId: string, bannerId: string): ActionR
     revalidatePath(`/dashboard/projects/${projectId}/banners`);
     return { status: "success", data: null };
   } catch (error) {
-    return errorDeleteResponse(error);
+    return actionError(error);
   }
 }
 
@@ -32,7 +31,7 @@ export async function deleteProductCategory(projectId: string, categoryId: strin
     revalidatePath(`/dashboard/projects/${projectId}/products`);
     return { status: "success", data: null };
   } catch (error) {
-    return errorDeleteResponse(error);
+    return actionError(error);
   }
 }
 
@@ -43,7 +42,7 @@ export async function deleteMenuProduct(projectId: string, productId: string): A
     revalidatePath(`/dashboard/projects/${projectId}/products`);
     return { status: "success", data: null };
   } catch (error) {
-    return errorDeleteResponse(error);
+    return actionError(error);
   }
 }
 
@@ -54,7 +53,7 @@ export async function deleteEvent(projectId: string, eventId: string): ActionRes
     revalidatePath(`/dashboard/projects/${projectId}/events`);
     return { status: "success", data: null };
   } catch (error) {
-    return errorDeleteResponse(error);
+    return actionError(error);
   }
 }
 
@@ -65,7 +64,7 @@ export async function deleteAward(projectId: string, awardId: string): ActionRes
     revalidatePath(`/dashboard/projects/${projectId}/awards`);
     return { status: "success", data: null };
   } catch (error) {
-    return errorDeleteResponse(error);
+    return actionError(error);
   }
 }
 
@@ -78,7 +77,7 @@ export async function deleteUser(userId: string): ActionResponse<null> {
     revalidatePath(`/dashboard/admin/users/${userId}`);
     return { status: "success", data: null };
   } catch (error) {
-    return errorDeleteResponse(error);
+    return actionError(error);
   }
 }
 
@@ -89,28 +88,6 @@ export async function deleteProjectMember(projectId: string, memberId: string): 
     revalidatePath(`/dashboard/projects/${projectId}/members/${memberId}`);
     return { status: "success", data: null };
   } catch (error) {
-    return errorDeleteResponse(error);
+    return actionError(error);
   }
-}
-
-function errorDeleteResponse(error: unknown): Extract<Awaited<ActionResponse<null>>, { status: "error" }> {
-  if (isAxiosError(error) && error.response) {
-    const humanizedError = parseApiError(error.response.data);
-    return {
-      status: "error",
-      errors: [
-        {
-          title: humanizedError.title,
-          message: humanizedError.description,
-          statusCode: error.response.status,
-        },
-      ],
-    };
-  }
-
-  const humanizedError = parseApiError(error);
-  return {
-    status: "error",
-    errors: [{ title: humanizedError.title, message: humanizedError.description }],
-  };
 }

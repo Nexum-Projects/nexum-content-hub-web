@@ -16,6 +16,7 @@ export default defineConfig({
     environment: "node",
     include: ["**/*.test.{ts,tsx}"],
     exclude: ["node_modules/**", ".next/**"],
+    testTimeout: 15_000,
     setupFiles: ["./vitest.setup.ts"],
     coverage: {
       provider: "v8",

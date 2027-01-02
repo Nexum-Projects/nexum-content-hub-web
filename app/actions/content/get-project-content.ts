@@ -1,12 +1,11 @@
 "use server";
 
-import { isAxiosError } from "axios";
 import { unstable_rethrow } from "next/navigation";
 
 import baseAxios from "../baseAxios";
 import type { ActionResponse } from "../types";
 import type { Award, Banner, DashboardData, DataResponse, EventItem, MenuProduct, Project } from "./types";
-import { parseApiError } from "@/utils/helpers/parse-api-error";
+import { actionError } from "@/utils/helpers/action-error";
 
 async function list<T>(url: string) {
   const response = await baseAxios.get<DataResponse<T>>(url, {
@@ -48,24 +47,6 @@ export default async function getProjectContent(projectId: string): ActionRespon
       },
     };
   } catch (error) {
-    if (isAxiosError(error) && error.response) {
-      const humanizedError = parseApiError(error.response.data);
-      return {
-        status: "error",
-        errors: [
-          {
-            title: humanizedError.title,
-            message: humanizedError.description,
-            statusCode: error.response.status,
-          },
-        ],
-      };
-    }
-
-    const humanizedError = parseApiError(error);
-    return {
-      status: "error",
-      errors: [{ title: humanizedError.title, message: humanizedError.description }],
-    };
+    return actionError(error);
   }
 }

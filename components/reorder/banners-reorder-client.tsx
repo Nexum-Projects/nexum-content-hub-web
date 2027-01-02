@@ -10,7 +10,7 @@ import { reorderBanners } from "@/app/actions/content";
 import { Badge } from "@/components/ui/badge";
 import { ReorderableList } from "./reorderable-list";
 
-export function BannersReorderClient({ items, projectId }: { items: Banner[]; projectId: string }) {
+export function BannersReorderClient({ items, projectId }: Readonly<{ items: Banner[]; projectId: string }>) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
 

@@ -11,7 +11,7 @@ import { reorderMenuProducts } from "@/app/actions/content";
 import { Badge } from "@/components/ui/badge";
 import { ReorderableList } from "./reorderable-list";
 
-export function ProductsReorderClient({ items, projectId }: { items: MenuProduct[]; projectId: string }) {
+export function ProductsReorderClient({ items, projectId }: Readonly<{ items: MenuProduct[]; projectId: string }>) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
 

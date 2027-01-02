@@ -1,12 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isAxiosError } from "axios";
 
 import baseAxios from "../baseAxios";
 import type { ActionResponse } from "../types";
 import type { ActionButton } from "./types";
-import { parseApiError } from "@/utils/helpers/parse-api-error";
+import { actionError } from "@/utils/helpers/action-error";
 
 export type ActionButtonWritePayload = {
   type: ActionButton["type"];
@@ -15,28 +14,6 @@ export type ActionButtonWritePayload = {
   isPublished?: boolean;
   sortOrder?: number;
 };
-
-function mutationError<T>(error: unknown): Extract<Awaited<ActionResponse<T>>, { status: "error" }> {
-  if (isAxiosError(error) && error.response) {
-    const humanizedError = parseApiError(error.response.data);
-    return {
-      status: "error",
-      errors: [
-        {
-          title: humanizedError.title,
-          message: humanizedError.description,
-          statusCode: error.response.status,
-        },
-      ],
-    };
-  }
-
-  const humanizedError = parseApiError(error);
-  return {
-    status: "error",
-    errors: [{ title: humanizedError.title, message: humanizedError.description }],
-  };
-}
 
 function revalidate(projectId: string, buttonId?: string) {
   revalidatePath(`/dashboard/projects/${projectId}/action-buttons`);
@@ -52,7 +29,7 @@ export async function createActionButton(projectId: string, payload: ActionButto
     revalidate(projectId);
     return { status: "success", data: response.data.data };
   } catch (error) {
-    return mutationError<ActionButton>(error);
+    return actionError(error);
   }
 }
 
@@ -62,7 +39,7 @@ export async function updateActionButton(projectId: string, buttonId: string, pa
     revalidate(projectId, buttonId);
     return { status: "success", data: response.data.data };
   } catch (error) {
-    return mutationError<ActionButton>(error);
+    return actionError(error);
   }
 }
 
@@ -72,7 +49,7 @@ export async function publishActionButton(projectId: string, buttonId: string): 
     revalidate(projectId, buttonId);
     return { status: "success", data: response.data.data };
   } catch (error) {
-    return mutationError<ActionButton>(error);
+    return actionError(error);
   }
 }
 
@@ -82,7 +59,7 @@ export async function unpublishActionButton(projectId: string, buttonId: string)
     revalidate(projectId, buttonId);
     return { status: "success", data: response.data.data };
   } catch (error) {
-    return mutationError<ActionButton>(error);
+    return actionError(error);
   }
 }
 
@@ -92,6 +69,6 @@ export async function deactivateActionButton(projectId: string, buttonId: string
     revalidate(projectId, buttonId);
     return { status: "success", data: response.data.data };
   } catch (error) {
-    return mutationError<ActionButton>(error);
+    return actionError(error);
   }
 }

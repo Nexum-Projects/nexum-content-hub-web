@@ -1,11 +1,10 @@
 "use server";
 
-import { isAxiosError } from "axios";
 
 import baseAxios from "../baseAxios";
 import type { ActionResponse } from "../types";
 import type { Project } from "./types";
-import { parseApiError } from "@/utils/helpers/parse-api-error";
+import { actionError } from "@/utils/helpers/action-error";
 
 export type ProjectSummary = Pick<Project, "id" | "name"> & {
   avatarUrl?: string | null;
@@ -27,24 +26,6 @@ export default async function getProjectSummary(projectId: string): ActionRespon
       },
     };
   } catch (error) {
-    if (isAxiosError(error) && error.response) {
-      const humanizedError = parseApiError(error.response.data);
-      return {
-        status: "error",
-        errors: [
-          {
-            title: humanizedError.title,
-            message: humanizedError.description,
-            statusCode: error.response.status,
-          },
-        ],
-      };
-    }
-
-    const humanizedError = parseApiError(error);
-    return {
-      status: "error",
-      errors: [{ title: humanizedError.title, message: humanizedError.description }],
-    };
+    return actionError(error);
   }
 }

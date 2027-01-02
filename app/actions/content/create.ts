@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isAxiosError } from "axios";
 
 import getSession from "../auth/getSession";
 import baseAxios from "../baseAxios";
@@ -25,29 +24,11 @@ import {
   withImageUpload,
 } from "@/lib/storage/with-image-upload";
 import { assertSvgImage } from "@/utils/helpers/image-file";
-import { parseApiError } from "@/utils/helpers/parse-api-error";
-
-function asString(formData: FormData, key: string) {
-  const value = formData.get(key);
-  return typeof value === "string" && value.trim() ? value.trim() : undefined;
-}
-
-function asBoolean(formData: FormData, key: string) {
-  return formData.get(key) === "on";
-}
+import { actionError } from "@/utils/helpers/action-error";
+import { asBoolean, asNumber, asString } from "@/utils/helpers/form-data";
 
 function asBooleanWithDefault(formData: FormData, key: string, defaultValue: boolean) {
   return formData.has(key) ? asBoolean(formData, key) : defaultValue;
-}
-
-function asNumber(formData: FormData, key: string) {
-  const value = asString(formData, key);
-  if (!value) {
-    return undefined;
-  }
-
-  const number = Number(value);
-  return Number.isFinite(number) ? number : undefined;
 }
 
 function asPriceCents(formData: FormData, key: string) {
@@ -274,36 +255,24 @@ export async function createBannerFromForm(projectId: string, formData: FormData
       data: null,
     };
   } catch (error) {
-    if (isAxiosError(error) && error.response) {
-      const humanizedError = parseApiError(error.response.data);
-      return {
-        status: "error",
-        errors: [
-          {
-            title: humanizedError.title,
-            message: humanizedError.description,
-            statusCode: error.response.status,
-          },
-        ],
-      };
-    }
-
-    const humanizedError = parseApiError(error);
-    return {
-      status: "error",
-      errors: [{ title: humanizedError.title, message: humanizedError.description }],
-    };
+    return actionError(error);
   }
 }
 
-async function productPayload(projectId: string, formData: FormData, imageUrl: string | undefined) {
-  const priceCents = asPriceCents(formData, "price");
-  const typeRaw = asString(formData, "type");
-  const type = isMenuProductType(typeRaw) ? typeRaw : DEFAULT_MENU_PRODUCT_TYPE;
-  const categoryId = asString(formData, "categoryId");
-  const measurementValue = asNumber(formData, "measurementValue");
-  const measurementUnitRaw = asString(formData, "measurementUnit");
-  const measurementUnit = isProductMeasurementUnit(measurementUnitRaw) ? measurementUnitRaw : undefined;
+function productFields(formData: FormData) {
+  const type = asString(formData, "type");
+  const measurementUnit = asString(formData, "measurementUnit");
+  return {
+    type: isMenuProductType(type) ? type : DEFAULT_MENU_PRODUCT_TYPE,
+    categoryId: asString(formData, "categoryId"),
+    measurementValue: asNumber(formData, "measurementValue"),
+    measurementUnit: isProductMeasurementUnit(measurementUnit) ? measurementUnit : undefined,
+    priceCents: asPriceCents(formData, "price"),
+  };
+}
+
+function productPayload(formData: FormData, imageUrl: string | undefined) {
+  const { type, categoryId, measurementValue, measurementUnit, priceCents } = productFields(formData);
 
   const name = asString(formData, "name");
   if (!name) {
@@ -329,7 +298,7 @@ async function productPayload(projectId: string, formData: FormData, imageUrl: s
 export async function createProductFromForm(projectId: string, formData: FormData): ActionResponse<null> {
   try {
     await withContentImage("product", projectId, formData, async (imageUrl) =>
-      baseAxios.post(`/admin/projects/${projectId}/menu-products`, await productPayload(projectId, formData, imageUrl)),
+      baseAxios.post(`/admin/projects/${projectId}/menu-products`, productPayload(formData, imageUrl)),
     );
     revalidatePath(`/dashboard/projects/${projectId}/products`);
 
@@ -338,25 +307,7 @@ export async function createProductFromForm(projectId: string, formData: FormDat
       data: null,
     };
   } catch (error) {
-    if (isAxiosError(error) && error.response) {
-      const humanizedError = parseApiError(error.response.data);
-      return {
-        status: "error",
-        errors: [
-          {
-            title: humanizedError.title,
-            message: humanizedError.description,
-            statusCode: error.response.status,
-          },
-        ],
-      };
-    }
-
-    const humanizedError = parseApiError(error);
-    return {
-      status: "error",
-      errors: [{ title: humanizedError.title, message: humanizedError.description }],
-    };
+    return actionError(error);
   }
 }
 
@@ -394,25 +345,7 @@ export async function createEventFromForm(projectId: string, formData: FormData)
       data: null,
     };
   } catch (error) {
-    if (isAxiosError(error) && error.response) {
-      const humanizedError = parseApiError(error.response.data);
-      return {
-        status: "error",
-        errors: [
-          {
-            title: humanizedError.title,
-            message: humanizedError.description,
-            statusCode: error.response.status,
-          },
-        ],
-      };
-    }
-
-    const humanizedError = parseApiError(error);
-    return {
-      status: "error",
-      errors: [{ title: humanizedError.title, message: humanizedError.description }],
-    };
+    return actionError(error);
   }
 }
 
@@ -443,48 +376,8 @@ export async function createAwardFromForm(projectId: string, formData: FormData)
       data: null,
     };
   } catch (error) {
-    if (isAxiosError(error) && error.response) {
-      const humanizedError = parseApiError(error.response.data);
-      return {
-        status: "error",
-        errors: [
-          {
-            title: humanizedError.title,
-            message: humanizedError.description,
-            statusCode: error.response.status,
-          },
-        ],
-      };
-    }
-
-    const humanizedError = parseApiError(error);
-    return {
-      status: "error",
-      errors: [{ title: humanizedError.title, message: humanizedError.description }],
-    };
+    return actionError(error);
   }
-}
-
-function mutationError(error: unknown): Awaited<ActionResponse<null>> {
-  if (isAxiosError(error) && error.response) {
-    const humanizedError = parseApiError(error.response.data);
-    return {
-      status: "error",
-      errors: [
-        {
-          title: humanizedError.title,
-          message: humanizedError.description,
-          statusCode: error.response.status,
-        },
-      ],
-    };
-  }
-
-  const humanizedError = parseApiError(error);
-  return {
-    status: "error",
-    errors: [{ title: humanizedError.title, message: humanizedError.description }],
-  };
 }
 
 async function bannerUpdatePayload(projectId: string, formData: FormData, imageUrl: string | undefined) {
@@ -496,13 +389,7 @@ async function bannerUpdatePayload(projectId: string, formData: FormData, imageU
 }
 
 async function productUpdatePayload(formData: FormData, imageUrl: string | undefined) {
-  const priceCents = asPriceCents(formData, "price");
-  const typeRaw = asString(formData, "type");
-  const type = isMenuProductType(typeRaw) ? typeRaw : DEFAULT_MENU_PRODUCT_TYPE;
-  const categoryId = asString(formData, "categoryId");
-  const measurementValue = asNumber(formData, "measurementValue");
-  const measurementUnitRaw = asString(formData, "measurementUnit");
-  const measurementUnit = isProductMeasurementUnit(measurementUnitRaw) ? measurementUnitRaw : undefined;
+  const { type, categoryId, measurementValue, measurementUnit, priceCents } = productFields(formData);
 
   return {
     name: asString(formData, "name"),
@@ -569,7 +456,7 @@ export async function updateBannerFromForm(projectId: string, bannerId: string, 
 
     return { status: "success", data: null };
   } catch (error) {
-    return mutationError(error);
+    return actionError(error);
   }
 }
 
@@ -587,7 +474,7 @@ export async function updateProductFromForm(projectId: string, productId: string
 
     return { status: "success", data: null };
   } catch (error) {
-    return mutationError(error);
+    return actionError(error);
   }
 }
 
@@ -602,7 +489,7 @@ export async function updateEventFromForm(projectId: string, eventId: string, fo
 
     return { status: "success", data: null };
   } catch (error) {
-    return mutationError(error);
+    return actionError(error);
   }
 }
 
@@ -617,7 +504,7 @@ export async function updateAwardFromForm(projectId: string, awardId: string, fo
 
     return { status: "success", data: null };
   } catch (error) {
-    return mutationError(error);
+    return actionError(error);
   }
 }
 
@@ -645,75 +532,54 @@ function isProjectMemberRole(value: unknown): value is ProjectMemberRole {
   return typeof value === "string" && (PROJECT_MEMBER_ROLES as readonly string[]).includes(value);
 }
 
-function parseProjectMemberships(formData: FormData): ProjectMembershipInput[] {
-  const membershipsJson = asString(formData, "projectMembershipsJson");
-  if (membershipsJson) {
-    try {
-      const parsed = JSON.parse(membershipsJson);
-      if (!Array.isArray(parsed)) {
-        return [];
-      }
-
-      return parsed
-        .map((item): ProjectMembershipInput | null => {
-          if (!item || typeof item !== "object") {
-            return null;
-          }
-          const projectId = typeof item.projectId === "string" ? item.projectId.trim() : "";
-          const role = (item as { role?: unknown }).role;
-          if (!projectId || !isProjectMemberRole(role)) {
-            return null;
-          }
-          return { projectId, role };
-        })
-        .filter((item): item is ProjectMembershipInput => Boolean(item));
-    } catch {
-      return [];
-    }
-  }
-
-  const role = parseAssignProjectRole(formData);
-  return formData
-    .getAll("assignProjectId")
-    .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
-    .map((projectId) => ({ projectId, role }));
-}
-
-function parseExistingProjectMemberships(formData: FormData): ExistingProjectMembershipInput[] {
-  const existingJson = asString(formData, "existingProjectMembershipsJson");
-  if (!existingJson) {
-    return [];
-  }
-
+/** Lista JSON de un campo oculto del formulario; si no es una lista válida, vacía. */
+function parseJsonObjects(json: string): Record<string, unknown>[] {
   try {
-    const parsed = JSON.parse(existingJson);
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-
-    return parsed
-      .map((item): ExistingProjectMembershipInput | null => {
-        if (!item || typeof item !== "object") {
-          return null;
-        }
-        const projectId = typeof item.projectId === "string" ? item.projectId.trim() : "";
-        const memberId = typeof item.memberId === "string" ? item.memberId.trim() : "";
-        if (!projectId || !memberId) {
-          return null;
-        }
-        return { projectId, memberId };
-      })
-      .filter((item): item is ExistingProjectMembershipInput => Boolean(item));
+    const parsed: unknown = JSON.parse(json);
+    return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item === "object") : [];
   } catch {
     return [];
   }
 }
 
+function trimmed(value: unknown) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function parseProjectMemberships(formData: FormData): ProjectMembershipInput[] {
+  const membershipsJson = asString(formData, "projectMembershipsJson");
+  if (membershipsJson) {
+    return parseJsonObjects(membershipsJson).flatMap(({ projectId, role }) =>
+      trimmed(projectId) && isProjectMemberRole(role) ? [{ projectId: trimmed(projectId), role }] : [],
+    );
+  }
+
+  const role = parseAssignProjectRole(formData);
+  return formData
+    .getAll("assignProjectId")
+    .filter((v): v is string => trimmed(v).length > 0)
+    .map((projectId) => ({ projectId, role }));
+}
+
+function parseExistingProjectMemberships(formData: FormData): ExistingProjectMembershipInput[] {
+  return parseJsonObjects(asString(formData, "existingProjectMembershipsJson") ?? "[]")
+    .map(({ projectId, memberId }) => ({ projectId: trimmed(projectId), memberId: trimmed(memberId) }))
+    .filter(({ projectId, memberId }) => projectId && memberId);
+}
+
 /**
  * Crea o actualiza membresía vía POST /admin/projects/:projectId/members (upsert en el API).
- * Solo debe invocarse cuando la sesión es SUPER_ADMIN.
+ * Solo actúa si la sesión es SUPER_ADMIN; devuelve los errores, si los hay.
  */
-async function assignUserToProjectsFromForm(userId: string, formData: FormData): Promise<string[]> {
+async function assignUserToProjectsFromForm(
+  userId: string,
+  formData: FormData,
+  platformRole: string | undefined,
+): Promise<string[] | undefined> {
+  if (platformRole !== "SUPER_ADMIN") {
+    return undefined;
+  }
+
   const memberships = parseProjectMemberships(formData);
   const existingMemberships = parseExistingProjectMemberships(formData);
   const selectedProjectIds = new Set(memberships.map((item) => item.projectId));
@@ -728,12 +594,7 @@ async function assignUserToProjectsFromForm(userId: string, formData: FormData):
       await baseAxios.delete(`/admin/projects/${existing.projectId}/members/${existing.memberId}`);
       revalidatePath(`/dashboard/projects/${existing.projectId}/members`);
     } catch (error) {
-      let msg = "Error desconocido";
-      if (isAxiosError(error) && error.response) {
-        msg = parseApiError(error.response.data).description;
-      } else {
-        msg = parseApiError(error).description;
-      }
+      const msg = actionError(error).errors[0].message;
       errors.push(`${existing.projectId}: ${msg}`);
     }
   }
@@ -747,17 +608,12 @@ async function assignUserToProjectsFromForm(userId: string, formData: FormData):
       });
       revalidatePath(`/dashboard/projects/${membership.projectId}/members`);
     } catch (error) {
-      let msg = "Error desconocido";
-      if (isAxiosError(error) && error.response) {
-        msg = parseApiError(error.response.data).description;
-      } else {
-        msg = parseApiError(error).description;
-      }
+      const msg = actionError(error).errors[0].message;
       errors.push(`${membership.projectId}: ${msg}`);
     }
   }
 
-  return errors;
+  return errors.length > 0 ? errors : undefined;
 }
 
 export async function createUser(formData: FormData): ActionResponse<{ userId: string; assignmentErrors?: string[] }> {
@@ -782,11 +638,7 @@ export async function createUser(formData: FormData): ActionResponse<{ userId: s
       };
     }
 
-    let assignmentErrors: string[] | undefined;
-    if (session?.platformRole === "SUPER_ADMIN") {
-      const errs = await assignUserToProjectsFromForm(userId, formData);
-      assignmentErrors = errs.length > 0 ? errs : undefined;
-    }
+    const assignmentErrors = await assignUserToProjectsFromForm(userId, formData, session?.platformRole);
 
     revalidatePath("/dashboard/admin/users");
 
@@ -795,25 +647,7 @@ export async function createUser(formData: FormData): ActionResponse<{ userId: s
       data: { userId, assignmentErrors },
     };
   } catch (error) {
-    if (isAxiosError(error) && error.response) {
-      const humanizedError = parseApiError(error.response.data);
-      return {
-        status: "error",
-        errors: [
-          {
-            title: humanizedError.title,
-            message: humanizedError.description,
-            statusCode: error.response.status,
-          },
-        ],
-      };
-    }
-
-    const humanizedError = parseApiError(error);
-    return {
-      status: "error",
-      errors: [{ title: humanizedError.title, message: humanizedError.description }],
-    };
+    return actionError(error);
   }
 }
 
@@ -831,11 +665,7 @@ export async function updateUser(userId: string, formData: FormData): ActionResp
       }),
     );
 
-    let assignmentErrors: string[] | undefined;
-    if (session?.platformRole === "SUPER_ADMIN") {
-      const errs = await assignUserToProjectsFromForm(userId, formData);
-      assignmentErrors = errs.length > 0 ? errs : undefined;
-    }
+    const assignmentErrors = await assignUserToProjectsFromForm(userId, formData, session?.platformRole);
 
     revalidatePath("/dashboard/admin/users");
     revalidatePath(`/dashboard/admin/users/${userId}`);
@@ -845,24 +675,6 @@ export async function updateUser(userId: string, formData: FormData): ActionResp
       data: { assignmentErrors },
     };
   } catch (error) {
-    if (isAxiosError(error) && error.response) {
-      const humanizedError = parseApiError(error.response.data);
-      return {
-        status: "error",
-        errors: [
-          {
-            title: humanizedError.title,
-            message: humanizedError.description,
-            statusCode: error.response.status,
-          },
-        ],
-      };
-    }
-
-    const humanizedError = parseApiError(error);
-    return {
-      status: "error",
-      errors: [{ title: humanizedError.title, message: humanizedError.description }],
-    };
+    return actionError(error);
   }
 }

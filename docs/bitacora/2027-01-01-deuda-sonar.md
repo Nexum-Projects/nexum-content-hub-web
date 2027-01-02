@@ -15,8 +15,9 @@
 
 1. Code smells de los archivos sin otro trabajo abierto, con la configuración de cobertura.
 2. Duplicación en las acciones del servidor.
-3. Tests del resto de páginas y componentes.
-4. Bugs y code smells de los archivos que quedaron fuera.
+3. Los 3 bugs y la duplicación de los formularios.
+4. Code smells y duplicación de los listados y del resto de componentes.
+5. Tests del resto de páginas y componentes.
 
 ## Decisiones
 
@@ -24,6 +25,22 @@
 - El color de las miniaturas sin imagen conserva su cálculo: con `codePointAt`, como sugiere la regla, cambiaría el color
   de los títulos con emoji.
 - Vitest 3.2 omite de la cobertura los archivos sin tests con corchetes en la ruta. `vitest.config.mts` lo corrige.
+
+- Los tests de las acciones se ejecutaron también sobre el código anterior a unificarlas, con el mismo resultado.
+
+- Crear, editar, reordenar y subir imágenes se probó en Chrome contra la API local, con una base de datos de prueba y un
+  almacén de imágenes simulado. La versión de `main` y la de los formularios guardan los mismos datos.
+
+- Un archivo rechazado deja inválido el campo de imagen, así que el navegador no envía ningún formulario hasta elegir otro
+  o descartarlo.
+
+- Los tests de crear productos y banners pasan también sobre el código anterior a unificar sus controles.
+
+- El HTML inicial de los 11 listados se comparó con el del código anterior: solo cambian el espaciado, el orden de algunas
+  clases y el nombre accesible del botón «Ver medio».
+
+- Revisión independiente de los listados: los diálogos de medios y de asignar miembro no tenían nombre accesible en tres
+  campos. Los tests buscan ahora los campos por su nombre y comprueban la redirección al caducar la sesión.
 
 ## Cómo analizar
 

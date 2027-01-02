@@ -40,7 +40,7 @@ export function isMenuSection(value: string | undefined | null): value is MenuSe
   return MENU_SECTIONS.includes(value as MenuSection);
 }
 
-export function humanizeMenuSection(section: MenuSection | string | null | undefined): string {
+export function humanizeMenuSection(section: string | null | undefined): string {
   if (section && isMenuSection(section)) {
     return MENU_SECTION_LABELS[section];
   }
@@ -90,21 +90,21 @@ export function isProductMeasurementUnit(value: string | undefined | null): valu
   return PRODUCT_MEASUREMENT_UNITS.includes(value as ProductMeasurementUnit);
 }
 
-export function humanizeMenuProductType(type: MenuProductType | string | null | undefined): string {
+export function humanizeMenuProductType(type: string | null | undefined): string {
   if (type && isMenuProductType(type)) {
     return MENU_PRODUCT_TYPE_LABELS[type];
   }
   return "Desconocido";
 }
 
-export function humanizeMenuProductCategory(category: MenuProductCategory | string | null | undefined): string {
+export function humanizeMenuProductCategory(category: string | null | undefined): string {
   if (category && isMenuProductCategory(category)) {
     return MENU_PRODUCT_CATEGORY_LABELS[category];
   }
   return "Sin categoría";
 }
 
-export function typeNeedsCategory(type: MenuProductType | string | null | undefined): boolean {
+export function typeNeedsCategory(type: string | null | undefined): boolean {
   return type === "MENU_ITEM";
 }
 
@@ -119,7 +119,7 @@ export function productCategoryLabel(product: {
   return humanizeMenuProductCategory(product.menuCategory);
 }
 
-export function humanizeProductMeasurementUnit(unit: ProductMeasurementUnit | string | null | undefined): string {
+export function humanizeProductMeasurementUnit(unit: string | null | undefined): string {
   switch (unit) {
     case "GRAMS":
       return "g";

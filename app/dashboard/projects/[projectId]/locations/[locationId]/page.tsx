@@ -17,9 +17,9 @@ function googleMapsHref(latitude: number, longitude: number) {
 
 export default async function LocationDetailPage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ projectId: string; locationId: string }>;
-}) {
+}>) {
   const { projectId, locationId } = await params;
   const res = await getLocationDetail(projectId, locationId);
   if (res.status === "error") {

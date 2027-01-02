@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChangeEvent, DragEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { Controller, type FieldErrors, type UseFormRegister, useFieldArray, useForm, useWatch } from "react-hook-form";
 import {
   closestCenter,
@@ -21,31 +21,12 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { zodResolver } from "@hookform/resolvers/zod";
-import LinkExtension from "@tiptap/extension-link";
-import Placeholder from "@tiptap/extension-placeholder";
-import TextAlign from "@tiptap/extension-text-align";
-import Underline from "@tiptap/extension-underline";
-import { EditorContent, useEditor } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
 import {
-  AlignCenter,
-  AlignLeft,
-  AlignRight,
   ArrowLeft,
-  Bold,
   GripVertical,
-  Heading1,
-  Heading2,
   ImagePlus,
-  Italic,
-  Link as LinkIcon,
-  List,
-  ListOrdered,
-  Pencil,
   Plus,
   Trash2,
-  UnderlineIcon,
-  UploadCloud,
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -61,12 +42,14 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
+import { useUnsavedWarning } from "@/lib/use-unsaved-warning";
 import { cn } from "@/lib/utils";
 import { humanizeBannerButtonVariant } from "@/utils/helpers/humanize-enum";
+import { ContentImageUpload, FieldError, RichTextEditor } from "@/components/content/content-form-controls";
 import { SafeHtml } from "@/components/content/safe-html";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ACCEPTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 const buttonSchema = z.object({
   label: z.string().min(1, "El texto del botón es requerido"),
@@ -81,7 +64,7 @@ const bannerSchema = z.object({
   description: z.string().optional(),
   imageFile: z
     .custom<File>((file) => file instanceof File, "Selecciona una imagen")
-    .refine((file) => ACCEPTED_TYPES.includes(file.type), "Usa JPG, PNG o WEBP")
+    .refine((file) => ACCEPTED_TYPES.has(file.type), "Usa JPG, PNG o WEBP")
     .refine((file) => file.size <= MAX_FILE_SIZE, "La imagen no debe superar 5MB"),
   isPublished: z.boolean(),
   buttons: z.array(buttonSchema).optional(),
@@ -90,323 +73,6 @@ const bannerSchema = z.object({
 type BannerFormValues = z.infer<typeof bannerSchema>;
 type BannerButtonFormValues = z.infer<typeof buttonSchema>;
 
-function fileSize(size: number) {
-  return `${(size / 1024 / 1024).toFixed(2)} MB`;
-}
-
-function FieldError({ message }: { message?: string }) {
-  if (!message) {
-    return null;
-  }
-
-  return <p className="text-sm text-destructive">{message}</p>;
-}
-
-function ToolbarButton({
-  active,
-  children,
-  disabled,
-  onClick,
-}: {
-  active?: boolean;
-  children: React.ReactNode;
-  disabled?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <Button
-      className={cn("h-8 w-8", active && "bg-primary text-primary-foreground hover:bg-primary/90")}
-      disabled={Boolean(disabled)}
-      onClick={onClick}
-      size="icon"
-      type="button"
-      variant={active ? "default" : "ghost"}
-    >
-      {children}
-    </Button>
-  );
-}
-
-function RichTextEditor({
-  error,
-  onChange,
-  value,
-}: {
-  error?: string;
-  onChange: (value: string) => void;
-  value?: string;
-}) {
-  const mounted = useHydrated();
-
-  if (!mounted) {
-    return <RichTextEditorFallback error={error} />;
-  }
-
-  return <RichTextEditorInner error={error} onChange={onChange} value={value} />;
-}
-
-function useHydrated() {
-  return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-}
-
-function RichTextEditorFallback({ error }: { error?: string }) {
-  return (
-    <div className="space-y-2">
-      <div className="overflow-hidden rounded-xl border bg-card">
-        <div className="flex flex-wrap gap-1 border-b bg-muted/40 p-2">
-          {Array.from({ length: 11 }).map((_, index) => (
-            <div className="h-8 w-8 rounded-lg bg-muted" key={index} />
-          ))}
-        </div>
-        <div className="min-h-40 rounded-b-xl bg-background px-3 py-3 text-sm text-muted-foreground">
-          Describe el mensaje del banner...
-        </div>
-      </div>
-      <FieldError message={error} />
-    </div>
-  );
-}
-
-function RichTextEditorInner({
-  error,
-  onChange,
-  value,
-}: {
-  error?: string;
-  onChange: (value: string) => void;
-  value?: string;
-}) {
-  const editor = useEditor({
-    extensions: [
-      StarterKit.configure({
-        heading: { levels: [1, 2] },
-        link: false,
-        underline: false,
-      }),
-      Underline,
-      LinkExtension.configure({
-        openOnClick: false,
-        autolink: true,
-      }),
-      TextAlign.configure({
-        types: ["heading", "paragraph"],
-      }),
-      Placeholder.configure({
-        placeholder: "Describe el mensaje del banner...",
-      }),
-    ],
-    content: value ?? "",
-    immediatelyRender: false,
-    editorProps: {
-      attributes: {
-        class:
-          "min-h-40 rounded-b-xl bg-background px-3 py-3 text-sm outline-none prose prose-sm max-w-none dark:prose-invert",
-      },
-    },
-    onUpdate({ editor: tiptapEditor }) {
-      onChange(tiptapEditor.getHTML());
-    },
-  });
-
-  const toolbarDisabled = editor == null;
-
-  function setLink() {
-    if (!editor) {
-      return;
-    }
-
-    const previousUrl = editor.getAttributes("link").href as string | undefined;
-    const url = window.prompt("URL del enlace", previousUrl ?? "");
-
-    if (url === null) {
-      return;
-    }
-
-    if (!url.trim()) {
-      editor.chain().focus().extendMarkRange("link").unsetLink().run();
-      return;
-    }
-
-    editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
-  }
-
-  return (
-    <div className="space-y-2">
-      <div className="overflow-hidden rounded-xl border bg-card">
-        <div className="flex flex-wrap gap-1 border-b bg-muted/40 p-2">
-          <ToolbarButton active={editor?.isActive("bold")} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().toggleBold().run()}>
-            <Bold className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive("italic")} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().toggleItalic().run()}>
-            <Italic className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive("underline")} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().toggleUnderline().run()}>
-            <UnderlineIcon className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive("heading", { level: 1 })} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().toggleHeading({ level: 1 }).run()}>
-            <Heading1 className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive("heading", { level: 2 })} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}>
-            <Heading2 className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive("bulletList")} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().toggleBulletList().run()}>
-            <List className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive("orderedList")} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().toggleOrderedList().run()}>
-            <ListOrdered className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive({ textAlign: "left" })} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().setTextAlign("left").run()}>
-            <AlignLeft className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive({ textAlign: "center" })} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().setTextAlign("center").run()}>
-            <AlignCenter className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive({ textAlign: "right" })} disabled={toolbarDisabled} onClick={() => editor?.chain().focus().setTextAlign("right").run()}>
-            <AlignRight className="h-4 w-4" />
-          </ToolbarButton>
-          <ToolbarButton active={editor?.isActive("link")} disabled={toolbarDisabled} onClick={setLink}>
-            <LinkIcon className="h-4 w-4" />
-          </ToolbarButton>
-        </div>
-        <EditorContent editor={editor} />
-      </div>
-      <FieldError message={error} />
-    </div>
-  );
-}
-
-function FileUpload({
-  error,
-  file,
-  onChange,
-  onPreviewUrlChange,
-}: {
-  error?: string;
-  file?: File;
-  onChange: (file: File | undefined) => void;
-  onPreviewUrlChange: (url: string | null) => void;
-}) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const objectUrlRef = useRef<string | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
-      }
-    };
-  }, []);
-
-  function selectFile(nextFile?: File) {
-    if (!nextFile) {
-      return;
-    }
-
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current);
-    }
-
-    const nextPreview = URL.createObjectURL(nextFile);
-    objectUrlRef.current = nextPreview;
-    setPreviewUrl(nextPreview);
-    onPreviewUrlChange(nextPreview);
-    onChange(nextFile);
-  }
-
-  function removeFile() {
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current);
-      objectUrlRef.current = null;
-    }
-
-    setPreviewUrl(null);
-    onPreviewUrlChange(null);
-    onChange(undefined);
-    if (inputRef.current) {
-      inputRef.current.value = "";
-    }
-  }
-
-  function onDrop(event: DragEvent<HTMLDivElement>) {
-    event.preventDefault();
-    setIsDragging(false);
-    selectFile(event.dataTransfer.files?.[0]);
-  }
-
-  function onFileChange(event: ChangeEvent<HTMLInputElement>) {
-    selectFile(event.target.files?.[0]);
-  }
-
-  return (
-    <div className="space-y-3">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div
-          className={cn(
-            "grid min-h-44 cursor-pointer place-items-center rounded-xl border border-dashed bg-background p-6 text-center transition-colors",
-            isDragging && "border-primary bg-primary/10",
-          )}
-          onClick={() => inputRef.current?.click()}
-          onDragLeave={() => setIsDragging(false)}
-          onDragOver={(event) => {
-            event.preventDefault();
-            setIsDragging(true);
-          }}
-          onDrop={onDrop}
-        >
-          <input accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onFileChange} ref={inputRef} type="file" />
-          <div className="space-y-3">
-            <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary">
-              <UploadCloud className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="font-medium">Arrastra una imagen o haz clic para seleccionar</p>
-              <p className="text-sm text-muted-foreground">JPG, PNG o WEBP · Max. 5MB</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="overflow-hidden rounded-xl border bg-card">
-          {previewUrl ? (
-            <>
-              <div className="relative h-36 bg-muted">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img alt="Vista previa del archivo" className="h-full w-full object-cover" src={previewUrl} />
-                <Button className="absolute right-2 top-2" onClick={removeFile} size="icon" type="button" variant="secondary">
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-              <div className="flex items-center justify-between gap-3 p-3">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{file?.name}</p>
-                  <p className="text-xs text-muted-foreground">{file ? fileSize(file.size) : ""}</p>
-                </div>
-                <Button onClick={() => inputRef.current?.click()} size="sm" type="button" variant="outline">
-                  <Pencil className="h-4 w-4" />
-                  Cambiar
-                </Button>
-              </div>
-            </>
-          ) : (
-            <div className="grid h-full min-h-44 place-items-center p-4 text-center text-muted-foreground">
-              <div>
-                <ImagePlus className="mx-auto h-8 w-8" />
-                <p className="mt-2 text-sm">Sin imagen seleccionada</p>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-      <FieldError message={error} />
-    </div>
-  );
-}
-
 function SortableButtonCard({
   button,
   errors,
@@ -414,14 +80,14 @@ function SortableButtonCard({
   index,
   onRemove,
   register,
-}: {
+}: Readonly<{
   button?: Partial<BannerButtonFormValues>;
   errors: FieldErrors<BannerFormValues>;
   id: string;
   index: number;
   onRemove: () => void;
   register: UseFormRegister<BannerFormValues>;
-}) {
+}>) {
   const {
     attributes,
     isDragging,
@@ -485,27 +151,27 @@ function SortableButtonCard({
       <CardContent className="space-y-4 p-4">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Texto</label>
-            <Input placeholder="Ej. Ver menú" {...register(`buttons.${index}.label`)} />
+            <label className="text-sm font-medium" htmlFor={`${id}-label`}>Texto</label>
+            <Input id={`${id}-label`} placeholder="Ej. Ver menú" {...register(`buttons.${index}.label`)} />
             <FieldError message={errors.buttons?.[index]?.label?.message} />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium">URL</label>
-            <Input placeholder="Ej. /menu" {...register(`buttons.${index}.url`)} />
+            <label className="text-sm font-medium" htmlFor={`${id}-url`}>URL</label>
+            <Input id={`${id}-url`} placeholder="Ej. /menu" {...register(`buttons.${index}.url`)} />
             <FieldError message={errors.buttons?.[index]?.url?.message} />
           </div>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Variante</label>
-            <Select {...register(`buttons.${index}.variant`)}>
+            <label className="text-sm font-medium" htmlFor={`${id}-variant`}>Variante</label>
+            <Select id={`${id}-variant`} {...register(`buttons.${index}.variant`)}>
               <option value="PRIMARY">Principal</option>
               <option value="SECONDARY">Secundario</option>
             </Select>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium">Abrir en</label>
-            <Select {...register(`buttons.${index}.target`)}>
+            <label className="text-sm font-medium" htmlFor={`${id}-target`}>Abrir en</label>
+            <Select id={`${id}-target`} {...register(`buttons.${index}.target`)}>
               <option value="_self">Misma pestaña</option>
               <option value="_blank">Nueva pestaña</option>
             </Select>
@@ -516,7 +182,7 @@ function SortableButtonCard({
   );
 }
 
-export function BannerForm({ projectId }: { projectId: string }) {
+export function BannerForm({ projectId }: Readonly<{ projectId: string }>) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
@@ -554,18 +220,7 @@ export function BannerForm({ projectId }: { projectId: string }) {
   const imageFile = values.imageFile;
   const bannerStatus = values.isPublished ? "Publicado" : "Borrador";
 
-  useEffect(() => {
-    const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (!isDirty || isSubmitting) {
-        return;
-      }
-
-      event.preventDefault();
-    };
-
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [isDirty, isSubmitting]);
+  useUnsavedWarning(isDirty && !isSubmitting);
 
   function onCancel() {
     router.push(`/dashboard/projects/${projectId}/banners`);
@@ -676,8 +331,8 @@ export function BannerForm({ projectId }: { projectId: string }) {
                 name="description"
                 render={({ field }) => (
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Descripción</label>
-                    <RichTextEditor error={errors.description?.message} onChange={field.onChange} value={field.value} />
+                    <p className="text-sm font-medium">Descripción</p>
+                    <RichTextEditor placeholder="Describe el mensaje del banner..." error={errors.description?.message} onChange={field.onChange} value={field.value} />
                   </div>
                 )}
               />
@@ -696,7 +351,7 @@ export function BannerForm({ projectId }: { projectId: string }) {
                 control={control}
                 name="imageFile"
                 render={({ field }) => (
-                  <FileUpload
+                  <ContentImageUpload
                     error={errors.imageFile?.message}
                     file={field.value}
                     onChange={(file) => field.onChange(file)}

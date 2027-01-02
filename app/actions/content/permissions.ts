@@ -1,34 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isAxiosError } from "axios";
 
 import baseAxios from "../baseAxios";
 import type { ActionResponse } from "../types";
 import type { ResourcePermissions } from "@/lib/cms-resources";
-import { parseApiError } from "@/utils/helpers/parse-api-error";
-
-function mutationError<T>(error: unknown): Extract<Awaited<ActionResponse<T>>, { status: "error" }> {
-  if (isAxiosError(error) && error.response) {
-    const humanizedError = parseApiError(error.response.data);
-    return {
-      status: "error",
-      errors: [
-        {
-          title: humanizedError.title,
-          message: humanizedError.description,
-          statusCode: error.response.status,
-        },
-      ],
-    };
-  }
-
-  const humanizedError = parseApiError(error);
-  return {
-    status: "error",
-    errors: [{ title: humanizedError.title, message: humanizedError.description }],
-  };
-}
+import { actionError } from "@/utils/helpers/action-error";
 
 /** Permisos efectivos del usuario en el proyecto; owner y super admin reciben el plan completo en `WRITE`. */
 export async function getMyPermissions(projectId: string): ActionResponse<ResourcePermissions> {
@@ -36,7 +13,7 @@ export async function getMyPermissions(projectId: string): ActionResponse<Resour
     const response = await baseAxios.get<{ data: ResourcePermissions }>(`/admin/projects/${projectId}/me/permissions`);
     return { status: "success", data: response.data.data ?? {} };
   } catch (error) {
-    return mutationError<ResourcePermissions>(error);
+    return actionError(error);
   }
 }
 
@@ -47,7 +24,7 @@ export async function getMemberPermissions(projectId: string, memberId: string):
     );
     return { status: "success", data: response.data.data ?? {} };
   } catch (error) {
-    return mutationError<ResourcePermissions>(error);
+    return actionError(error);
   }
 }
 
@@ -63,6 +40,6 @@ export async function replaceMemberPermissions(
     revalidatePath(`/dashboard/projects/${projectId}/members/${memberId}/edit`);
     return { status: "success", data: null };
   } catch (error) {
-    return mutationError<null>(error);
+    return actionError(error);
   }
 }

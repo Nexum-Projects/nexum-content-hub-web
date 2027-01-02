@@ -9,10 +9,10 @@ import { Button } from "@/components/ui/button";
 export default function LocationsError({
   error,
   reset,
-}: {
+}: Readonly<{
   error: Error & { digest?: string };
   reset: () => void;
-}) {
+}>) {
   useEffect(() => {
     console.error("[locations-page] render error", {
       message: error.message,

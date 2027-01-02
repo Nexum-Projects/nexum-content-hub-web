@@ -18,11 +18,32 @@ Los cambios anteriores a este archivo están en el historial de git.
   - Horario de atención: los días se ordenan de lunes a domingo.
   - Textos: tildes y eñes corregidas en la interfaz.
 
+- **Formularios de contenido**:
+  - La zona para subir imágenes se puede usar con el teclado.
+  - Si el archivo no es válido, se explica el motivo junto a la imagen y no se guarda hasta elegir otro o descartarlo.
+    Antes, en varios formularios, no pasaba nada y el contenido se guardaba sin la imagen.
+  - Los botones del editor de texto tienen nombre para lectores de pantalla y se marcan según la posición del cursor.
+  - Las etiquetas de los formularios de edición llevan a su campo.
+- **Listados del panel**:
+  - Filtrar productos por categoría vuelve a la página 1. Antes podía quedar una página vacía.
+  - Si la sesión caduca al guardar una ubicación o un medio, se abre el inicio de sesión en lugar de mostrar un error.
+  - Los fallos de red en botones de acción, horarios y medios muestran un aviso.
+  - Los filtros, los interruptores y los campos de los diálogos tienen nombre para lectores de pantalla.
+
 ### Changed
 
 - **Calidad del código (SonarQube)**:
   - Props de solo lectura, ternarios anidados y funciones complejas simplificados, sin cambios de comportamiento.
   - Los permisos de un miembro se cargan en `MemberPermissionsSection`.
+  - Acciones del servidor: los errores de la API (`actionError`), los formularios, el orden y los listados con filtros
+    usan una sola función cada uno.
+  - Productos y banners usan el editor de texto y la subida de imágenes comunes, en lugar de copias propias.
+  - El aviso de cambios sin guardar sale de `useUnsavedWarning`.
+  - Los 11 listados comparten filtros, orden, tabla, tarjetas y diálogos, con pequeños ajustes de espaciado.
+
+### Removed
+
+- Acción sin uso `getDashboardData`.
 
 ### Added
 

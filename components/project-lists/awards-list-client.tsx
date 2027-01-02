@@ -1,33 +1,40 @@
 "use client";
 
-import { LayoutGrid, PanelLeft, Search, Trophy } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Trophy } from "lucide-react";
 
 import type { Award } from "@/app/actions/content";
-import type { PaginatedPayload } from "@/app/actions/content/paginated-list-types";
 import { deleteAward } from "@/app/actions/content/delete-entities";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/radix-select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { PaginatedPayload } from "@/app/actions/content/paginated-list-types";
 import { featuredBadge, publishBadge } from "@/components/resource-lists/entity-badges";
-import { ListEmptyState } from "@/components/resource-lists/list-empty-state";
-import { ListPaginationFooter } from "@/components/resource-lists/list-pagination-footer";
-import { ListThumbnail, listPlaceholderGradientClass } from "@/components/resource-lists/list-thumbnail";
-import { ResourceFiltersSheet } from "@/components/resource-lists/resource-filters-sheet";
-import { ResourceRowActions } from "@/components/resource-lists/resource-row-actions";
-import { ListDateGT, ListDateTimeGT } from "@/components/resource-lists/list-datetime-gt";
-import { cn } from "@/lib/utils";
+import { ListDateGT } from "@/components/resource-lists/list-datetime-gt";
+import { plainText } from "@/lib/plain-text";
 import { AWARD_SORT_FIELDS } from "@/lib/project-list-query";
 
-import { SortHeaderButton } from "./sort-header-button";
-import { useProjectListNavigation } from "./use-project-list-navigation";
+import { ContentListView, datedColumns, EMPTY_VALUE, LabeledValue, type ListColumn } from "./content-list-view";
+import { PUBLISH_OPTIONS } from "./list-controls";
+import { useListFilters } from "./use-list-filters";
 
-const DEFAULT_ORDER_BY = "sortOrder";
+const COLUMNS: ListColumn<Award>[] = [
+  ...datedColumns<Award>(),
+  { label: "Fecha premio", cell: (award) => <ListDateGT value={award.awardedAt} /> },
+  { label: "Estado", cell: (award) => publishBadge(award.isPublished) },
+  { label: "Destacado", cell: (award) => featuredBadge(award.isFeatured) ?? EMPTY_VALUE },
+];
 
-function subtitle(a: Award) {
-  return a.sourceName?.trim() || a.description?.replace(/<[^>]*>/g, " ").trim().slice(0, 90) || "Sin detalle";
+function awardDetails(award: Award) {
+  return (
+    <>
+      <p className="text-xs text-muted-foreground">
+        <LabeledValue label="Premio">
+          <ListDateGT value={award.awardedAt} />
+        </LabeledValue>
+      </p>
+      <div className="flex flex-wrap gap-1">
+        {publishBadge(award.isPublished)}
+        {featuredBadge(award.isFeatured)}
+      </div>
+    </>
+  );
 }
 
 export function AwardsListClient({
@@ -36,367 +43,51 @@ export function AwardsListClient({
   meta,
   listError,
   createHref,
-}: {
+}: Readonly<{
   projectId: string;
   awards: Award[];
   meta: PaginatedPayload<Award>["meta"];
   listError?: string | null;
   createHref: string;
-}) {
+}>) {
   const basePath = `/dashboard/projects/${projectId}/awards`;
-  const { pushParams, isPending, searchParams } = useProjectListNavigation(basePath);
-
-  const query = searchParams.get("query") ?? "";
-  const pub = searchParams.get("pub") ?? "all";
-  const award = searchParams.get("award") ?? "all";
-  const [searchDraft, setSearchDraft] = useState(query);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const caretRef = useRef<number | null>(null);
-
-  const currentOrderBy = searchParams.get("orderBy") ?? DEFAULT_ORDER_BY;
-  const safeOrderBy = (AWARD_SORT_FIELDS as readonly string[]).includes(currentOrderBy)
-    ? currentOrderBy
-    : DEFAULT_ORDER_BY;
-  const currentOrder = searchParams.get("order") ? (searchParams.get("order")?.toUpperCase() === "DESC" ? "DESC" : "ASC") : "ASC";
-
-  useEffect(() => {
-    const timeout = setTimeout(() => setSearchDraft(query), 0);
-    return () => clearTimeout(timeout);
-  }, [query]);
-
-  const applySearch = useCallback(() => {
-    const next = searchDraft.trim();
-    const current = query.trim();
-    if (next === current) {
-      return;
-    }
-    pushParams({ query: next ? searchDraft : null });
-  }, [pushParams, query, searchDraft]);
-
-  useEffect(() => {
-    const next = searchDraft.trim();
-    const current = query.trim();
-    if (next === current) {
-      return;
-    }
-    const timeout = setTimeout(() => {
-      applySearch();
-    }, 250);
-    return () => clearTimeout(timeout);
-  }, [applySearch, query, searchDraft]);
-
-  useEffect(() => {
-    if (document.activeElement !== searchInputRef.current) {
-      searchInputRef.current?.focus({ preventScroll: true });
-      const pos = caretRef.current;
-      if (typeof pos === "number") {
-        searchInputRef.current?.setSelectionRange(pos, pos);
-      }
-    }
-  }, [query]);
-
-  const handleSort = (field: string) => {
-    const newOrder = safeOrderBy === field && currentOrder === "ASC" ? "DESC" : "ASC";
-    pushParams({ orderBy: field, order: newOrder });
-  };
-
-  const clearFilters = () => {
-    pushParams({ query: null, pub: null, award: null, page: "1" });
-  };
-
-  const isFiltered = Boolean(query.trim()) || pub !== "all" || award !== "all";
-  const activeFiltersCount = (query.trim() ? 1 : 0) + (pub !== "all" ? 1 : 0) + (award !== "all" ? 1 : 0);
-
-  if (!listError && meta.totalObjects === 0 && !isFiltered) {
-    return (
-      <ListEmptyState
-        actionHref={createHref}
-        actionLabel="Crear primer logro"
-        description="Destaca premios y reconocimientos de tu marca."
-        icon={Trophy}
-        title="Aún no hay registros"
-      />
-    );
-  }
+  const list = useListFilters({ basePath, filters: { pub: null, award: null }, sortFields: AWARD_SORT_FIELDS });
 
   return (
-    <div className="space-y-4">
-      {listError ? (
-        <p className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          {listError}
-        </p>
-      ) : null}
-
-      <Card className="rounded-xl border border-border bg-card p-4 shadow-sm">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="relative max-w-md flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              className="h-9 rounded-lg pl-9 text-sm"
-              onChange={(e) => {
-                caretRef.current = e.currentTarget.selectionStart;
-                setSearchDraft(e.target.value);
-              }}
-              placeholder="Buscar por título, fuente o descripción…"
-              ref={searchInputRef}
-              value={searchDraft}
-            />
-          </div>
-          <ResourceFiltersSheet activeFiltersCount={activeFiltersCount} onClear={clearFilters}>
-            <div className="space-y-4">
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">Publicación</p>
-                <Select disabled={isPending} onValueChange={(v) => pushParams({ pub: v === "all" ? null : v })} value={pub}>
-                  <SelectTrigger className="h-9 rounded-lg text-sm">
-                    <SelectValue placeholder="Todos" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos</SelectItem>
-                    <SelectItem value="published">Publicado</SelectItem>
-                    <SelectItem value="draft">Borrador</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">Vista</p>
-                <Select disabled={isPending} onValueChange={(v) => pushParams({ award: v === "all" ? null : v })} value={award}>
-                  <SelectTrigger className="h-9 rounded-lg text-sm">
-                    <SelectValue placeholder="Todos" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos</SelectItem>
-                    <SelectItem value="featured">Destacados</SelectItem>
-                    <SelectItem value="published">Publicados</SelectItem>
-                    <SelectItem value="drafts">Borradores</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </ResourceFiltersSheet>
-        </div>
-      </Card>
-
-      <Tabs className="w-full" defaultValue="table">
-        <TabsList className="h-9 rounded-lg bg-muted/80 p-1">
-          <TabsTrigger className="gap-1.5 rounded-md text-sm" value="table">
-            <PanelLeft className="h-3.5 w-3.5" />
-            Tabla
-          </TabsTrigger>
-          <TabsTrigger className="gap-1.5 rounded-md text-sm" value="cards">
-            <LayoutGrid className="h-3.5 w-3.5" />
-            Tarjetas
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent className="mt-4" value="table">
-          <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead className="w-[100px]">Vista</TableHead>
-                  <TableHead>
-                    <SortHeaderButton
-                      currentOrder={currentOrder}
-                      currentOrderBy={safeOrderBy}
-                      field="title"
-                      label="Título"
-                      onSort={handleSort}
-                    />
-                  </TableHead>
-                  <TableHead>
-                    <SortHeaderButton
-                      currentOrder={currentOrder}
-                      currentOrderBy={safeOrderBy}
-                      field="createdAt"
-                      label="Creación"
-                      onSort={handleSort}
-                    />
-                  </TableHead>
-                  <TableHead>
-                    <SortHeaderButton
-                      currentOrder={currentOrder}
-                      currentOrderBy={safeOrderBy}
-                      field="updatedAt"
-                      label="Actualización"
-                      onSort={handleSort}
-                    />
-                  </TableHead>
-                  <TableHead>Fecha premio</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead>Destacado</TableHead>
-                  <TableHead className="w-[120px] text-right">Acciones</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {awards.length === 0 ? (
-                  <TableRow>
-                    <TableCell className="h-28 text-center text-muted-foreground" colSpan={8}>
-                      Sin resultados con los filtros actuales.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  awards.map((a) => (
-                    <TableRow className="text-sm" key={a.id}>
-                      <TableCell>
-                        <ListThumbnail alt={a.title} seed={a.id} src={a.imageUrl} />
-                      </TableCell>
-                      <TableCell>
-                        <p className="font-medium text-foreground">{a.title}</p>
-                        <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{subtitle(a)}</p>
-                      </TableCell>
-                      <TableCell>
-                        <ListDateTimeGT value={a.createdAt} />
-                      </TableCell>
-                      <TableCell>
-                        <ListDateTimeGT value={a.updatedAt} />
-                      </TableCell>
-                      <TableCell>
-                        <ListDateGT value={a.awardedAt} />
-                      </TableCell>
-                      <TableCell>
-                        {publishBadge(a.isPublished)}
-                      </TableCell>
-                      <TableCell>
-                        {featuredBadge(a.isFeatured) ?? (
-                          <span className="text-muted-foreground tabular-nums">—</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <ResourceRowActions
-                          editHref={`/dashboard/projects/${projectId}/awards/${a.id}/edit`}
-                          onDelete={async () => {
-                            const r = await deleteAward(projectId, a.id);
-                            if (r.status === "error") {
-                              return { status: "error" as const, message: r.errors[0]?.message };
-                            }
-                            return { status: "success" as const };
-                          }}
-                          viewHref={`/dashboard/projects/${projectId}/awards/${a.id}`}
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-
-          <div className="space-y-3 md:hidden">
-            {awards.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">Sin resultados.</p>
-            ) : (
-              awards.map((a) => (
-                <Card className="rounded-xl border border-border bg-card p-4 shadow-sm" key={a.id}>
-                  <div className="flex gap-3">
-                    <ListThumbnail alt={a.title} seed={a.id} src={a.imageUrl} />
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <p className="font-medium leading-snug">{a.title}</p>
-                      <p className="line-clamp-2 text-xs text-muted-foreground">{subtitle(a)}</p>
-                      <p className="text-xs text-muted-foreground">
-                        <span className="font-medium text-foreground/80">Premio:</span> <ListDateGT value={a.awardedAt} />
-                      </p>
-                      <div className="flex flex-wrap gap-1 pt-1">
-                        {publishBadge(a.isPublished)}
-                        {featuredBadge(a.isFeatured)}
-                      </div>
-                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 border-t border-border pt-2 text-[11px] text-muted-foreground">
-                        <span>
-                          <span className="font-medium text-foreground/80">Creación:</span>{" "}
-                          <ListDateTimeGT value={a.createdAt} />
-                        </span>
-                        <span>
-                          <span className="font-medium text-foreground/80">Actual.:</span>{" "}
-                          <ListDateTimeGT value={a.updatedAt} />
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="mt-3 flex justify-end border-t border-border pt-3">
-                    <ResourceRowActions
-                      editHref={`/dashboard/projects/${projectId}/awards/${a.id}/edit`}
-                      onDelete={async () => {
-                        const r = await deleteAward(projectId, a.id);
-                        if (r.status === "error") {
-                          return { status: "error" as const, message: r.errors[0]?.message };
-                        }
-                        return { status: "success" as const };
-                      }}
-                      viewHref={`/dashboard/projects/${projectId}/awards/${a.id}`}
-                    />
-                  </div>
-                </Card>
-              ))
-            )}
-          </div>
-        </TabsContent>
-
-        <TabsContent className="mt-4" value="cards">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {awards.length === 0 ? (
-              <p className="col-span-full py-8 text-center text-sm text-muted-foreground">Sin resultados.</p>
-            ) : (
-              awards.map((a) => (
-                <Card className="flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm" key={a.id}>
-                  <div
-                    className={cn(
-                      "relative aspect-[16/9] w-full overflow-hidden",
-                      a.imageUrl ? "bg-muted" : cn("flex items-center justify-center text-white/90", listPlaceholderGradientClass(a.id)),
-                    )}
-                  >
-                    {a.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img alt="" className="h-full w-full object-cover" src={a.imageUrl} />
-                    ) : (
-                      <Trophy aria-hidden className="h-10 w-10 opacity-90 drop-shadow-sm" />
-                    )}
-                  </div>
-                  <div className="flex flex-1 flex-col gap-2 p-4">
-                    <p className="line-clamp-2 font-medium leading-snug">{a.title}</p>
-                    <p className="text-xs text-muted-foreground">
-                      <span className="font-medium text-foreground/80">Premio:</span> <ListDateGT value={a.awardedAt} />
-                    </p>
-                    <div className="flex flex-wrap gap-1">
-                      {publishBadge(a.isPublished)}
-                      {featuredBadge(a.isFeatured)}
-                    </div>
-                    <div className="grid grid-cols-1 gap-0.5 text-[11px] text-muted-foreground sm:grid-cols-2">
-                      <span>
-                        <span className="font-medium text-foreground/80">Creación:</span>{" "}
-                        <ListDateTimeGT value={a.createdAt} />
-                      </span>
-                      <span>
-                        <span className="font-medium text-foreground/80">Actualización:</span>{" "}
-                        <ListDateTimeGT value={a.updatedAt} />
-                      </span>
-                    </div>
-                    <div className="mt-auto flex justify-end border-t border-border pt-3">
-                      <ResourceRowActions
-                        editHref={`/dashboard/projects/${projectId}/awards/${a.id}/edit`}
-                        onDelete={async () => {
-                          const r = await deleteAward(projectId, a.id);
-                          if (r.status === "error") {
-                            return { status: "error" as const, message: r.errors[0]?.message };
-                          }
-                          return { status: "success" as const };
-                        }}
-                        viewHref={`/dashboard/projects/${projectId}/awards/${a.id}`}
-                      />
-                    </div>
-                  </div>
-                </Card>
-              ))
-            )}
-          </div>
-        </TabsContent>
-      </Tabs>
-
-      <ListPaginationFooter
-        entityLabel="logros"
-        isPending={isPending}
-        meta={meta}
-        onLimitChange={(n) => pushParams({ limit: String(n), page: "1" })}
-        onPageChange={(p) => pushParams({ page: String(p) })}
-      />
-    </div>
+    <ContentListView
+      basePath={basePath}
+      cardDetails={awardDetails}
+      columns={COLUMNS}
+      empty={{
+        actionHref: createHref,
+        actionLabel: "Crear primer logro",
+        description: "Destaca premios y reconocimientos de tu marca.",
+        icon: Trophy,
+      }}
+      entityLabel="logros"
+      filters={[
+        { name: "pub", label: "Publicación", options: PUBLISH_OPTIONS },
+        {
+          name: "award",
+          label: "Vista",
+          options: [
+            ["featured", "Destacados"],
+            ["published", "Publicados"],
+            ["drafts", "Borradores"],
+          ],
+        },
+      ]}
+      icon={Trophy}
+      items={awards}
+      list={list}
+      listError={listError}
+      meta={meta}
+      mobileDetails={awardDetails}
+      onDelete={(id) => deleteAward(projectId, id)}
+      searchPlaceholder="Buscar por título, fuente o descripción…"
+      subtitleOf={(award) => award.sourceName?.trim() || plainText(award.description, 90) || "Sin detalle"}
+      titleColumn={{ field: "title", label: "Título" }}
+      titleOf={(award) => award.title}
+    />
   );
 }

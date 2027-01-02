@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { ListThumbnail } from "@/components/resource-lists/list-thumbnail";
 import { ReorderableList } from "./reorderable-list";
 
-export function LocationsReorderClient({ items, projectId }: { items: ProjectLocation[]; projectId: string }) {
+export function LocationsReorderClient({ items, projectId }: Readonly<{ items: ProjectLocation[]; projectId: string }>) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
 

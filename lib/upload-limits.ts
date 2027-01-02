@@ -15,14 +15,15 @@ export function validateImageFile(
     accept?: string;
   } = {},
 ): string | undefined {
-  const acceptList = (options.accept ?? "image/jpeg,image/png,image/webp")
-    .split(",")
-    .map((value) => value.trim())
-    .filter(Boolean);
+  const acceptList = new Set((options.accept ?? "image/jpeg,image/png,image/webp").split(",").map((value) => value.trim()));
 
   const ext = file.name.split(".").pop()?.toLowerCase();
-  const allowedByExt = ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "webp";
-  const allowedByType = acceptList.includes(file.type);
+  if (acceptList.has("image/svg+xml") && ext !== "svg") {
+    return "El icono solo puede ser un archivo SVG";
+  }
+
+  const allowedByExt = ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "webp" || acceptList.has(`.${ext}`);
+  const allowedByType = acceptList.has(file.type);
 
   if (!allowedByExt && !allowedByType) {
     return "La imagen debe ser JPG, PNG o WEBP.";

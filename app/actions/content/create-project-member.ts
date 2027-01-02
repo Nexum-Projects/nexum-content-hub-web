@@ -1,18 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isAxiosError } from "axios";
 import { z } from "zod";
 
 import getSession from "@/app/actions/auth/getSession";
 import baseAxios from "../baseAxios";
 import type { ActionResponse } from "../types";
 import type { ProjectMember, ProjectMemberRole } from "./types";
-import { parseApiError } from "@/utils/helpers/parse-api-error";
+import { actionError } from "@/utils/helpers/action-error";
 
 const CreateProjectMemberSchema = z.object({
-  projectId: z.string().uuid("Identificador de proyecto inválido"),
-  userId: z.string().uuid("Identificador de usuario inválido"),
+  projectId: z.uuid("Identificador de proyecto inválido"),
+  userId: z.uuid("Identificador de usuario inválido"),
   role: z.enum(["OWNER", "ADMIN", "MARKETING"]),
 });
 
@@ -56,24 +55,6 @@ export async function createProjectMember(input: {
       };
     }
 
-    if (isAxiosError(error) && error.response) {
-      const humanizedError = parseApiError(error.response.data);
-      return {
-        status: "error",
-        errors: [
-          {
-            title: humanizedError.title,
-            message: humanizedError.description,
-            statusCode: error.response.status,
-          },
-        ],
-      };
-    }
-
-    const humanizedError = parseApiError(error);
-    return {
-      status: "error",
-      errors: [{ title: humanizedError.title, message: humanizedError.description }],
-    };
+    return actionError(error);
   }
 }
