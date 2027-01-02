@@ -256,6 +256,10 @@ describe("búsqueda, filtros y orden", () => {
     render(LISTS.media());
     await click("Ver");
     expect(await screen.findByText("1 de 2")).toBeTruthy();
+    await click("Archivo siguiente");
+    expect(screen.getByText("2 de 2")).toBeTruthy();
+    await click("Archivo anterior");
+    expect(screen.getByText("1 de 2")).toBeTruthy();
     await user.keyboard("{Escape}");
     await user.click(screen.getByRole("tab", { name: "Tabla" }));
     await click("Tipo");

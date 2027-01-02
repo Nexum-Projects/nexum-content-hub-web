@@ -29,8 +29,8 @@ Los cambios anteriores a este archivo están en el historial de git.
   - Si la sesión caduca al guardar una ubicación o un medio, se abre el inicio de sesión en lugar de mostrar un error.
   - Los fallos de red en botones de acción, horarios y medios muestran un aviso.
   - Los filtros, los interruptores y los campos de los diálogos tienen nombre para lectores de pantalla.
-- **Formularios y listados**: los interruptores, los botones de quitar y el selector de filas por página tienen nombre para
-  lectores de pantalla.
+- **Formularios y listados**: los interruptores, los botones de quitar, los del visor de medios y el selector de filas por
+  página tienen nombre para lectores de pantalla.
 - **Selector de ubicación**:
   - El mapa aparece al abrirlo sin una ubicación guardada. Antes quedaba en blanco hasta buscar una dirección.
   - Si falta la clave de Google Maps o no se puede consultar, se indica. Antes giraba un indicador de carga sin fin.

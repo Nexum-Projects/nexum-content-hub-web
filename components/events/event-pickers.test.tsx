@@ -263,6 +263,12 @@ describe("selector de ubicación", () => {
     act(() => window.gm_authFailure?.());
     expect(screen.getByText(/No se pudo cargar el mapa/)).toBeTruthy();
     expect(toast.error).toHaveBeenCalledWith("No se pudo cargar Google Maps.");
+
+    await click("Cancelar");
+    await click("Buscar ubicación");
+    await waitFor(() => expect(Map).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(document.querySelector(".animate-spin")).toBeNull());
+    expect(screen.getByText(/No se pudo cargar el mapa/)).toBeTruthy();
   });
 
   it("avisa si no se puede consultar la clave", async () => {

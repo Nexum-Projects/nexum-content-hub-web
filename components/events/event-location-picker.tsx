@@ -77,6 +77,8 @@ const MAP_LOAD_ERROR =
   "No se pudo cargar el mapa. Revisa que Maps JavaScript API este habilitada y que la key permita http://localhost:3000/*.";
 
 let googleMapsScriptPromise: Promise<void> | null = null;
+/** El rechazo de la clave vale para toda la página: al reabrir el selector, el aviso debe seguir. */
+let googleMapsKeyRejected = false;
 
 function toMapCenter(value?: EventLocationValue | null): GoogleLatLng {
   if (!value) {
@@ -218,7 +220,10 @@ export function EventLocationPicker({ disabled, onChange, value }: Readonly<Prop
       toast.error("No se pudo cargar Google Maps.");
     };
     /** Google avisa de una clave rechazada con esta función global, después de cargar el script. */
-    window.gm_authFailure = fail;
+    window.gm_authFailure = () => {
+      googleMapsKeyRejected = true;
+      fail();
+    };
     loadGoogleMaps(apiKey)
       .then(() => {
         if (cancelled || !window.google?.maps) {
@@ -226,7 +231,7 @@ export function EventLocationPicker({ disabled, onChange, value }: Readonly<Prop
         }
 
         if (!mapRef.current) {
-          setMapError(null);
+          setMapError(googleMapsKeyRejected ? MAP_LOAD_ERROR : null);
           mapRef.current = new window.google.maps.Map(mapContainer, {
             center,
             disableDefaultUI: true,

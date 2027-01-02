@@ -302,10 +302,10 @@ function MediaViewerDialog({
               )}
               {canMove ? (
                 <>
-                  <Button className="absolute left-3 top-1/2 h-10 w-10 -translate-y-1/2 rounded-full" onClick={previous} size="icon" type="button" variant="secondary">
+                  <Button aria-label="Archivo anterior" className="absolute left-3 top-1/2 h-10 w-10 -translate-y-1/2 rounded-full" onClick={previous} size="icon" type="button" variant="secondary">
                     <ChevronLeft className="h-5 w-5" />
                   </Button>
-                  <Button className="absolute right-3 top-1/2 h-10 w-10 -translate-y-1/2 rounded-full" onClick={next} size="icon" type="button" variant="secondary">
+                  <Button aria-label="Archivo siguiente" className="absolute right-3 top-1/2 h-10 w-10 -translate-y-1/2 rounded-full" onClick={next} size="icon" type="button" variant="secondary">
                     <ChevronRight className="h-5 w-5" />
                   </Button>
                 </>
