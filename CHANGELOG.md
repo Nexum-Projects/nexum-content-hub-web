@@ -5,6 +5,12 @@ Los cambios anteriores a este archivo están en el historial de git.
 
 ## [Unreleased]
 
+### Added
+
+- **Tienda, catálogo de venta**:
+  - Página `/dashboard/projects/{projectId}/store`: presentaciones de cada producto, con precio, SKU y existencias.
+  - Entrada «Tienda» en el menú, visible con el recurso `STORE`.
+
 ### Fixed
 
 - **Planes con reservas y tienda**: los planes y los permisos de miembros aceptan los recursos `RESERVATIONS` y `STORE`. Sin

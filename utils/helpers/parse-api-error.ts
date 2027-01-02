@@ -81,6 +81,38 @@ const knownMessages: Record<string, HumanizedError> = {
     title: "No permitido",
     description: "Los permisos de un propietario no se editan: tiene acceso total.",
   },
+  "variant name already exists in this product": {
+    title: "Nombre en uso",
+    description: "Este producto ya tiene una presentación con ese nombre.",
+  },
+  "sku already exists in this project": {
+    title: "SKU en uso",
+    description: "Otra presentación de la tienda ya usa ese SKU.",
+  },
+  "Variant not found": {
+    title: "La presentación ya no existe",
+    description: "Otra persona la quitó. Cierra este formulario para ver la lista actual.",
+  },
+  "Product not found": {
+    title: "El producto ya no existe",
+    description: "Otra persona lo quitó. Cierra este formulario para ver la lista actual.",
+  },
+  "menu items are not sold in the store": {
+    title: "Producto del menú",
+    description: "Los productos del menú no se venden en la tienda.",
+  },
+  "Unique constraint violation on a field": {
+    title: "Dato en uso",
+    description: "Ya existe otro registro con ese nombre o código.",
+  },
+  "product has store variants": {
+    title: "El producto está en la tienda",
+    description: "Quita sus presentaciones en Tienda antes de convertirlo en un producto del menú.",
+  },
+  "stock is not enough": {
+    title: "Existencias insuficientes",
+    description: "No puedes retirar más unidades de las que hay ahora.",
+  },
   "User not found": {
     title: "Usuario no encontrado",
     description: "No existe ningún usuario con ese identificador en la plataforma.",

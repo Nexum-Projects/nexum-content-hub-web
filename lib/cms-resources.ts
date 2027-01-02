@@ -43,6 +43,7 @@ const SEGMENT_RESOURCES: Record<string, CmsResource> = {
   media: "MEDIA",
   "opening-hours": "OPENING_HOURS",
   products: "MENU_PRODUCTS",
+  store: "STORE",
 };
 
 const WRITE_SEGMENTS = new Set(["new", "edit", "order"]);
