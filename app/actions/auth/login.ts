@@ -1,16 +1,15 @@
 "use server";
 
-import { isAxiosError } from "axios";
 import { z } from "zod";
 
 import baseAxios from "../baseAxios";
 import type { ActionResponse } from "../types";
-import { parseApiError } from "@/utils/helpers/parse-api-error";
+import { actionError } from "@/utils/helpers/action-error";
 
 import { setAuthCookies } from "./set-auth-cookies";
 
 const LoginSchema = z.object({
-  email: z.string().email("Ingresa un correo válido"),
+  email: z.email("Ingresa un correo válido"),
   password: z.string().min(1, "La contraseña es requerida"),
   remember: z.boolean().optional(),
 });
@@ -43,24 +42,6 @@ export default async function login(input: LoginInput): ActionResponse<{
       data,
     };
   } catch (error) {
-    if (isAxiosError(error) && error.response) {
-      const humanizedError = parseApiError(error.response.data);
-      return {
-        status: "error",
-        errors: [
-          {
-            title: humanizedError.title,
-            message: humanizedError.description,
-            statusCode: error.response.status,
-          },
-        ],
-      };
-    }
-
-    const humanizedError = parseApiError(error);
-    return {
-      status: "error",
-      errors: [{ title: humanizedError.title, message: humanizedError.description }],
-    };
+    return actionError(error);
   }
 }

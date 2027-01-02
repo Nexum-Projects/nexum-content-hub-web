@@ -6,11 +6,7 @@ import { redirect } from "next/navigation";
 import baseAxios from "../baseAxios";
 import { getProjectMemberDetail } from "./get-resource-detail";
 import type { ProjectMemberRole } from "./types";
-
-function asString(formData: FormData, key: string) {
-  const value = formData.get(key);
-  return typeof value === "string" && value.trim() ? value.trim() : undefined;
-}
+import { asString } from "@/utils/helpers/form-data";
 
 export async function updateProjectMember(projectId: string, memberId: string, formData: FormData) {
   const userId = asString(formData, "userId");

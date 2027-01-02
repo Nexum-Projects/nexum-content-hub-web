@@ -23,6 +23,12 @@ Los cambios anteriores a este archivo están en el historial de git.
 - **Calidad del código (SonarQube)**:
   - Props de solo lectura, ternarios anidados y funciones complejas simplificados, sin cambios de comportamiento.
   - Los permisos de un miembro se cargan en `MemberPermissionsSection`.
+  - Acciones del servidor: los errores de la API (`actionError`), los formularios, el orden y los listados con filtros
+    usan una sola función cada uno.
+
+### Removed
+
+- Acción sin uso `getDashboardData`.
 
 ### Added
 
