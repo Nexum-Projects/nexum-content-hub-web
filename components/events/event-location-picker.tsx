@@ -182,7 +182,7 @@ function loadGoogleMaps(apiKey: string) {
   return googleMapsScriptPromise;
 }
 
-export function EventLocationPicker({ disabled, onChange, value }: Props) {
+export function EventLocationPicker({ disabled, onChange, value }: Readonly<Props>) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(value?.fullAddress ?? "");
   const [apiKey, setApiKey] = useState("");

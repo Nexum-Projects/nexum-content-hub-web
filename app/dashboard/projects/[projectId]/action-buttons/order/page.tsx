@@ -6,7 +6,7 @@ import { ActionButtonsReorderClient } from "@/components/reorder/action-buttons-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
-export default async function ActionButtonsOrderPage({ params }: { params: Promise<{ projectId: string }> }) {
+export default async function ActionButtonsOrderPage({ params }: Readonly<{ params: Promise<{ projectId: string }> }>) {
   const { projectId } = await params;
   const [projectResult, buttonsResult] = await Promise.all([
     getProjectSummary(projectId),

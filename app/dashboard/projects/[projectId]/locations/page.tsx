@@ -11,10 +11,10 @@ import { Card, CardContent } from "@/components/ui/card";
 export default async function LocationsPage({
   params,
   searchParams,
-}: {
+}: Readonly<{
   params: Promise<{ projectId: string }>;
   searchParams?: Promise<RawSearchParams>;
-}) {
+}>) {
   const { projectId } = await params;
   const sp = (await searchParams) ?? {};
   const [projectResult, locationsResult] = await Promise.all([

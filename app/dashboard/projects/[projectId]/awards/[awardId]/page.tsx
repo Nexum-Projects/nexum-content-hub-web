@@ -20,7 +20,7 @@ function formatAwardDate(value?: string | null) {
   return shown === "—" ? "—" : shown;
 }
 
-export default async function AwardDetailPage({ params }: { params: Promise<{ projectId: string; awardId: string }> }) {
+export default async function AwardDetailPage({ params }: Readonly<{ params: Promise<{ projectId: string; awardId: string }> }>) {
   const { projectId, awardId } = await params;
   const res = await getAwardDetail(projectId, awardId);
   if (res.status === "error") {

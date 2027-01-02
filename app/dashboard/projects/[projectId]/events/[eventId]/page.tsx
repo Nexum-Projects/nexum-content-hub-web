@@ -18,7 +18,7 @@ function googleMapsHref(latitude: number, longitude: number) {
   return `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
 }
 
-export default async function EventDetailPage({ params }: { params: Promise<{ projectId: string; eventId: string }> }) {
+export default async function EventDetailPage({ params }: Readonly<{ params: Promise<{ projectId: string; eventId: string }> }>) {
   const { projectId, eventId } = await params;
   const res = await getEventDetail(projectId, eventId);
   if (res.status === "error") {

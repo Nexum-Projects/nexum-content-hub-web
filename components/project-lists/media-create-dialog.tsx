@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState, useTransition, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRef, useState, useTransition } from "react";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 
@@ -28,7 +28,7 @@ import {
   validateImageFile,
 } from "@/lib/upload-limits";
 
-export function MediaCreateDialog({ projectId }: { projectId: string }) {
+export function MediaCreateDialog({ projectId }: Readonly<{ projectId: string }>) {
   const router = useRouter();
   const videoUrlRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -71,7 +71,7 @@ export function MediaCreateDialog({ projectId }: { projectId: string }) {
     }
   }
 
-  function submitForm(event: FormEvent<HTMLFormElement>) {
+  function submitForm(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (type === "IMAGE") {
@@ -131,6 +131,7 @@ export function MediaCreateDialog({ projectId }: { projectId: string }) {
         reset();
         router.refresh();
       } catch (error) {
+        unstable_rethrow(error);
         console.error("[media-client] unexpected create error", error);
         toast.error("No se pudo crear el medio", {
           description: describeServerActionClientError(error),

@@ -47,7 +47,7 @@ export function ReorderableList<T>({
   onSave,
   renderItem,
   saveLabel = "Guardar orden",
-}: ReorderableListProps<T>) {
+}: Readonly<ReorderableListProps<T>>) {
   const [orderedItems, setOrderedItems] = useState(items);
   const [lastSavedItems, setLastSavedItems] = useState(items);
   const sensors = useSensors(
@@ -134,7 +134,7 @@ export function ReorderableList<T>({
   );
 }
 
-function SortableListCard({ children, id }: { children: React.ReactNode; id: string }) {
+function SortableListCard({ children, id }: Readonly<{ children: React.ReactNode; id: string }>) {
   const {
     attributes,
     isDragging,

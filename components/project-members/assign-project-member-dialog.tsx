@@ -35,12 +35,12 @@ function UserCombobox({
   onValueChange,
   users,
   value,
-}: {
+}: Readonly<{
   disabled?: boolean;
   onValueChange: (userId: string) => void;
   users: User[];
   value: string | null;
-}) {
+}>) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const selected = value ? users.find((u) => u.id === value) : undefined;
@@ -114,13 +114,23 @@ function UserCombobox({
   );
 }
 
-export function AssignProjectMemberDialog({ projectId, candidates, usersLoaded }: AssignProjectMemberDialogProps) {
+function unavailableMessage(usersLoaded: boolean, candidatesCount: number) {
+  if (!usersLoaded) {
+    return "No se pudieron cargar los usuarios de la plataforma. Solo un super administrador puede listar usuarios.";
+  }
+  return candidatesCount === 0
+    ? "No hay usuarios disponibles para asignar (todos ya son miembros o están inactivos)."
+    : null;
+}
+
+export function AssignProjectMemberDialog({ projectId, candidates, usersLoaded }: Readonly<AssignProjectMemberDialogProps>) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [role, setRole] = useState<ProjectMemberRole>("MARKETING");
   const [pending, setPending] = useState(false);
 
+  const unavailableReason = unavailableMessage(usersLoaded, candidates.length);
   const selected = selectedId ? candidates.find((u) => u.id === selectedId) : undefined;
 
   function resetForm() {
@@ -181,12 +191,8 @@ export function AssignProjectMemberDialog({ projectId, candidates, usersLoaded }
             </DialogDescription>
           </DialogHeader>
 
-          {!usersLoaded ? (
-            <p className="text-sm text-muted-foreground">
-              No se pudieron cargar los usuarios de la plataforma. Solo un super administrador puede listar usuarios.
-            </p>
-          ) : candidates.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No hay usuarios disponibles para asignar (todos ya son miembros o están inactivos).</p>
+          {unavailableReason ? (
+            <p className="text-sm text-muted-foreground">{unavailableReason}</p>
           ) : (
             <>
               <div className="space-y-3">

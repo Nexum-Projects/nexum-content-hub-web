@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 
@@ -21,7 +21,7 @@ export function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!email.trim() || !password.trim()) {
       toast.error("Datos incompletos", {
@@ -113,7 +113,7 @@ export function LoginForm() {
                 onChange={(event) => setRemember(event.target.checked)}
                 type="checkbox"
               />
-              Recordarme
+              <span>Recordarme</span>
             </label>
           </div>
           <FormSaveActions fullWidthSubmit isSubmitting={isLoading} submitLabel="Iniciar sesión" />

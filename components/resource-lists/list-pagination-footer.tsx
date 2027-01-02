@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/radix-select";
 import { LIST_LIMITS } from "@/lib/project-list-query";
 
-type Meta = {
+export type ListMeta = {
   page: number;
   limit: number;
   totalObjects: number;
@@ -19,13 +19,13 @@ export function ListPaginationFooter({
   onPageChange,
   onLimitChange,
   entityLabel,
-}: {
-  meta: Meta;
+}: Readonly<{
+  meta: ListMeta;
   isPending: boolean;
   onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
   entityLabel: string;
-}) {
+}>) {
   const { page, limit, totalObjects, totalPages, hasPreviousPage, hasNextPage } = meta;
   const from = totalObjects > 0 ? (page - 1) * limit + 1 : 0;
   const to = Math.min(page * limit, totalObjects);
@@ -33,7 +33,8 @@ export function ListPaginationFooter({
   return (
     <div className="flex flex-col gap-4 border-t border-border pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <p className="text-sm text-muted-foreground">
-        Mostrando <span className="font-medium text-foreground">{from}</span>–
+        Mostrando <span className="font-medium text-foreground">{from}</span>
+        {"–"}
         <span className="font-medium text-foreground">{to}</span> de{" "}
         <span className="font-medium text-foreground">{totalObjects}</span> {entityLabel}
       </p>

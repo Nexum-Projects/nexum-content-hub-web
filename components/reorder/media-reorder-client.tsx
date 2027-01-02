@@ -10,7 +10,7 @@ import { reorderMedia } from "@/app/actions/content";
 import { Badge } from "@/components/ui/badge";
 import { ReorderableList } from "./reorderable-list";
 
-export function MediaReorderClient({ items, projectId }: { items: MediaItem[]; projectId: string }) {
+export function MediaReorderClient({ items, projectId }: Readonly<{ items: MediaItem[]; projectId: string }>) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
 

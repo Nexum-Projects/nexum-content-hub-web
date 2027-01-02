@@ -36,6 +36,9 @@
 
 - Los tests de crear productos y banners pasan también sobre el código anterior a unificar sus controles.
 
+- El HTML inicial de los 11 listados se comparó con el del código anterior: solo cambian el espaciado, el orden de algunas
+  clases y el nombre accesible del botón «Ver medio».
+
 ## Cómo analizar
 
 ```bash
